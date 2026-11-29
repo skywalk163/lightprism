@@ -21,7 +21,9 @@
       "decision": 50,
       "validation": 50,
       "config": 50
-    }
+    },
+    "real_tasks": 143,
+    "all_total": 506
   },
   "json_loads": {
     "code_segments": 300,
@@ -39,6 +41,166 @@
   "files": {
     "json_tasks.jsonl": "494e0c92e33092bd24133f2fb041da62d9bf75f0fdd4b0fb57a76482cc278f9b",
     "code_tasks.jsonl": "d732bbe002ff835b61d966bec2e8db1cf4c3bcac2f0fba90075038cacb64bb7f",
-    "train_sequences.jsonl": "0be7a37aac904384638c80fce5264582b21dba5deff6d524b48b77903eb1330a"
+    "train_sequences.jsonl": "0be7a37aac904384638c80fce5264582b21dba5deff6d524b48b77903eb1330a",
+    "real_tasks.jsonl": "538d07c02fdc0d7662011e6f3f5266ffb83a4b6488c3525a97d87dd537ffe964"
+  },
+  "real_tasks": {
+    "path": "data/sft/real_tasks.jsonl",
+    "count": 143,
+    "by_category": {
+      "file_sort": 1,
+      "json_field": 24,
+      "text_count_replace": 7,
+      "list_stats": 7,
+      "arithmetic_function": 26,
+      "threshold_diagnostic": 18,
+      "general_real_task": 60
+    },
+    "sha256": "538d07c02fdc0d7662011e6f3f5266ffb83a4b6488c3525a97d87dd537ffe964",
+    "source": "human_edit",
+    "source_kind": "real_task",
+    "source_roots": [
+      "G:\\github\\light"
+    ],
+    "check": {
+      "command": "python -X utf8 -m cli.light ai check --json --no-corpus --run --timeout 30 <file>",
+      "mode": "syntax+run",
+      "candidates": 470,
+      "quality_rejected": 131,
+      "checked": 339,
+      "passed": 173,
+      "failed": 163,
+      "checker_error": 3,
+      "pass_rate": 0.5103
+    },
+    "dedup": {
+      "compared": 143,
+      "collisions": 0,
+      "ratio": 0.0,
+      "limit": 0.1,
+      "method": "code 文本 CRLF 归一后的 sha256，比既有 json_tasks+code_tasks 的 363 条"
+    },
+    "shortfalls": {
+      "file_sort": {
+        "count": "1",
+        "required": "20",
+        "evidence_candidates": "7",
+        "check_failed": "6",
+        "duplicate_existing_sft": "0",
+        "reason": "全仓 470 个候选里，体检通过且行为证据落在「文件排序」的只有 7 个；其中现跑 `light ai check --run` 跑挂 6 个、与既有 363 条 SFT 撞 sha 被剔除 0 个，最终收录 1 条。真实代码不足，未用模板或生成代码补足。"
+      },
+      "text_count_replace": {
+        "count": "7",
+        "required": "20",
+        "evidence_candidates": "44",
+        "check_failed": "28",
+        "duplicate_existing_sft": "1",
+        "reason": "全仓 470 个候选里，体检通过且行为证据落在「文本计数/替换」的只有 44 个；其中现跑 `light ai check --run` 跑挂 28 个、与既有 363 条 SFT 撞 sha 被剔除 1 个，最终收录 7 条。真实代码不足，未用模板或生成代码补足。"
+      },
+      "list_stats": {
+        "count": "7",
+        "required": "20",
+        "evidence_candidates": "43",
+        "check_failed": "24",
+        "duplicate_existing_sft": "5",
+        "reason": "全仓 470 个候选里，体检通过且行为证据落在「列表统计」的只有 43 个；其中现跑 `light ai check --run` 跑挂 24 个、与既有 363 条 SFT 撞 sha 被剔除 5 个，最终收录 7 条。真实代码不足，未用模板或生成代码补足。"
+      },
+      "threshold_diagnostic": {
+        "count": "18",
+        "required": "20",
+        "evidence_candidates": "24",
+        "check_failed": "5",
+        "duplicate_existing_sft": "1",
+        "reason": "全仓 470 个候选里，体检通过且行为证据落在「阈值诊断」的只有 24 个；其中现跑 `light ai check --run` 跑挂 5 个、与既有 363 条 SFT 撞 sha 被剔除 1 个，最终收录 18 条。真实代码不足，未用模板或生成代码补足。"
+      }
+    },
+    "rejects_summary": {
+      "check_failed:L0000": {
+        "count": 157,
+        "examples": [
+          "light/examples/modules/main.light",
+          "light/examples/J阶段_L4_C_Go_MoonBit/J1_C_快速求和.light",
+          "light/examples/ffi_system.light",
+          "light/examples/ffi_comprehensive.light",
+          "light/examples/Z阶段_可选类型系统/Z1_基本类型标注.light"
+        ]
+      },
+      "too_short": {
+        "count": 74,
+        "examples": [
+          "light/examples/modules/simple_export.light",
+          "light/examples/weather_app/config.light",
+          "light/examples/modules/string_utils.light",
+          "light/examples/L4_python/demo1_numpy_mean.light",
+          "light/examples/L4_python/demo4_requests_http.light"
+        ]
+      },
+      "export_only": {
+        "count": 27,
+        "examples": [
+          "light/contrib/随机.light",
+          "light/contrib/迭代工具.light",
+          "light/contrib/随机数.light",
+          "light/contrib/统计函数.light",
+          "light/contrib/单元测试框架.light"
+        ]
+      },
+      "duplicate_existing_sft": {
+        "count": 21,
+        "examples": [
+          "light/examples/test_para.light",
+          "light/examples/test_hello.light",
+          "light/examples/test_fib.light",
+          "light/examples/test_fib_src.light",
+          "light/examples/L0_core/01_印_输出.light"
+        ]
+      },
+      "no_light_statement": {
+        "count": 20,
+        "examples": [
+          "light/examples/modules/math_utils.light",
+          "light/tests/test_self.light",
+          "light/tests/archive/test_simple.light",
+          "light/tests/test_multimodule_simple.light",
+          "light/tests/test_multimodule.light"
+        ]
+      },
+      "python_code": {
+        "count": 10,
+        "examples": [
+          "light/examples/L4_python/demo3_matplotlib_plot.light",
+          "light/examples/L4_python/demo2_pandas_csv.light",
+          "light/examples/L4_python/demo5_sklearn_iris.light",
+          "light/examples/L4_python/all_in_one_demo.light",
+          "light/examples/L3_domain/all_in_one_L3_demo.light"
+        ]
+      },
+      "check_failed:D118": {
+        "count": 4,
+        "examples": [
+          "light/examples/weather_app/main.light",
+          "light/benchmarks/light-lang-bench/07-track-b/mb_调度.light",
+          "light/antlrparser/self_hosted/test_bootstrap.light",
+          "light/antlrparser/self_hosted/bootstrap_test.light"
+        ]
+      },
+      "check_error": {
+        "count": 3,
+        "examples": [
+          "light/stdlib/重试.light",
+          "light/stdlib/选择器.light",
+          "light/stdlib/随机.light"
+        ]
+      },
+      "check_failed:D101": {
+        "count": 2,
+        "examples": [
+          "light/examples/E阶段_L3L4原生语法/E4_L4_沙箱隔离验证.light",
+          "light/bootstrap/release/stdlib/CSV读写器.light"
+        ]
+      }
+    },
+    "generated_at": "2026-11-29",
+    "note": "本文件是 T-0560 新增的真实任务数据，不替代原 363 条 SFT。"
   }
 }
