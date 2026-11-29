@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "task": "T-0559",
+  "repo": "lightprism",
+  "generated_at": "2026-11-29T10:14:44+0800",
+  "purpose": "压回决策密度：A=decision_repeat 15 / control_weight 2.0，B=现配置 30 / 3.0，其余参数逐字相同，用 T-0558 无约束评测判定，不看 val loss。",
+  "variables": [
+    "decision_repeat",
+    "control_weight"
+  ],
+  "fixed": {
+    "seed": 20261112,
+    "steps": 2000,
+    "seq_len": 512,
+    "batch_size": 4,
+    "sft_repeat": 2,
+    "err_repeat": 5,
+    "translate_repeat": 1,
+    "model_config": "configs/300m.json",
+    "entry": "lightprism.demo.train_demo",
+    "note": "A/B 只覆盖命令行参数；demo/train_demo.py 的默认值不改。"
+  },
+  "baseline_300m_2000": {
+    "control_weight": 3.0,
+    "decision_repeat": 30,
+    "sft_repeat": 2,
+    "err_repeat": 5,
+    "observed_train_decision_density": 0.0204,
+    "observed_generation_control_density": 0.1297,
+    "observed_max_single_sample_control_density": 0.2,
+    "source": "scnet agent 2026-11-29 验收报告"
+  },
+  "density_target": 0.02,
+  "groups": {
+    "A": {
+      "name": "A",
+      "params": {
+        "config": "configs/300m.json",
+        "steps": 2000,
+        "seq_len": 512,
+        "batch_size": 4,
+        "seed": 20261112,
+        "sft_repeat": 2,
+        "translate_repeat": 1,
+        "err_repeat": 5,
+        "decision_repeat": 15,
+        "control_weight": 2.0
+      },
+      "argv": [
+        "python",
+        "-m",
+        "lightprism.demo.train_demo",
+        "--config",
+        "configs/300m.json",
+        "--steps",
+        "2000",
+        "--seq-len",
+        "512",
+        "--batch-size",
+        "4",
+        "--seed",
+        "20261112",
+        "--sft-repeat",
+        "2",
+        "--translate-repeat",
+        "1",
+        "--err-repeat",
+        "5",
+        "--decision-repeat",
+        "15",
+        "--control-weight",
+        "2.0"
+      ],
+      "command": "python -m lightprism.demo.train_demo --config configs/300m.json --steps 2000 --seq-len 512 --batch-size 4 --seed 20261112 --sft-repeat 2 --translate-repeat 1 --err-repeat 5 --decision-repeat 15 --control-weight 2.0",
+      "suggested_out_dir": "checkpoints/ab_A",
+      "data_stats": {
+        "available": true,
+        "source": "DemoTrainer.prepare_data()",
+        "data_dir": "G:\\dswork\\duan-light-merge\\.worktrees\\doubao-win\\T-0559\\data\\unified",
+        "corpus_source": "unified_snapshot",
+        "corpus_files": 392,
+        "corpus_files_skipped": 0,
+        "train_files": 372,
+        "val_files": 20,
+        "sample_counts": {
+          "sft": 363,
+          "light_only": 485,
+          "pair": 909,
+          "decision": 241,
+          "err": 25
+        },
+        "sample_repeats": {
+          "sft": 726,
+          "light_only": 485,
+          "pair": 909,
+          "decision": 3615,
+          "err": 125
+        },
+        "corpus_tokens": 953704,
+        "sample_tokens": 815925,
+        "train_tokens_total": 1769629,
+        "packed_train_blocks": 3456,
+        "packed_train_tokens": 1769472,
+        "control_tokens": 53083,
+        "decision_tokens": 21965,
+        "validation_tokens": 5860,
+        "unk_tokens": 966,
+        "control_token_density": 0.029997,
+        "decision_token_density": 0.012412,
+        "raw_decision_token_density": 0.001099,
+        "loss_weighted_control_share": 0.058246,
+        "decision_density_target": 0.02,
+        "decision_density_ok": true,
+        "density_scope": "训练序列 token 口径（语料 + 重复进流样本，未计切块丢弃的余块）"
+      },
+      "expected": {
+        "control_token_density": 0.029997,
+        "decision_token_density": 0.012412,
+        "loss_weighted_control_share": 0.058246,
+        "decision_density_target": 0.02,
+        "decision_density_ok": true,
+        "generation_control_density_projection": 0.08984,
+        "projection_note": "按「A/B 训练侧控制密度之比 × B 组实测生成侧 12.97%」线性缩放，只用于排期判断，不作为判据；真实数值必须由 T-0558 生成侧评测给出"
+      }
+    },
+    "B": {
+      "name": "B",
+      "params": {
+        "config": "configs/300m.json",
+        "steps": 2000,
+        "seq_len": 512,
+        "batch_size": 4,
+        "seed": 20261112,
+        "sft_repeat": 2,
+        "translate_repeat": 1,
+        "err_repeat": 5,
+        "decision_repeat": 30,
+        "control_weight": 3.0
+      },
+      "argv": [
+        "python",
+        "-m",
+        "lightprism.demo.train_demo",
+        "--config",
+        "configs/300m.json",
+        "--steps",
+        "2000",
+        "--seq-len",
+        "512",
+        "--batch-size",
+        "4",
+        "--seed",
+        "20261112",
+        "--sft-repeat",
+        "2",
+        "--translate-repeat",
+        "1",
+        "--err-repeat",
+        "5",
+        "--decision-repeat",
+        "30",
+        "--control-weight",
+        "3.0"
+      ],
+      "command": "python -m lightprism.demo.train_demo --config configs/300m.json --steps 2000 --seq-len 512 --batch-size 4 --seed 20261112 --sft-repeat 2 --translate-repeat 1 --err-repeat 5 --decision-repeat 30 --control-weight 3.0",
+      "suggested_out_dir": "checkpoints/ab_B",
+      "data_stats": {
+        "available": true,
+        "source": "DemoTrainer.prepare_data()",
+        "data_dir": "G:\\dswork\\duan-light-merge\\.worktrees\\doubao-win\\T-0559\\data\\unified",
+        "corpus_source": "unified_snapshot",
+        "corpus_files": 392,
+        "corpus_files_skipped": 0,
+        "train_files": 372,
+        "val_files": 20,
+        "sample_counts": {
+          "sft": 363,
+          "light_only": 485,
+          "pair": 909,
+          "decision": 241,
+          "err": 25
+        },
+        "sample_repeats": {
+          "sft": 726,
+          "light_only": 485,
+          "pair": 909,
+          "decision": 7230,
+          "err": 125
+        },
+        "corpus_tokens": 953704,
+        "sample_tokens": 1193760,
+        "train_tokens_total": 2147464,
+        "packed_train_blocks": 4194,
+        "packed_train_tokens": 2147328,
+        "control_tokens": 92998,
+        "decision_tokens": 43805,
+        "validation_tokens": 9475,
+        "unk_tokens": 1296,
+        "control_token_density": 0.043306,
+        "decision_token_density": 0.020398,
+        "raw_decision_token_density": 0.001099,
+        "loss_weighted_control_share": 0.119562,
+        "decision_density_target": 0.02,
+        "decision_density_ok": false,
+        "density_scope": "训练序列 token 口径（语料 + 重复进流样本，未计切块丢弃的余块）"
+      },
+      "expected": {
+        "control_token_density": 0.043306,
+        "decision_token_density": 0.020398,
+        "loss_weighted_control_share": 0.119562,
+        "decision_density_target": 0.02,
+        "decision_density_ok": false
+      }
+    }
+  },
+  "eval": {
+    "tool": "T-0558 无约束评测",
+    "metrics": [
+      {
+        "key": "unconstrained_structure_legal_rate",
+        "label": "无约束结构合法率"
+      },
+      {
+        "key": "repeat_rate",
+        "label": "重复率"
+      },
+      {
+        "key": "semantic_accuracy",
+        "label": "语义正确率"
+      },
+      {
+        "key": "control_token_density",
+        "label": "控制 token 密度"
+      }
+    ],
+    "primary_metric": "control_token_density",
+    "rule": [
+      "控制 token 密度相对 B 下降（A < B），且 A 的训练侧决策密度 ≤ 2%；",
+      "无约束结构合法率不低于 B（允许 ±0.5 个百分点测量噪声）；",
+      "重复率不高于 B；语义正确率不低于 B；",
+      "三条同时满足才采纳 A；只报 val loss 不算数（val loss 不参与判定）。"
+    ],
+    "note": "本卡只产出配置与预期密度；真实判定要等两组各跑 2000 步后用 T-0558 生成侧评测。"
+  },
+  "checks": {
+    "differs_only_in": [
+      "decision_repeat",
+      "control_weight"
+    ],
+    "unexpected_diffs": [],
+    "steps_identical": true,
+    "decision_density_target": 0.02
+  },
+  "warnings": []
+}
