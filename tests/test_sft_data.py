@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -167,6 +168,34 @@ def test_manifest_matches_deliverables(json_samples, code_samples):
     assert m["counts"]["by_category"] == {
         c: sum(1 for s in json_samples if s.meta["category"] == c) for c in CATEGORIES
     }
+
+
+# ---- T-0566：manifest 的 sha 一律按 CRLF→LF 归一，Windows/Linux 同值 ----------
+def _sha256_lf(path: Path) -> str:
+    """与 ``lightprism.runtime.err_samples._sha256`` 同口径：先把 CRLF 归一成 LF 再算。"""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def test_manifest_shas_are_lf_normalized():
+    """``manifest["files"]`` 存的是 LF 归一 sha，不是 Windows 检出内容的 CRLF 字节 sha。
+
+    T-0333 当初在 Windows 上按 ``read_bytes()`` 写了 CRLF 口径：Windows 工作区自洽、
+    当时全绿；Linux 检出（LF）上 ``test_original_sft_files_untouched`` 必然假红。
+    这条把口径钉死——记录值必须等于「CRLF→LF 归一」后的 sha，两个平台同值。
+    """
+    m = json.loads(Path(MANIFEST_PATH).read_text(encoding="utf-8"))
+    files = m.get("files") or {}
+    assert files, "manifest 缺 files 段"
+    bad = []
+    for name, expect in files.items():
+        path = Path(MANIFEST_PATH).parent / name
+        assert path.is_file(), f"manifest 记了不存在的文件: {name}"
+        lf = _sha256_lf(path)
+        raw = hashlib.sha256(path.read_bytes()).hexdigest()
+        if expect != lf:
+            hint = "" if lf == raw else f"（CRLF 原始字节 {raw[:12]}）"
+            bad.append(f"{name}: 记录 {str(expect)[:12]} != LF 归一 {lf[:12]}{hint}")
+    assert not bad, "manifest 的 sha 口径不是 CRLF→LF 归一：\n" + "\n".join(bad)
 
 
 # ---- 验收命令本身 -------------------------------------------------------
