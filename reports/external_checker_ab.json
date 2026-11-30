@@ -1,0 +1,65 @@
+{
+  "a": {
+    "checked": 1,
+    "passed": 0,
+    "detail": [
+      {
+        "id": "sort-files",
+        "status": "empty_code"
+      },
+      {
+        "id": "json-field",
+        "status": "empty_code"
+      },
+      {
+        "id": "fix-add",
+        "status": "empty_code"
+      },
+      {
+        "id": "list-sort",
+        "status": "empty_code"
+      },
+      {
+        "id": "even-check",
+        "status": "fail",
+        "info": "{\"schema_version\": 1, \"ok\": false, \"file\": \"G:\\\\dswork\\\\duan-light-merge\\\\lightprism\\\\reports\\\\tmp5sl50jj3.light\", \"backend_hints\": [], \"diagnostics\": [{\"code\": \"L0000\", \"severity\": \"error\", \"stage\": \"语法检查\", \"line\": 1, \"column\": 44, \"message\": \"词法分析错误 词法错误 (行1, 列44): 字符串未闭合: 以 '\\\"' 开头的字符串缺少匹配的引号\", \""
+      },
+      {
+        "id": "text-replace",
+        "status": "empty_code"
+      }
+    ]
+  },
+  "b": {
+    "checked": 2,
+    "passed": 1,
+    "detail": [
+      {
+        "id": "sort-files",
+        "status": "empty_code"
+      },
+      {
+        "id": "json-field",
+        "status": "empty_code"
+      },
+      {
+        "id": "fix-add",
+        "status": "empty_code"
+      },
+      {
+        "id": "list-sort",
+        "status": "empty_code"
+      },
+      {
+        "id": "even-check",
+        "status": "fail",
+        "info": "{\"schema_version\": 1, \"ok\": false, \"file\": \"G:\\\\dswork\\\\duan-light-merge\\\\lightprism\\\\reports\\\\tmpz7v_r60b.light\", \"backend_hints\": [], \"diagnostics\": [{\"code\": \"L0000\", \"severity\": \"error\", \"stage\": \"运行\", \"line\": 0, \"column\": 0, \"message\": \"名称错误 name '__未匹配模板__' is not defined\", \"hint\": \"请检查变量名是否拼写"
+      },
+      {
+        "id": "text-replace",
+        "status": "pass",
+        "info": null
+      }
+    ]
+  }
+}
