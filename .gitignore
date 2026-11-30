@@ -19,6 +19,9 @@ runs/
 *.safetensors
 data/raw/
 data/processed/
+# T-0569 单变量回退 A/B 的 2000 步逐步日志（1.4 万行，仅本地归档；
+# A/B 复现所需的 300m_ab_a / 300m_ab_b / 300m_2000 三份仍随仓交付，见 scripts/verify_ab_outputs.py）
+lightprism_runs/300m_ab_a2/train_log.json
 
 # 本地环境
 .env
