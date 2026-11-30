@@ -92,6 +92,35 @@ VAL_RATIO = 0.05
 #: 切分种子固定：跨平台复现同一份 train/val。
 SPLIT_SEED = 20261112
 
+#: T-0575：掩码、分布式、续训的基础设施统一从 ``lightprism.train`` 引，
+#: 两个训练入口同一套口径（不复制两份 all-reduce / checkpoint 代码）。
+from lightprism.train import (  # noqa: E402  (放在常量之后，避免加载顺序问题)
+    DEFAULT_STRUCTURE_WEIGHT,
+    TOKEN_CODE,
+    TOKEN_DECISION,
+    TOKEN_PROMPT,
+    TOKEN_STRUCTURE,
+    TOKEN_TYPES,
+    TOKEN_VALIDATION,
+    DistInfo,
+    all_reduce_mean,
+    all_reduce_sum,
+    barrier,
+    cleanup_dist,
+    dist_env,
+    enable_activation_checkpointing,
+    env_fingerprint,
+    init_distributed,
+    restore_rng_state,
+    rng_state,
+    save_checkpoint_atomic,
+    token_type_id,
+)
+
+#: 提示段的边界 token（词表里只有这两类结构 token，``<FORMAT>`` 不在词表内）。
+PROMPT_OPEN = "<TASK>"
+PROMPT_CLOSE = "</TASK>"
+
 __all__ = [
     "DemoVocab",
     "load_demo_vocab",
@@ -174,6 +203,34 @@ class DemoVocab:
                 out.append(self.index[matched])
                 i += len(matched)
         return out
+
+    def encode_with_offsets(self, text: str) -> Tuple[List[int], List[int]]:
+        """同 :meth:`encode`，并给出每个 token 在 ``text`` 里的字符起始偏移。
+
+        掩码要按**文本区间**判定（``<FORMAT>`` 行不在词表里，只能靠偏移定位）。
+        偏移在编码时就记下来，避免二次搜索造成边界错位。
+        """
+        out: List[int] = []
+        offs: List[int] = []
+        i, n = 0, len(text)
+        while i < n:
+            matched: Optional[str] = None
+            upper = min(self._max_multi_len, n - i)
+            for k in range(upper, 1, -1):
+                piece = text[i:i + k]
+                if piece in self.index:
+                    matched = piece
+                    break
+            if matched is None:
+                ch = text[i]
+                out.append(self.index.get(ch, self.unk_id))
+                offs.append(i)
+                i += 1
+            else:
+                out.append(self.index[matched])
+                offs.append(i)
+                i += len(matched)
+        return out, offs
 
     def decode(self, ids: Sequence[int]) -> str:
         pieces: List[str] = []
@@ -933,6 +990,112 @@ def pack_stream(
 
 
 # --------------------------------------------------------------------------
+# T-0575：loss 掩码（任务/提示段不计 loss；控制 token 权重参数化）
+# --------------------------------------------------------------------------
+def prompt_spans(text: str, mask_format: bool = True) -> List[Tuple[int, int]]:
+    """返回「不应计 loss」的提示段字符区间。
+
+    * ``<FORMAT>…</FORMAT>`` 整行：它只是格式提示，且词表里没有对应控制 token；
+    * ``<TASK>…</TASK>`` 整段（含两个结构 token）：任务描述属于输入，不是要学的内容。
+    """
+    spans: List[Tuple[int, int]] = []
+    if mask_format and text.startswith("<FORMAT>"):
+        end = text.find("\n")
+        spans.append((0, len(text) if end < 0 else end + 1))
+    pos = 0
+    while True:
+        start = text.find(PROMPT_OPEN, pos)
+        if start < 0:
+            break
+        close = text.find(PROMPT_CLOSE, start)
+        if close < 0:
+            spans.append((start, len(text)))
+            break
+        spans.append((start, close + len(PROMPT_CLOSE)))
+        pos = close + len(PROMPT_CLOSE)
+    return spans
+
+
+def encode_with_mask(
+    vocab: DemoVocab,
+    text: str,
+    structure_weight: float = DEFAULT_STRUCTURE_WEIGHT,
+    mask_prompt: bool = True,
+) -> Tuple[List[int], List[float], List[int]]:
+    """编码并给出 ``(ids, loss_weights, type_ids)``。
+
+    权重口径（卡面 T-0575）：
+
+    ==========  ==========================================
+    token 类型  权重
+    ==========  ==========================================
+    prompt      0.0（任务/提示段，不计 loss）
+    code        1.0
+    decision    1.0（判决 token 计 loss）
+    validation  1.0
+    structure   ``structure_weight``（默认 0.3，只作用在结构位置）
+    ==========  ==========================================
+    """
+    ids, offsets = vocab.encode_with_offsets(text)
+    spans = prompt_spans(text) if mask_prompt else []
+    weights: List[float] = []
+    types: List[int] = []
+    for tid, off in zip(ids, offsets):
+        if mask_prompt and any(a <= off < b for a, b in spans):
+            weights.append(0.0)
+            types.append(token_type_id(TOKEN_PROMPT))
+            continue
+        kind = vocab.kind_of(tid)
+        if kind in (TOKEN_STRUCTURE, "control"):
+            weights.append(float(structure_weight))
+            types.append(token_type_id(TOKEN_STRUCTURE))
+        elif kind == TOKEN_DECISION:
+            weights.append(1.0)
+            types.append(token_type_id(TOKEN_DECISION))
+        elif kind == TOKEN_VALIDATION:
+            weights.append(1.0)
+            types.append(token_type_id(TOKEN_VALIDATION))
+        else:
+            weights.append(1.0)
+            types.append(token_type_id(TOKEN_CODE))
+    return ids, weights, types
+
+
+def pack_stream_masked(
+    sequences: Sequence[Tuple[List[int], List[float], List[int]]],
+    seq_len: int,
+    pad_id: int,
+) -> Tuple[List[List[int]], List[List[int]], List[List[float]], List[List[int]]]:
+    """同 :func:`pack_stream`，额外返回每 token 的类型 id（与 targets 对齐）。
+
+    规则与旧口径一致：首尾相接切定长块、末块不足丢弃、targets 错位一位；
+    ``targets`` 为 ``pad_id`` 的位置权重强为 0。
+    """
+    buf: List[int] = []
+    wbuf: List[float] = []
+    tbuf: List[int] = []
+    for ids, weights, types in sequences:
+        buf.extend(ids)
+        wbuf.extend(weights)
+        tbuf.extend(types)
+
+    inp_rows: List[List[int]] = []
+    tgt_rows: List[List[int]] = []
+    w_rows: List[List[float]] = []
+    t_rows: List[List[int]] = []
+    for start in range(0, len(buf) - seq_len, seq_len):
+        block = buf[start:start + seq_len + 1]
+        if len(block) < seq_len + 1:
+            break
+        inp_rows.append(block[:-1])
+        tgt_rows.append(block[1:])
+        w_rows.append([0.0 if v == pad_id else w
+                       for v, w in zip(block[1:], wbuf[start + 1:start + seq_len + 1])])
+        t_rows.append(list(tbuf[start + 1:start + seq_len + 1]))
+    return inp_rows, tgt_rows, w_rows, t_rows
+
+
+# --------------------------------------------------------------------------
 # 训练配置与训练器
 # --------------------------------------------------------------------------
 @dataclass
@@ -963,6 +1126,17 @@ class DemoTrainConfig:
     device: str = "auto"       # auto / cpu / cuda / cuda:N / gpu / dcu
     amp: str = "auto"          # auto / bf16 / fp16 / off
     model: Dict[str, Any] = field(default_factory=dict)
+    # ---- T-0575 规模化（新参数只走 CLI/env，不改 configs/*.json 既有默认值）----
+    loss_mask: bool = True            # 任务/提示段不计 loss
+    structure_weight: float = DEFAULT_STRUCTURE_WEIGHT
+    resume: str = ""                  # checkpoint 路径，或 auto（= out_dir/last.pt）
+    activation_checkpointing: bool = False
+    type_grad_norm_every: int = 0     # >0：每 N 步做一次按类型梯度范数探针
+    dist_backend: str = "auto"        # auto / nccl / hccl / gloo
+    keep_best: int = 1
+    keep_last: int = 1
+    #: 本次运行最多再跑几步（0 = 跑到 ``steps``）；用于分段跑 / 模拟作业被 kill。
+    max_steps_this_run: int = 0
 
 
 def _load_model_config(config_path: Path) -> Dict[str, Any]:
@@ -989,25 +1163,59 @@ class DemoTrainer:
 
         # 设备与 AMP：SCNet 上 auto 会选到 NVIDIA GPU 或海光 DCU（HIP）
         self.plan = resolve_plan(cfg.device, cfg.amp, torch)
-        self.device = torch.device(self.plan.device)
+        # 数据并行：多卡才初始化；world_size>1 但初始化失败直接退出（不静默退回单卡）
+        self.dist = init_distributed(torch, self.plan, cfg.dist_backend)
+        device_str = self.plan.device
+        if self.dist.enabled and self.plan.device_type == "cuda":
+            # 一进程一卡：设备必须按 local_rank 绑定，否则全部进程挤 cuda:0
+            device_str = f"cuda:{self.dist.local_rank}"
+        self.device = torch.device(device_str)
         self.scaler = make_grad_scaler(torch, self.plan)
-        print(f"[runtime] {summary_line(self.plan)}", flush=True)
-        for note in self.plan.notes:
-            print(f"[runtime] {note}", flush=True)
+        if self.dist.is_main:
+            print(f"[runtime] {summary_line(self.plan)}", flush=True)
+            for note in self.plan.notes:
+                print(f"[runtime] {note}", flush=True)
+            for note in self.dist.notes:
+                print(f"[runtime] {note}", flush=True)
 
         self.vocab = load_demo_vocab(resolve_vocab_path(cfg.data_dir or None))
         model_cfg = dict(cfg.model)
         model_cfg["vocab_size"] = self.vocab.vocab_size
         self.model_cfg = PrismConfig(**model_cfg)
         self.model = LightPrismModel(self.model_cfg).to(self.device)
+        if cfg.activation_checkpointing:
+            wrapped = enable_activation_checkpointing(self.model, torch)
+            if self.dist.is_main:
+                print(f"[runtime] 激活重算：已包裹 {wrapped} 层", flush=True)
+        self.raw_model = self.model
+        if self.dist.enabled:
+            ddp_kwargs: Dict[str, Any] = {"find_unused_parameters": False}
+            if self.plan.device_type == "cuda":
+                ddp_kwargs["device_ids"] = [self.dist.local_rank]
+                ddp_kwargs["output_device"] = self.dist.local_rank
+            self.model = torch.nn.parallel.DistributedDataParallel(self.model, **ddp_kwargs)
+            self.raw_model = self.model.module
 
         self.train_blocks: List[List[int]] = []
         self.train_weights: List[List[float]] = []
+        self.train_types: List[List[int]] = []
         self.val_blocks: List[List[int]] = []
         self.train_meta: Dict[str, Any] = {}
         self.history: List[Dict[str, Any]] = []
         self.step_count = 0
+        self.cursor: Dict[str, int] = {"epoch": 0, "pos": 0}
+        self.best_val: Optional[float] = None
+        self.best_step = 0
+        self._micro = 0
         self._prepared = False
+
+        # 优化器在 ``__init__`` 就建好：续训要恢复它的状态，而不是步数到一半才建
+        groups = self.raw_model.param_groups(control_lr_mult=2.0)
+        self.optim = torch.optim.AdamW(
+            [{"params": [p for pg in groups for p in pg["params"]],
+              "lr": cfg.base_lr, "weight_decay": cfg.weight_decay}],
+            betas=(0.9, 0.95),
+        )
 
     # ---- 数据装配 -------------------------------------------------------
     def _repeats(self) -> Dict[str, int]:
@@ -1034,13 +1242,20 @@ class DemoTrainer:
         # 所有非语料序列：按 kind 重复进流；权重按控制 token 加权。
         samples = render_unified_samples(data_dir)
         reps = self._repeats()
-        weighted: List[Tuple[List[int], List[float]]] = []
+        weighted: List[Tuple[List[int], List[float], List[int]]] = []
         kind_counts: Dict[str, int] = {}
         token_stats = {"tokens": 0, "control": 0, "decision": 0,
                        "validation": 0, "unk": 0, "repeats": {}}
         raw_stats = {"tokens": 0, "control": 0, "decision": 0, "validation": 0}
+        masked_prompt_tokens = 0
         for kind, text in samples:
-            ids, weights = encode_with_weights(self.vocab, text, cfg.control_weight)
+            if cfg.loss_mask:
+                ids, weights, types = encode_with_mask(
+                    self.vocab, text, cfg.structure_weight, mask_prompt=True)
+                masked_prompt_tokens += sum(1 for t in types if t == token_type_id(TOKEN_PROMPT))
+            else:
+                ids, weights = encode_with_weights(self.vocab, text, cfg.control_weight)
+                types = [token_type_id(TOKEN_CODE)] * len(ids)
             if not ids:
                 continue
             raw_stats["tokens"] += len(ids)
@@ -1068,14 +1283,15 @@ class DemoTrainer:
                     token_stats["validation"] += rep
                 if tid == self.vocab.unk_id:
                     token_stats["unk"] += rep
-            weighted.extend([(ids, weights)] * rep)
+            weighted.extend([(ids, weights, types)] * rep)
 
-        def _encode_files(rows: Sequence[Tuple[str, str]]) -> List[Tuple[List[int], List[float]]]:
-            out: List[Tuple[List[int], List[float]]] = []
+        def _encode_files(rows: Sequence[Tuple[str, str]]) -> List[Tuple[List[int], List[float], List[int]]]:
+            out: List[Tuple[List[int], List[float], List[int]]] = []
             for _, text in rows:
                 ids = self.vocab.encode(text)
                 if ids:
-                    out.append((ids, [1.0] * len(ids)))
+                    # 语料是纯代码/文本，没有提示段可掩，全部计 loss
+                    out.append((ids, [1.0] * len(ids), [token_type_id(TOKEN_CODE)] * len(ids)))
             return out
 
         train_seqs = _encode_files(train_files)
@@ -1084,14 +1300,17 @@ class DemoTrainer:
         if not val_seqs:
             val_seqs, weighted = weighted[-32:], weighted[:-32] or weighted[:1]
 
-        train_in, train_tgt, train_w = pack_stream(train_seqs + weighted, cfg.seq_len, self.vocab.pad_id)
-        val_in, val_tgt, val_w = pack_stream(val_seqs, cfg.seq_len, self.vocab.pad_id)
+        train_in, train_tgt, train_w, train_t = pack_stream_masked(
+            train_seqs + weighted, cfg.seq_len, self.vocab.pad_id)
+        val_in, val_tgt, val_w, _val_t = pack_stream_masked(
+            val_seqs, cfg.seq_len, self.vocab.pad_id)
         self.train_blocks = train_in
         self.train_weights = train_w
+        self.train_types = train_t
         self.val_blocks = val_in
 
-        corpus_tokens = sum(len(ids) for ids, _ in train_seqs)
-        total_tokens = sum(len(ids) for ids, _ in train_seqs) + sum(len(ids) for ids, _ in weighted)
+        corpus_tokens = sum(len(ids) for ids, _, _ in train_seqs)
+        total_tokens = sum(len(ids) for ids, _, _ in train_seqs) + sum(len(ids) for ids, _, _ in weighted)
         total = max(total_tokens, 1)
         raw_total = max(corpus_tokens + raw_stats["tokens"], 1)
         self.train_meta = {
@@ -1118,6 +1337,11 @@ class DemoTrainer:
             "decision_ratio": round(token_stats["decision"] / total, 6),
             "unk_ratio": round(token_stats["unk"] / total, 6),
             "control_weight": cfg.control_weight,
+            "loss_mask": cfg.loss_mask,
+            "structure_weight": cfg.structure_weight,
+            "masked_prompt_tokens": masked_prompt_tokens,
+            "keep_last": max(0, cfg.keep_last),
+            "keep_best": max(0, cfg.keep_best),
             "raw_sample_tokens": raw_stats["tokens"],
             "raw_total_tokens": raw_total,
             "raw_control_tokens": raw_stats["control"],
@@ -1132,23 +1356,42 @@ class DemoTrainer:
         self._prepared = True
         return self.train_meta
 
-    def _batches(self) -> Iterator[Dict[str, List[List[Any]]]]:
-        rng = random.Random(self.cfg.seed)
-        n = len(self.train_blocks)
-        order: List[int] = []
+    def _epoch_order(self, epoch: int) -> List[int]:
+        """第 ``epoch`` 轮的分块顺序：固定种子洗牌 → 按 rank 切片。
+
+        顺序只由 ``(seed, epoch)`` 决定，所以 kill 后重跑能重建出同一份顺序；
+        多卡时每卡只拿自己那一片（``order[rank::world]``）。
+        """
+        rng = random.Random(self.cfg.seed + 1000003 * epoch)
+        order = list(range(len(self.train_blocks)))
+        rng.shuffle(order)
+        if self.dist.enabled:
+            order = order[self.dist.rank::self.dist.world_size]
+        return order
+
+    def _batches(self, start_epoch: int = 0, start_pos: int = 0,
+                 ) -> Iterator[Dict[str, List[List[Any]]]]:
+        """确定性 micro-batch 流；``(start_epoch, start_pos)`` 就是续训游标。"""
+        step_blocks = max(1, self.cfg.batch_size) * max(1, self.cfg.grad_accum)
+        epoch, pos = max(0, start_epoch), max(0, start_pos)
+        order = self._epoch_order(epoch)
         while True:
-            if not order:
-                order = list(range(n))
-                rng.shuffle(order)
-            take = min(self.cfg.batch_size, len(order))
-            idx = [order.pop() for _ in range(take)]
-            if not idx:
+            if pos + step_blocks > len(order):
+                epoch += 1
+                pos = 0
+                order = self._epoch_order(epoch)
                 continue
-            yield {
-                "input_ids": [self.train_blocks[i] for i in idx],
-                "targets": [self._target(self.train_blocks[i]) for i in idx],
-                "loss_weights": [self.train_weights[i] for i in idx],
-            }
+            idx = order[pos:pos + step_blocks]
+            pos += step_blocks
+            self.cursor = {"epoch": epoch, "pos": pos}
+            for start in range(0, len(idx), max(1, self.cfg.batch_size)):
+                part = idx[start:start + max(1, self.cfg.batch_size)]
+                yield {
+                    "input_ids": [self.train_blocks[i] for i in part],
+                    "targets": [self._target(self.train_blocks[i]) for i in part],
+                    "loss_weights": [self.train_weights[i] for i in part],
+                    "type_ids": [self.train_types[i] for i in part],
+                }
 
     @staticmethod
     def _target(block: List[int]) -> List[int]:
@@ -1164,100 +1407,171 @@ class DemoTrainer:
 
         cfg = self.cfg
         warmup = cfg.warmup if cfg.warmup > 0 else max(3, cfg.steps // 50)
-        groups = self.model.param_groups(control_lr_mult=2.0)
-        self.optim = torch.optim.AdamW(
-            [{"params": [p for pg in groups for p in pg["params"]],
-              "lr": cfg.base_lr, "weight_decay": cfg.weight_decay}],
-            betas=(0.9, 0.95),
-        )
+
+        resume_path = self._resume_path()
+        if resume_path is not None:
+            if not resume_path.is_file():
+                raise SystemExit(f"【中止】--resume 指定的 checkpoint 不存在：{resume_path}")
+            self.load_checkpoint(resume_path)
+            if self.dist.is_main:
+                print(f"[resume] 从 {resume_path} 恢复：step={self.step_count} "
+                      f"cursor={self.cursor} best_val={self.best_val}", flush=True)
+        start = max(0, min(self.step_count, cfg.steps))
+        self._write_env()
 
         self.model.train()
         t0 = time.time()
-        batches = self._batches()
-        best_val: Optional[float] = None
-        best_step = 0
-        val_at_best = 0.0
+        batches = self._batches(self.cursor["epoch"], self.cursor["pos"])
+        best_val: Optional[float] = self.best_val
+        best_step = self.best_step
+        val_at_best = best_val if best_val is not None else 0.0
         val_history: List[Dict[str, Any]] = []
         overfit_step: Optional[int] = None
+        tokens_per_step = (cfg.batch_size * cfg.seq_len
+                           * max(1, self.dist.world_size))
+        stop = cfg.steps
+        if cfg.max_steps_this_run and cfg.max_steps_this_run > 0:
+            stop = min(cfg.steps, start + cfg.max_steps_this_run)
 
-        for step in range(cfg.steps):
-            lr = cosine_lr(step, cfg.steps, cfg.base_lr, warmup)
-            for group in self.optim.param_groups:
-                group["lr"] = lr
+        try:
+            for step in range(start, stop):
+                lr = cosine_lr(step, cfg.steps, cfg.base_lr, warmup)
+                for group in self.optim.param_groups:
+                    group["lr"] = lr
 
-            total_loss = 0.0
-            for _ in range(cfg.grad_accum):
-                batch = next(batches)
-                input_ids = torch.tensor(batch["input_ids"], dtype=torch.long,
+                total_loss = 0.0
+                last = None
+                for _ in range(cfg.grad_accum):
+                    batch = next(batches)
+                    input_ids = torch.tensor(batch["input_ids"], dtype=torch.long,
+                                             device=self.device)
+                    targets = torch.tensor(batch["targets"], dtype=torch.long,
+                                           device=self.device)
+                    weights = torch.tensor(batch["loss_weights"], dtype=torch.float32,
+                                           device=self.device)
+                    types = torch.tensor(batch["type_ids"], dtype=torch.long,
                                          device=self.device)
-                targets = torch.tensor(batch["targets"], dtype=torch.long,
-                                       device=self.device)
-                weights = torch.tensor(batch["loss_weights"], dtype=torch.float32,
-                                       device=self.device)
-                with autocast_context(torch, self.plan):
-                    _, loss = self.model(input_ids, targets, loss_weights=weights)
-                scaled = loss / cfg.grad_accum
+                    with autocast_context(torch, self.plan):
+                        logits, loss = self.model(input_ids, targets, loss_weights=weights)
+                    # grad_accum 的内在缩放与 DDP 的 all-reduce 平均必须同向：
+                    # 每个 micro-batch 除 accum，DDP 再对各卡取平均。
+                    scaled = loss / cfg.grad_accum
+                    if self.scaler is not None:
+                        self.scaler.scale(scaled).backward()
+                    else:
+                        scaled.backward()
+                    total_loss += float(loss.detach())
+                    last = (input_ids, logits, targets, types)
+
+                loss_t = torch.tensor(total_loss / cfg.grad_accum, dtype=torch.float64,
+                                      device=self.device)
+                all_reduce_mean(torch, loss_t, max(1, self.dist.world_size))
+
                 if self.scaler is not None:
-                    self.scaler.scale(scaled).backward()
+                    self.scaler.unscale_(self.optim)
+                grad_norm = self._grad_norm()
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
+                if self.scaler is not None:
+                    self.scaler.step(self.optim)
+                    self.scaler.update()
                 else:
-                    scaled.backward()
-                total_loss += float(loss.detach())
+                    self.optim.step()
+                self.optim.zero_grad(set_to_none=True)
+                self.step_count += 1
 
-            if self.scaler is not None:
-                self.scaler.unscale_(self.optim)
-            grad_norm = self._grad_norm()
-            torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
-            if self.scaler is not None:
-                self.scaler.step(self.optim)
-                self.scaler.update()
-            else:
-                self.optim.step()
-            self.optim.zero_grad(set_to_none=True)
-            self.step_count += 1
+                record: Dict[str, Any] = {
+                    "step": step + 1,
+                    "loss": round(float(loss_t), 5),
+                    "lr": round(lr, 8),
+                    "elapsed_s": round(time.time() - t0, 2),
+                    "grad_norm": round(grad_norm, 4),
+                    # 全局吞吐：world_size 已计入，单卡时就是本机吞吐
+                    "tok_per_s": round(tokens_per_step * (step + 1 - start)
+                                       / max(time.time() - t0, 1e-6), 1),
+                }
+                if last is not None:
+                    record["token_loss"] = self._type_stats(last[1], last[2], last[3])
+                if cfg.type_grad_norm_every and (step + 1) % cfg.type_grad_norm_every == 0 \
+                        and last is not None:
+                    record["grad_norm_by_type"] = self._type_grad_norm(
+                        last[0], last[2], last[3])
 
-            record: Dict[str, Any] = {
-                "step": step + 1,
-                "loss": round(total_loss / cfg.grad_accum, 5),
-                "lr": round(lr, 8),
-                "elapsed_s": round(time.time() - t0, 2),
-                "grad_norm": round(grad_norm, 4),
-            }
+                if cfg.eval_every and (step + 1) % cfg.eval_every == 0:
+                    val = self.evaluate()
+                    record["val_loss"] = val["loss"]
+                    val_history.append({"step": step + 1, "val_loss": val["loss"]})
+                    if best_val is None or val["loss"] < best_val:
+                        best_val = val["loss"]
+                        best_step = step + 1
+                        val_at_best = val["loss"]
+                        self.best_val, self.best_step = best_val, best_step
+                    elif overfit_step is None and val["loss"] > val_at_best * 1.01:
+                        # 相对历史最优回升 >1%：记为过拟合起点（只记第一次）。
+                        overfit_step = step + 1
 
-            if cfg.eval_every and (step + 1) % cfg.eval_every == 0:
-                val = self.evaluate()
-                record["val_loss"] = val["loss"]
-                val_history.append({"step": step + 1, "val_loss": val["loss"]})
-                if best_val is None or val["loss"] < best_val:
-                    best_val = val["loss"]
-                    best_step = step + 1
-                    val_at_best = val["loss"]
-                elif overfit_step is None and val["loss"] > val_at_best * 1.01:
-                    # 相对历史最优回升 >1%：记为过拟合起点（只记第一次）。
-                    overfit_step = step + 1
+                # 先入 history 再存 checkpoint：否则 last.pt 里少当步记录，
+                # 续训后的曲线会缺一格（T-0575 测试抛住过这个顺序问题）。
+                self.history.append(record)
+                if (cfg.keep_best and self.dist.is_main and self.best_val is not None
+                        and record.get("val_loss") == self.best_val):
+                    save_checkpoint_atomic(torch, Path(cfg.out_dir), "best",
+                                           self._checkpoint_payload())
+                # 只保留 best-1 + last-1：last 写在固定文件名上，不会累积
+                if cfg.keep_last and self.dist.is_main:
+                    save_checkpoint_atomic(torch, Path(cfg.out_dir), "last",
+                                           self._checkpoint_payload())
 
-            self.history.append(record)
-            if cfg.log_every and (step + 1) % cfg.log_every == 0:
-                print(json.dumps(record, ensure_ascii=False), flush=True)
+                if cfg.log_every and (step + 1) % cfg.log_every == 0 and self.dist.is_main:
+                    print(json.dumps(record, ensure_ascii=False), flush=True)
+                barrier(torch)
+        except KeyboardInterrupt:
+            # 作业超墙钟 / 手动 Ctrl-C：先把可续训的 last.pt 落盘，再向上报
+            if self.dist.is_main:
+                save_checkpoint_atomic(torch, Path(cfg.out_dir), "last",
+                                       self._checkpoint_payload())
+                print(f"\n[interrupt] 已在 step={self.step_count} 写 last.pt；"
+                      f"续跑：--resume auto --steps {cfg.steps}", flush=True)
+            raise
+        except RuntimeError as exc:
+            if "out of memory" in str(exc).lower():
+                self._report_oom(exc)
+                raise SystemExit(2) from None
+            raise
 
         summary = {
             "steps": cfg.steps,
+            "step_count": self.step_count,
+            "resumed_from": str(resume_path) if resume_path else "",
             "final_loss": self.history[-1]["loss"] if self.history else None,
             "first_loss": self.history[0]["loss"] if self.history else None,
             "best_val_loss": best_val,
             "best_val_step": best_step if best_val is not None else None,
             "overfit_step": overfit_step,
             "val_history": val_history,
-            "tokens_seen": cfg.steps * cfg.batch_size * cfg.seq_len,
-            "params": self.model.count_parameters(),
-            "params_non_embedding": self.model.count_parameters(non_embedding=True),
+            "tokens_seen": cfg.steps * cfg.batch_size * cfg.seq_len * max(1, self.dist.world_size),
+            "params": self.raw_model.count_parameters(),
+            "params_non_embedding": self.raw_model.count_parameters(non_embedding=True),
             "vocab_size": self.vocab.vocab_size,
             "device": self.plan.device,
-            "backend": self.plan.backend,
             "amp": self.plan.amp,
+            "world_size": self.dist.world_size,
+            "dist_backend": self.dist.backend,
+            "loss_mask": cfg.loss_mask,
+            "structure_weight": cfg.structure_weight,
+            "peak_mem_mb": self._peak_mem_mb(),
             "elapsed_s": round(time.time() - t0, 2),
             "dataset": self.train_meta,
         }
         return summary
+
+    def _peak_mem_mb(self) -> Optional[float]:
+        cuda = getattr(self.torch, "cuda", None)
+        if cuda is None or not cuda.is_available():
+            return None
+        try:
+            return round(cuda.max_memory_allocated() / (1024 ** 2), 1)
+        except Exception:  # noqa: BLE001
+            return None
 
     def evaluate(self) -> Dict[str, Any]:
         torch = self.torch
@@ -1277,34 +1591,144 @@ class DemoTrainer:
         return {"loss": round(total / max(n, 1), 5), "blocks": n}
 
     def _grad_norm(self) -> float:
-        total = 0.0
-        for p in self.model.parameters():
+        """全局梯度 L2 范数；DDP 下 all-reduce 后各卡看到同一个值。"""
+        torch = self.torch
+        total = torch.zeros((), dtype=torch.float64, device=self.device)
+        for p in self.raw_model.parameters():
             if p.grad is not None:
-                total += float(p.grad.detach().pow(2).sum())
-        return math.sqrt(total)
+                total += p.grad.detach().double().pow(2).sum()
+        all_reduce_sum(torch, total)
+        return float(total.sqrt())
+
+    def _type_stats(self, logits: Any, targets: Any, types: Any) -> Dict[str, Any]:
+        """用最后一个 micro-batch 的 logits 算按 token 类型的 loss 与 token 数。"""
+        torch = self.torch
+        per = torch.nn.functional.cross_entropy(
+            logits.detach().reshape(-1, logits.size(-1)).float(),
+            targets.reshape(-1), reduction="none").view(targets.shape)
+        stats: Dict[str, Any] = {}
+        for name in TOKEN_TYPES:
+            mask = types == token_type_id(name)
+            n = int(mask.sum())
+            if n:
+                stats[name] = {"n": n, "loss": round(float(per[mask].mean()), 5)}
+        return stats
+
+    def _type_grad_norm(self, input_ids: Any, targets: Any, types: Any) -> Dict[str, float]:
+        """按 token 类型分别求梯度范数（每类一次前向+反向；默认 0 = 不开）。"""
+        torch = self.torch
+        from lightprism.device import autocast_context
+
+        params = [p for p in self.raw_model.parameters() if p.requires_grad]
+        out: Dict[str, float] = {}
+        try:
+            for name in TOKEN_TYPES:
+                mask = types == token_type_id(name)
+                if not bool(mask.any()):
+                    continue
+                self.raw_model.zero_grad(set_to_none=True)
+                with autocast_context(torch, self.plan):
+                    logits, _ = self.raw_model(input_ids)
+                per = torch.nn.functional.cross_entropy(
+                    logits.reshape(-1, logits.size(-1)).float(),
+                    targets.reshape(-1), reduction="none").view(targets.shape)
+                loss = per[mask].mean()
+                grads = torch.autograd.grad(loss, params, allow_unused=True)
+                total = 0.0
+                for grad in grads:
+                    if grad is not None:
+                        total += float(grad.detach().pow(2).sum())
+                out[name] = round(math.sqrt(total), 4)
+        finally:
+            self.raw_model.zero_grad(set_to_none=True)
+        return out
+
+    def _write_env(self) -> None:
+        if not self.dist.is_main:
+            return
+        out = Path(self.cfg.out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "env.json").write_text(
+            json.dumps(env_fingerprint(self.torch, self.plan, self.dist),
+                       ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def _checkpoint_payload(self) -> Dict[str, Any]:
+        return {
+            "model": self.raw_model.state_dict(),
+            "optim": self.optim.state_dict(),
+            "step": self.step_count,
+            "best_val": self.best_val,
+            "best_step": self.best_step,
+            "history": self.history,
+            "rng": rng_state(self.torch),
+            "data_cursor": dict(self.cursor),
+            "model_config": asdict(self.model_cfg),
+            "train_config": asdict(self.cfg),
+            "tokenizer_layout": self.vocab.save_layout(),
+            "dataset": self.train_meta,
+            "runtime": self.plan.to_dict(),
+            "dist": self.dist.to_dict(),
+        }
+
+    def _resume_path(self) -> Optional[Path]:
+        raw = (self.cfg.resume or "").strip()
+        if not raw:
+            return None
+        return Path(raw if raw != "auto" else Path(self.cfg.out_dir) / "last.pt")
+
+    def load_checkpoint(self, path: Path) -> Dict[str, Any]:
+        """恢复 model / optimizer / 步数 / 数据游标 / RNG。"""
+        torch = self.torch
+        payload = torch.load(path, map_location=self.device, weights_only=False)
+        state = payload.get("model") or payload.get("state_dict") or {}
+        missing, unexpected = self.raw_model.load_state_dict(state, strict=False)
+        if self.dist.is_main and (missing or unexpected):
+            print(f"[resume] 权重键差异 missing={len(missing)} unexpected={len(unexpected)}",
+                  flush=True)
+        if payload.get("optim"):
+            try:
+                self.optim.load_state_dict(payload["optim"])
+            except (ValueError, KeyError) as exc:
+                raise SystemExit(f"【中止】optimizer 状态恢复失败：{exc}") from None
+        self.step_count = int(payload.get("step") or 0)
+        self.history = list(payload.get("history") or [])
+        self.best_val = payload.get("best_val")
+        self.best_step = int(payload.get("best_step") or 0)
+        cursor = payload.get("data_cursor") or {}
+        self.cursor = {"epoch": int(cursor.get("epoch") or 0),
+                       "pos": int(cursor.get("pos") or 0)}
+        restore_rng_state(torch, payload.get("rng") or {})
+        return payload
+
+    def _report_oom(self, exc: BaseException) -> None:
+        cfg = self.cfg
+        print(
+            "\n【显存不足】训练中止：%s\n"
+            "建议按顺序调：① --seq-len 减半（当前 %d）；② --batch-size 减半（当前 %d）；"
+            "③ 加 --activation-checkpointing；④ 用 --grad-accum 补回等效 batch。\n"
+            "命令例：--seq-len %d --batch-size %d --grad-accum %d --activation-checkpointing"
+            % (exc, cfg.seq_len, cfg.batch_size, max(64, cfg.seq_len // 2),
+               max(1, cfg.batch_size // 2), cfg.grad_accum * 2),
+            flush=True)
 
     # ---- 持久化 ---------------------------------------------------------
     def save(self, path: Optional[str] = None) -> Path:
         torch = self.torch
         out = Path(path or self.cfg.out_dir)
         out.mkdir(parents=True, exist_ok=True)
-        torch.save(
-            {
-                "model": self.model.state_dict(),
-                "model_config": asdict(self.model_cfg),
-                "train_config": asdict(self.cfg),
-                "tokenizer_layout": self.vocab.save_layout(),
-                "history": self.history,
-                "dataset": self.train_meta,
-                "runtime": self.plan.to_dict(),
-            },
-            out / "model.pt",
-        )
+        if not self.dist.is_main:
+            barrier(torch)
+            return out / "model.pt"
+        # model.pt 是「可直接拿去评测」的成品；last/best.pt 是续训用
+        save_checkpoint_atomic(torch, out, "model", self._checkpoint_payload())
         (out / "train_log.json").write_text(
             json.dumps({"config": asdict(self.cfg), "history": self.history,
-                        "dataset": self.train_meta}, ensure_ascii=False, indent=2),
+                        "dataset": self.train_meta,
+                        "env": env_fingerprint(torch, self.plan, self.dist)},
+                       ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        barrier(torch)
         return out / "model.pt"
 
 
@@ -1352,6 +1776,23 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--amp", default="auto",
                    help="auto（默认）/ bf16 / fp16 / off")
     p.add_argument("--smoke", action="store_true", help="训练后跑 32 token 冒烟生成")
+    # ---- T-0575 规模化（新参数只走 CLI/env，不动 configs/*.json）----
+    p.add_argument("--no-loss-mask", action="store_true",
+                   help="关闭任务/提示段掩码，回到旧口径（文本 1.0 / 控制 token --control-weight）")
+    p.add_argument("--structure-weight", type=float, default=DEFAULT_STRUCTURE_WEIGHT,
+                   help="结构 token 的 loss 权重（只作用于结构位置，默认 0.3）")
+    p.add_argument("--resume", default="",
+                   help="断点续训：checkpoint 路径，或 auto（= out_dir/last.pt）")
+    p.add_argument("--activation-checkpointing", action="store_true",
+                   help="激活重算：省显存，多一次前向")
+    p.add_argument("--type-grad-norm-every", type=int, default=0,
+                   help=">0 时每 N 步做一次按 token 类型的梯度范数探针")
+    p.add_argument("--dist-backend", default=os.environ.get("LP_DIST_BACKEND", "auto"),
+                   help="分布式后端：auto / nccl / hccl / gloo")
+    p.add_argument("--keep-best", type=int, default=1, help="保留几个 best checkpoint（默认 1）")
+    p.add_argument("--keep-last", type=int, default=1, help="保留几个 last checkpoint（默认 1）")
+    p.add_argument("--max-steps", type=int, default=0,
+                   help="本次运行最多再跑几步（0 = 跑到 --steps）；用于分段跑 / 模拟被 kill")
     return p
 
 
@@ -1390,6 +1831,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         device=args.device,
         amp=args.amp,
         model=model_cfg,
+        loss_mask=not args.no_loss_mask,
+        structure_weight=args.structure_weight,
+        resume=args.resume,
+        activation_checkpointing=args.activation_checkpointing,
+        type_grad_norm_every=args.type_grad_norm_every,
+        dist_backend=args.dist_backend,
+        keep_best=args.keep_best,
+        keep_last=args.keep_last,
+        max_steps_this_run=args.max_steps,
     )
     trainer = DemoTrainer(cfg)
     summary = trainer.train()

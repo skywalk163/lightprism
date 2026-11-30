@@ -21,6 +21,7 @@
 #   bash scripts/scnet_run.sh selfcheck   # 纯标准库自检（秒级）
 #   bash scripts/scnet_run.sh smoke       # 2 步训练 + checkpoint，验通路
 #   bash scripts/scnet_run.sh train       # 正式训练（默认 demo 档）
+#   bash scripts/scnet_run.sh train-eval  # 一个作业内：训练 → 评测 → 打包（T-0575）
 #   bash scripts/scnet_run.sh status      # 进程 / 显卡 / 最新日志 / 产物
 #   bash scripts/scnet_run.sh watch       # 跟踪最新训练日志
 #   bash scripts/scnet_run.sh pack        # 打包产物，供客户端下载
@@ -38,6 +39,8 @@
 #   LP_EXTRA       追加给训练器的参数（如 "--seq-len 256 --batch-size 4"）
 #   LP_BUDGET_MIN  训练时间预算（分钟，默认 0 = 不限制；作业墙钟请用平台配置）
 #   LP_ALLOW_CPU=1 显式允许无加速卡时纯 CPU 跑（只验流程，数字不能当平台结论）
+#   LP_EVAL_LIMIT  train-eval 的评测条数（默认 6；全量 36 条留给正式训练卡跑）
+#   LP_RESUME      train/train-eval 的续跑参数：auto 或 checkpoint 路径（默认空）
 # =============================================================================
 
 set -uo pipefail
@@ -152,6 +155,11 @@ cmd_selfcheck() {
 # -----------------------------------------------------------------------------
 common_args() {
     local a="--device $DEVICE --amp $AMP --out-dir $OUT"
+    # 续跑：LP_RESUME=auto 时训练器自己去读 $OUT/last.pt
+    if [ -n "${LP_RESUME:-}" ]; then a="$a --resume $LP_RESUME"; fi
+    # T-0575：按类型梯度范数探针（默认每 50 步一次；设 0 关掉）
+    a="$a --type-grad-norm-every ${LP_TYPE_GRAD_NORM_EVERY:-50}"
+    if [ "${LP_ACT_CKPT:-0}" = "1" ]; then a="$a --activation-checkpointing"; fi
     if [ -n "$EXTRA" ]; then a="$a $EXTRA"; fi
     echo "$a"
 }
@@ -211,6 +219,63 @@ cmd_train() {
         *) echo "train 异常退出 rc=$rc；先看日志末 40 行：tail -40 $log" ;;
     esac
     return "$rc"
+}
+
+# -----------------------------------------------------------------------------
+# train-eval —— 一个作业内跑完：训练 → 评测 → 打包
+#
+# 为什么放同一个作业里：300m 的 checkpoint 约 1GB，跨作业传递要么靠共享盘（配额/竞态），
+# 要么下载再上传（再烧一个作业的墙钟）。评测只读 $OUT/model.pt，训练完就地跑。
+# 评测条数默认 6（LP_EVAL_LIMIT）：本子命令只验通路，全量 36 条留给正式训练卡。
+# -----------------------------------------------------------------------------
+cmd_train_eval() {
+    local rc=0
+    cmd_train || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        echo "【失败】训练未完成（rc=$rc），不进入评测；last.pt 保留，可用 LP_RESUME=auto 续跑。" >&2
+        return "$rc"
+    fi
+    local ckpt="$OUT/model.pt"
+    if [ ! -f "$ckpt" ]; then
+        echo "【失败】训练返回 0 但没有 $ckpt，不评测。" >&2
+        return 4
+    fi
+
+    local limit="${LP_EVAL_LIMIT:-6}"
+    local subset="$OUT/eval_tasks_${limit}.json"
+    echo "---- 评测子集（$limit 条）----"
+    ( cd "$ROOT" && PYTHONPATH="$ROOT/src" "$PY" -c '
+import json, sys
+from pathlib import Path
+from lightprism.demo.eval_unconstrained import DEFAULT_PROMPTS
+n = max(1, min(int(sys.argv[1]), len(DEFAULT_PROMPTS)))
+Path(sys.argv[2]).write_text(
+    json.dumps({"prompts": DEFAULT_PROMPTS[:n]}, ensure_ascii=False, indent=2),
+    encoding="utf-8")
+print(f"subset: {n}/{len(DEFAULT_PROMPTS)}")
+' "$limit" "$subset" ) || {
+        echo "【失败】评测子集生成失败。" >&2
+        return 5
+    }
+
+    local elog="$LOGS/eval_$(ts).log"
+    echo "---- 评测（$ckpt）----"
+    echo "日志 : $elog"
+    ( cd "$ROOT" && PYTHONPATH="$ROOT/src" "$PY" -m lightprism.demo.eval_unconstrained \
+        --ckpt "$ckpt" --label "${LP_EVAL_LABEL:-scnet_train_eval}" \
+        --out-dir "$OUT" --tasks-file "$subset" \
+        --max-new-tokens "${LP_EVAL_MAX_NEW_TOKENS:-64}" --device "$DEVICE" ) \
+        2>&1 | tee "$elog"
+    local erc=${PIPESTATUS[0]}
+    echo "eval rc=$erc"
+
+    cmd_pack || true
+    if [ "$erc" -ne 0 ]; then
+        echo "【失败】评测退出码 $erc（checkpoint 仍在 $ckpt）；先看 $elog" >&2
+    else
+        echo "train-eval 完成：训练 + $limit 条评测 + 打包，产物在 $OUT"
+    fi
+    return "$erc"
 }
 
 cmd_status() {
@@ -280,6 +345,7 @@ case "${1:-help}" in
     selfcheck)   cmd_selfcheck ;;
     smoke)       cmd_smoke ;;
     train|run)   cmd_train ;;
+    train-eval|pipeline) cmd_train_eval ;;
     status|st)   cmd_status ;;
     watch)       cmd_watch ;;
     pack)        cmd_pack ;;
@@ -287,7 +353,7 @@ case "${1:-help}" in
     help|-h|--help) usage ;;
     *)
         echo "未知子命令：$1" >&2
-        echo "可用：doctor | selfcheck | smoke | train | status | watch | pack | all" >&2
+        echo "可用：doctor | selfcheck | smoke | train | train-eval | status | watch | pack | all" >&2
         exit 2
         ;;
 esac
