@@ -319,3 +319,109 @@ def test_naive_vpass_semantics_makes_the_suite_red(monkeypatch):
                          FakeChecker())
     with pytest.raises(AssertionError):
         _assert_no_free_pass(samples)
+
+
+# ---------------------------------------------------------------------------
+# 8. T-0567：固定评测集扩容到 ≥30 条（六类齐全、可复现、期望值具体）
+# ---------------------------------------------------------------------------
+TASKS_FILE = (Path(__file__).resolve().parents[1]
+              / "data" / "eval" / "unconstrained_tasks.json")
+BOOK_CATEGORIES = ["文件排序", "读 JSON 字段", "文本计数/替换",
+                   "列表统计", "简单算术函数", "阈值/诊断类"]
+
+
+def _tasks_payload():
+    assert TASKS_FILE.is_file(), f"缺少固定评测集：{TASKS_FILE}"
+    return json.loads(TASKS_FILE.read_text(encoding="utf-8"))
+
+
+def _norm(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+def test_eval_tasks_file_has_at_least_thirty_prompts():
+    payload = _tasks_payload()
+    prompts = payload["prompts"]
+    assert payload["schema"] == "lightprism.unconstrained_tasks/1"
+    assert len(prompts) >= 30, f"评测集只有 {len(prompts)} 条，统计上判不出差异"
+    assert len({p["id"] for p in prompts}) == len(prompts)
+
+
+def test_eval_tasks_cover_all_six_categories():
+    payload = _tasks_payload()
+    prompts = payload["prompts"]
+    assert list(payload["category_order"]) == BOOK_CATEGORIES
+    assert set(payload["category_sources"]) == set(BOOK_CATEGORIES)
+    counts = {c: sum(1 for p in prompts if p["category"] == c)
+              for c in BOOK_CATEGORIES}
+    assert set(counts) == set(BOOK_CATEGORIES)
+    # 每类至少 5 条：单类里一条差异最多只值 20pp，不再是 16.67pp 那种一票定生死
+    for cat, n in counts.items():
+        assert n >= 5, f"类别 {cat} 只有 {n} 条，不足以支撑该类结论"
+    # 固定顺序：类别块按 category_order 出现，复跑不会因字典序变化改分母
+    runs = []
+    for p in prompts:
+        if not runs or runs[-1] != p["category"]:
+            runs.append(p["category"])
+    assert runs == BOOK_CATEGORIES
+
+
+def test_eval_tasks_are_independent_not_copies_of_old_six():
+    payload = _tasks_payload()
+    prompts = payload["prompts"]
+    texts = [_norm(p["prompt"]) for p in prompts]
+    tasks = [_norm(p["task"]) for p in prompts]
+    assert len(set(texts)) == len(prompts), "存在重复 prompt（复制凑数）"
+    assert len(set(tasks)) == len(prompts)
+    assert texts == tasks, "prompt 与 task 必须逐字一致（同一段任务）"
+    old = {_norm(p["task"]) for p in E.DEFAULT_PROMPTS}
+    old_ids = {p["id"] for p in E.DEFAULT_PROMPTS}
+    assert not (set(texts) & old), "新评测集不允许逐字复用旧 6 条 prompt"
+    assert not ({p["id"] for p in prompts} & old_ids)
+    # 每条都要写出可核查的来源，不能是匿名复制品
+    assert all(p.get("source") for p in prompts)
+
+
+def test_eval_tasks_every_expect_is_concrete():
+    payload = _tasks_payload()
+    for p in payload["prompts"]:
+        expect = p.get("expect")
+        assert isinstance(expect, str) and expect.strip(), \
+            f"{p['id']} 缺期望输出（expect 不能为空）"
+        assert expect == p.get("expected_stdout"), \
+            f"{p['id']} 的 expect 与 expected_stdout 不一致"
+        assert p.get("covers"), f"{p['id']} 缺 covers（能力标签）"
+        assert p["category"] in BOOK_CATEGORIES
+
+
+def test_eval_tasks_load_deterministically_through_toolchain():
+    payload = _tasks_payload()
+    expected = payload["prompts"]
+    loaded = E.load_prompts(TASKS_FILE)
+    assert len(loaded) == len(expected) >= 30
+    assert [p["id"] for p in loaded] == [p["id"] for p in expected]
+    assert [p["task"] for p in loaded] == [p["task"] for p in expected]
+    assert [p["expected_stdout"] for p in loaded] == \
+        [p["expect"] for p in expected]
+
+
+def test_full_eval_set_keeps_denominator_when_checker_unavailable():
+    """checker 不可用时记 unavailable，分母仍是整批条数——不能缩小分母凑通过率。"""
+    prompts = E.load_prompts(TASKS_FILE)
+    outputs = {p["task"]: {"ids": [1, 9, 3],
+                           "text": "<CODE>坏代码</CODE><V:PASS>"}
+               for p in prompts}
+    checker = FakeChecker(available=False)
+    samples = E.run_eval(_factory(outputs, []), prompts, E.EvalConfig(), checker)
+    summary = E.summarize(samples, checker)
+    n = len(prompts)
+
+    assert summary["prompts"] == n
+    assert summary["semantic_ok"]["n"] == n
+    assert summary["semantic_ok"]["hit"] == 0
+    assert summary["checker_status"] == "unavailable"
+    assert summary["checker_checked"] == 0
+    assert summary["vpass_generated"] == n
+    assert summary["vpass_counted_as_pass"] == 0
+    assert all(r["checker"] == "unavailable" for r in samples["unconstrained"])
+    assert len(samples["unconstrained"]) == n
