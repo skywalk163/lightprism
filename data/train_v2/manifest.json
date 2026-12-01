@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "task": "T-0577",
+  "generated_at": "2026-12-01T14:17:56+0800",
+  "elapsed_s": 275.6,
+  "token_unit": "char",
+  "budget": {
+    "light_source": 3000000,
+    "translation": 30000000,
+    "syntax_synth": 80000000,
+    "task_program": 25000000,
+    "decision_err": 4000000
+  },
+  "counts": {
+    "samples": 120730,
+    "sources": {
+      "syntax_synth": 76679,
+      "translation": 12224,
+      "task_program": 22881,
+      "decision_err": 8726,
+      "light_source": 220
+    },
+    "source_chars": {
+      "syntax_synth": 107339123,
+      "translation": 14875460,
+      "task_program": 23920934,
+      "decision_err": 3941284,
+      "light_source": 224576
+    },
+    "categories": {
+      "数学运算": {
+        "samples": 10416,
+        "chars": 12763099,
+        "share": 0.0849
+      },
+      "字符串处理": {
+        "samples": 10460,
+        "chars": 12134339,
+        "share": 0.0807
+      },
+      "列表操作": {
+        "samples": 15989,
+        "chars": 20572497,
+        "share": 0.1369
+      },
+      "条件分支": {
+        "samples": 19553,
+        "chars": 26245775,
+        "share": 0.1746
+      },
+      "循环迭代": {
+        "samples": 19910,
+        "chars": 26211961,
+        "share": 0.1744
+      },
+      "函数封装": {
+        "samples": 25086,
+        "chars": 35479600,
+        "share": 0.2361
+      },
+      "通用程序": {
+        "samples": 19316,
+        "chars": 16894106,
+        "share": 0.1124
+      }
+    },
+    "skeletons": 120556,
+    "families": 213,
+    "max_family_share": 0.0497,
+    "dedup_dropped": 0,
+    "family_dropped": 60627,
+    "eval_hits": 1
+  },
+  "tokens": {
+    "total": 150301377,
+    "by_source": {
+      "syntax_synth": 107339123,
+      "translation": 14875460,
+      "task_program": 23920934,
+      "decision_err": 3941284,
+      "light_source": 224576
+    },
+    "mean_per_sample": 1245
+  },
+  "verify": {
+    "attempts": 108011,
+    "passes": 108011,
+    "pass_rate": 1.0,
+    "by_source": {
+      "light_source": {
+        "attempts": 221,
+        "passes": 221,
+        "pass_rate": 1.0
+      },
+      "translation": {
+        "attempts": 12224,
+        "passes": 12224,
+        "pass_rate": 1.0
+      },
+      "syntax_synth": {
+        "attempts": 58194,
+        "passes": 58194,
+        "pass_rate": 1.0
+      },
+      "task_program": {
+        "attempts": 23983,
+        "passes": 23983,
+        "pass_rate": 1.0
+      },
+      "decision_err": {
+        "attempts": 13389,
+        "passes": 13389,
+        "pass_rate": 1.0
+      }
+    },
+    "runner": "LightParser + PythonCodeGenerator + exec（light ai check 同一后端）"
+  },
+  "eval_isolation": {
+    "eval_items": 72,
+    "hit_rate": 0.0,
+    "examples": [
+      {
+        "sample_id": "light_source-ffcd025456cf",
+        "ratio": 0.571,
+        "eval_item": 14
+      }
+    ]
+  },
+  "files": {
+    "samples.jsonl": {
+      "sha256": "8fa90a675dd573bc25af98cd521fdbebbcf0f216bfae93534df9855803a1a97c",
+      "bytes": 353901521
+    }
+  }
+}
