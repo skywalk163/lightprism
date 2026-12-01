@@ -94,7 +94,14 @@ def main(argv=None) -> int:
     parser.add_argument("--target-tokens", type=int, default=0,
                         help="按比例缩放五路预算（0 = 用卡面 150M；冒烟测试用 2000000）")
     parser.add_argument("--report", default=str(DEFAULT_REPORT))
+    # 卡面验收写的是 `--validate data/train_v2`（位置参数），这里两种写法都认
+    parser.add_argument("dataset_pos", nargs="?", default="",
+                        help="数据集目录（等价于 --dataset/--out）")
     args = parser.parse_args(argv)
+    if args.dataset_pos:
+        args.dataset = args.dataset_pos
+        if args.build and args.out == "data/train_v2":
+            args.out = args.dataset_pos
     if args.build:
         return cmd_build(args)
     if args.validate:
