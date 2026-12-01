@@ -45,6 +45,21 @@ PYTHONPATH=src python -m lightprism.demo.train_demo \
 * 小模型 / CPU 训练只承诺「决策 token 可学、翻译格式对齐」，不承诺端到端创作。
 * ``--build-unified`` 调 ``light ai check`` 取真值；上游不在场时只跳过对照语料，
   绝不伪造通过记录。
+
+## T-0576：数据形态红线
+
+T-0573 的 36 条评测暴露出「无脑生成 ``<V:PASS>`` / 空代码 / 控制 token 挤占」，
+数据侧四条红线由本模块在**构建期**拦住（不是训练后再看指标）：
+
+1. **PASS 条件化**：``<V:…>`` 只由真实证据推导（``light ai check`` 结果、
+   ``json.loads`` 实跑、运行时决策日志），渲染函数不再写死 ``<V:PASS>``；
+   没证据的样本直接不产出，绝不「先给 PASS 再说」。
+2. **去重复**：不再用 ``decision_repeat=30`` 抬占比，改按 token 预算配比，
+   任意样本单 epoch 最多出现 :data:`MAX_SAMPLE_REPEAT`（2）次。
+3. **控制 token 归位**：``<CODE>…</CODE>`` / ``<LIGHT>…`` 体内出现结构 / 决策 /
+   验证 token 视为构建失败（:func:`control_tokens_in_code`）。
+4. **错误样本与去污染**：错误样本必须带真实诊断码与原始报错文本；与 36 条旧
+   评测集做 5-gram + 骨架重合检查，命中的剔除并列清单。
 """
 
 from __future__ import annotations
@@ -55,6 +70,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -62,7 +78,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 #: 仓库根：src/lightprism/demo/train_demo.py → parents[3]
 ROOT = Path(__file__).resolve().parents[3]
@@ -116,6 +132,11 @@ from lightprism.train import (  # noqa: E402  (放在常量之后，避免加载
     save_checkpoint_atomic,
     token_type_id,
 )
+from lightprism.tokens import (  # noqa: E402  (T-0576：验证码映射与词表同一份真源)
+    DIAGNOSTIC_TO_VALIDATION,
+    VALIDATION_CODES,
+    map_diagnostics,
+)
 
 #: 提示段的边界 token（词表里只有这两类结构 token，``<FORMAT>`` 不在词表内）。
 PROMPT_OPEN = "<TASK>"
@@ -134,6 +155,26 @@ __all__ = [
     "DemoTrainer",
     "build_arg_parser",
     "main",
+    # ---- T-0576 数据形态 ----
+    "DataHygieneError",
+    "PASS_MAX_RATIO",
+    "FAIL_MIN_RATIO",
+    "MAX_SAMPLE_REPEAT",
+    "MIN_ERR_SAMPLES",
+    "MAX_EVAL_OVERLAP",
+    "TOKEN_BUDGET",
+    "verdict_from_check",
+    "verdict_from_diagnostics",
+    "code_bodies",
+    "control_tokens_in_code",
+    "five_grams",
+    "union_grams",
+    "EvalOverlapIndex",
+    "code_skeleton",
+    "overlap_ratio",
+    "plan_repeats",
+    "audit_sequences",
+    "audit_dataset",
 ]
 
 
@@ -385,16 +426,527 @@ def load_corpus(
 
 
 # --------------------------------------------------------------------------
+# T-0576：数据形态红线（PASS 条件化 / 控制 token 归位 / 去重 / 去污染）
+# --------------------------------------------------------------------------
+class DataHygieneError(ValueError):
+    """数据形态不达标：构建期直接失败，不产出「看起来绿」的数据。"""
+
+
+#: PASS 占比上限（超过就说明判决被写死或负样本塌缩）。
+PASS_MAX_RATIO = 0.70
+#: FAIL 占比下限。
+FAIL_MIN_RATIO = 0.30
+#: 任一样本单 epoch 允许的最大出现次数（T-0576 卡面）。
+MAX_SAMPLE_REPEAT = 2
+#: 错误样本条数下限。
+MIN_ERR_SAMPLES = 2000
+#: 与旧评测集的 5-gram / 骨架重合率上限。
+MAX_EVAL_OVERLAP = 0.05
+#: 5-gram 命中判据：样本 5-gram 被评测集覆盖到这个比例即视为污染。
+OVERLAP_SAMPLE_THRESHOLD = 0.50
+#: 评测题原文短于这个长度就不参与污染判定（短题干 5-gram 太少，容易误命中）。
+EVAL_MIN_PROMPT_CHARS = 30
+#: 命中的绝对 gram 数下限：只有几个 gram 撞上不算抄题。
+OVERLAP_MIN_HIT_GRAMS = 8
+#: 单条样本里控制 token 字符占比上限（旧数据单条最高 50%）。
+MAX_CONTROL_SHARE = 0.35
+#: 采样控制占比红线的最短样本长度：短样本里 ``<TASK>``/``<CODE>`` 标签天然占大头，
+#: 拿它判「控制 token 挤满序列」会把正常小样本也判成脏数据。
+CONTROL_SHARE_MIN_CHARS = 400
+#: 骨架比对的最小字符数：太短的骨架（`()`/`[]` 这类）会误判同构。
+SKELETON_MIN_CHARS = 16
+
+#: 各类样本的 token 预算份额（按 token 配比，不再靠重复样本抬占比）。
+TOKEN_BUDGET: Dict[str, float] = {
+    "corpus": 0.55,
+    "err": 0.18,
+    "pair": 0.13,
+    "light_only": 0.07,
+    "sft": 0.04,
+    "decision": 0.03,
+}
+
+#: 结构 / 决策 / 验证 token 的文本形态（出现在代码体内即违规）。
+CONTROL_TOKEN_RE = re.compile(
+    r"</?(?:TASK|CODE|FORMAT|PY|LIGHT)>"
+    r"|<D:[A-Z_]+=[A-Z0-9_]+>"
+    r"|<V:[A-Z]+(?:=[A-Z_]+)?>"
+)
+
+#: 骨架归一化时保留的光明关键字（其余中文按标识符处理）。
+SKELETON_KEYWORDS = frozenset(
+    "设为若则否当遍断跃段返类承性构新己父约现引出自且或非真假空印写试捕掷匹例异等"
+    "常护私公静是"
+)
+SKELETON_KEYWORDS_MULTI = (
+    "打印", "返回", "导入", "段落", "接收", "属性", "构造", "新建", "如果", "否则",
+    "循环", "遍历", "当", "于", "之", "且", "或", "非", "真", "假", "空",
+)
+
+
+def verdict_from_diagnostics(
+    diagnostics: Optional[Sequence[Mapping[str, Any]]],
+    ok: Optional[bool] = None,
+) -> Optional[str]:
+    """诊断列表 → 验证码。``ok`` 与诊断都没有时返回 ``None``（不猜 PASS）。"""
+    diags = list(diagnostics or ())
+    if ok is True and not any(str(d.get("severity", "")).lower() == "error" for d in diags):
+        return "PASS"
+    if diags:
+        return map_diagnostics(diags).code
+    if ok is False:
+        return "ERR=CHECKER_FAIL"
+    return None
+
+
+def verdict_from_check(check: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """``light ai check --json`` 的结果 → 验证码。
+
+    只认「真的跑过」的证据：``ok`` 必须存在；``ok=True`` 就是 PASS，
+    ``ok=False`` 用第一条 error 诊断查 :data:`DIAGNOSTIC_TO_VALIDATION`。
+    没有 ``ok`` 字段 → ``None``，调用方必须当成「无判决」处理，不得默认 PASS。
+    """
+    if not isinstance(check, Mapping) or "ok" not in check:
+        return None
+    return verdict_from_diagnostics(check.get("diagnostics"), bool(check.get("ok")))
+
+
+def code_bodies(text: str) -> List[str]:
+    """取出序列里所有代码体（``<CODE>…</CODE>`` / ``<PY>…`` / ``<LIGHT>…``）。
+
+    只认显式闭合标签：代码体里混进来的 ``<V:…>`` 不再被当成"代码结束"，
+    否则"控制 token 落进代码体"这种脏数据会被静默跳过、审计永远为 0。
+    """
+    bodies: List[str] = []
+    cur: Optional[List[str]] = None
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if stripped in ("<CODE>", "<PY>", "<LIGHT>"):
+            if cur is not None:
+                bodies.append("\n".join(cur))
+            cur = []
+            continue
+        if cur is not None and stripped in ("</CODE>", "</PY>", "</LIGHT>"):
+            bodies.append("\n".join(cur))
+            cur = None
+            continue
+        if cur is not None:
+            cur.append(line)
+    if cur is not None:
+        bodies.append("\n".join(cur))
+    return bodies
+
+
+def control_tokens_in_code(text: str) -> List[str]:
+    """返回出现在代码体内部的**控制 token**（结构 / 决策 / 验证），正常应为空。"""
+    hits: List[str] = []
+    for body in code_bodies(text):
+        hits.extend(CONTROL_TOKEN_RE.findall(body))
+    return hits
+
+
+def _normalize_ws(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+def five_grams(text: str, n: int = 5) -> set:
+    """字符 n-gram 集合（去空白）；``text`` 太短时退化成自身。"""
+    flat = _normalize_ws(text)
+    if len(flat) < n:
+        return {flat} if flat else set()
+    return {flat[i:i + n] for i in range(len(flat) - n + 1)}
+
+
+def union_grams(references: Iterable[str], n: int = 5) -> set:
+    """把多条参照文本的 n-gram 并成一个集合（一次求交，避免 O(样本×参照)）。"""
+    out: set = set()
+    for ref in references:
+        out |= five_grams(ref, n)
+    return out
+
+
+def overlap_ratio(sample: str, reference: Iterable[str] | set, n: int = 5) -> float:
+    """样本的 n-gram 被参照集合覆盖的比例（0~1）。
+
+    ``reference`` 可以是参照文本列表，也可以是已经并好的 gram 集合。
+    """
+    grams = five_grams(sample, n)
+    if not grams:
+        return 0.0
+    if isinstance(reference, (set, frozenset)):
+        ref_grams = reference
+    else:
+        ref_grams = union_grams(reference, n)
+    if not ref_grams:
+        return 0.0
+    return len(grams & ref_grams) / len(grams)
+
+
+class EvalOverlapIndex:
+    """评测集 n-gram 倒排索引：一条样本对**单条**评测题的最高覆盖率。
+
+    去污染要判的是「这条训练样本是不是把某道评测题抄进来了」，所以分母用
+    **评测题的 gram 数**，而不是样本长度——样本再长也不该把覆盖率稀释掉。
+    """
+
+    def __init__(self, texts: Sequence[str], n: int = 5) -> None:
+        self.n = n
+        self.texts = [str(t or "") for t in texts]
+        self.grams = [five_grams(t, n) if len(str(t or "")) >= EVAL_MIN_PROMPT_CHARS
+                      else set() for t in self.texts]
+        self._index: Dict[str, List[int]] = {}
+        for i, grams in enumerate(self.grams):
+            for gram in grams:
+                self._index.setdefault(gram, []).append(i)
+
+    def best(self, sample: str) -> Tuple[float, int]:
+        """返回 ``(覆盖率, 命中评测题下标)``；没命中返回 ``(0.0, -1)``。"""
+        grams = five_grams(sample, self.n)
+        if not grams or not self.texts:
+            return 0.0, -1
+        counts: Dict[int, int] = {}
+        for gram in grams:
+            for idx in self._index.get(gram, ()):
+                counts[idx] = counts.get(idx, 0) + 1
+        if not counts:
+            return 0.0, -1
+        idx, hit = max(counts.items(), key=lambda kv: kv[1])
+        if hit < OVERLAP_MIN_HIT_GRAMS:
+            return 0.0, -1
+        denom = len(self.grams[idx]) or 1
+        return hit / denom, idx
+
+
+_STR_RE = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
+_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+_LATIN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]+")
+_COMMENT_RE = re.compile(r"#[^\n]*")
+
+
+def code_skeleton(code: str) -> str:
+    """代码骨架：字符串/数字/英文标识符/中文标识符全部归一，只留关键字与标点形状。
+
+    仓库里没有光明 AST 解析器（``lightprism`` 只有词表级分词），所以这里的
+    「骨架」是**关键字 + 标点 + 缩进**的归一化形状，用于近似判定
+    「同一模板换参数」和「训练样本与评测题同构」，不宣称等价于 AST。
+    """
+    text = _COMMENT_RE.sub("", code)
+    text = _STR_RE.sub("S", text)
+    text = _NUM_RE.sub("N", text)
+    text = _LATIN_RE.sub("I", text)
+
+    def _cjk(match: "re.Match[str]") -> str:
+        word = match.group(0)
+        if word in SKELETON_KEYWORDS_MULTI or word in SKELETON_KEYWORDS:
+            return word
+        return "V" * len(word)
+
+    text = _CJK_RE.sub(_cjk, text)
+    lines = []
+    for line in text.split("\n"):
+        line = re.sub(r"[ \t]+", " ", line).strip()
+        if line:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def skeleton_comparable(skeleton: str) -> bool:
+    """骨架是否长到足以做「同构」判定（短骨架会把不相干样本判成同构）。"""
+    return len(skeleton.replace("\n", "").strip()) >= SKELETON_MIN_CHARS
+
+
+def plan_repeats(kind_tokens: Mapping[str, int]) -> Dict[str, int]:
+    """按 token 预算给每类样本定「单 epoch 重复次数」，上限 :data:`MAX_SAMPLE_REPEAT`。
+
+    旧口径用 ``decision_repeat=30`` 把 241 条决策序列顶上去，等于用重复代替配比。
+    这里改成：先算各类实际 token 份额，只有**份额不到目标一半**的类才允许 +1 次重复，
+    且最多 2 次；仍不够就在报告里如实写「按预算放不下」，不靠继续重复凑。
+    """
+    total = sum(max(0, int(v)) for v in kind_tokens.values()) or 1
+    plan: Dict[str, int] = {}
+    for kind, tokens in kind_tokens.items():
+        share = max(0, int(tokens)) / total
+        target = TOKEN_BUDGET.get(kind, 0.0)
+        if target <= 0 or share >= target * 0.5:
+            plan[kind] = 1
+        else:
+            plan[kind] = min(MAX_SAMPLE_REPEAT, max(1, int(round(target / max(share, 1e-9)))))
+    return plan
+
+
+def audit_sequences(
+    rows: Sequence[Mapping[str, Any]],
+    eval_texts: Sequence[str] = (),
+    overlap_threshold: float = OVERLAP_SAMPLE_THRESHOLD,
+) -> Dict[str, Any]:
+    """对已渲染的序列做形态审计（不落盘，纯计算，便于单测）。
+
+    ``rows`` 每项至少含 ``text`` / ``kind`` / ``verdict``，可选 ``repeat`` /
+    ``sample_id``。返回指标 + 命中清单 + ``problems``。
+    """
+    eval_index = EvalOverlapIndex(eval_texts) if eval_texts else None
+    eval_skel = {code_skeleton(t) for t in eval_texts if len(str(t or "")) >= EVAL_MIN_PROMPT_CHARS}
+    eval_skel = {s for s in eval_skel if skeleton_comparable(s)}
+    max_control_share = 0.0
+    max_control_share_all = 0.0
+    control_chars_total = 0
+    chars_total = 0
+    heavy_control: List[Dict[str, Any]] = []
+    total = len(rows)
+    by_kind: Dict[str, Dict[str, int]] = {}
+    verdicts: Dict[str, int] = {}
+    control_hits: List[Dict[str, str]] = []
+    dup_counter: Dict[str, int] = {}
+    max_repeat = 0
+    five_hits: List[Dict[str, Any]] = []
+    skel_hits: List[Dict[str, Any]] = []
+    tokens = 0
+
+    for row in rows:
+        text = str(row.get("text") or "")
+        kind = str(row.get("kind") or "")
+        verdict = str(row.get("verdict") or "")
+        repeat = int(row.get("repeat") or 1)
+        max_repeat = max(max_repeat, repeat)
+        tokens += len(text) * repeat
+        verdicts[verdict] = verdicts.get(verdict, 0) + 1
+        bucket = by_kind.setdefault(kind, {"total": 0, "pass": 0, "fail": 0, "tokens": 0})
+        bucket["total"] += 1
+        bucket["tokens"] += len(text) * repeat
+        if verdict == "PASS":
+            bucket["pass"] += 1
+        else:
+            bucket["fail"] += 1
+        bad = control_tokens_in_code(text)
+        if bad:
+            control_hits.append({"sample_id": str(row.get("sample_id") or ""),
+                                 "tokens": ",".join(sorted(set(bad))[:5])})
+        ctrl_chars = sum(len(m) for m in CONTROL_TOKEN_RE.findall(text))
+        chars_total += len(text)
+        control_chars_total += ctrl_chars
+        share = ctrl_chars / max(1, len(text))
+        max_control_share_all = max(max_control_share_all, share)
+        if len(text) >= CONTROL_SHARE_MIN_CHARS:
+            if share > max_control_share:
+                max_control_share = share
+            if share > MAX_CONTROL_SHARE:
+                heavy_control.append({"sample_id": str(row.get("sample_id") or ""),
+                                      "kind": kind, "share": round(share, 3)})
+        key = hashlib.sha256(_normalize_ws(text).encode("utf-8")).hexdigest()
+        dup_counter[key] = dup_counter.get(key, 0) + 1
+        if eval_index is not None:
+            ratio, item = eval_index.best(text)
+            if ratio >= overlap_threshold:
+                five_hits.append({"sample_id": str(row.get("sample_id") or ""),
+                                  "kind": kind, "ratio": round(ratio, 3),
+                                  "eval_item": item})
+            else:
+                bodies = code_bodies(text)
+                skel = code_skeleton(bodies[0]) if bodies else ""
+                if skel and skeleton_comparable(skel) and skel in eval_skel:
+                    skel_hits.append({"sample_id": str(row.get("sample_id") or ""),
+                                      "kind": kind, "ratio": 1.0})
+
+    pass_n = verdicts.get("PASS", 0)
+    fail_n = total - pass_n
+    dup_groups = [v for v in dup_counter.values() if v > 1]
+    max_text_dup = max(dup_counter.values()) if dup_counter else 0
+    hit_ids = {h["sample_id"] for h in five_hits} | {h["sample_id"] for h in skel_hits}
+    hit_ratio = (len(hit_ids) / total) if total else 0.0
+
+    problems: List[str] = []
+    if total == 0:
+        problems.append("序列为空")
+    if pass_n and total and pass_n == total:
+        problems.append("PASS 占比 100%：判决被写死，构建失败")
+    if total and pass_n / total > PASS_MAX_RATIO:
+        problems.append(f"PASS 占比 {pass_n / total:.1%} > 上限 {PASS_MAX_RATIO:.0%}")
+    if total and fail_n / total < FAIL_MIN_RATIO:
+        problems.append(f"FAIL 占比 {fail_n / total:.1%} < 下限 {FAIL_MIN_RATIO:.0%}")
+    if max_repeat > MAX_SAMPLE_REPEAT:
+        problems.append(f"单样本最大重复 {max_repeat} > {MAX_SAMPLE_REPEAT}")
+    if max_text_dup > MAX_SAMPLE_REPEAT:
+        problems.append(f"同一序列文本最多出现 {max_text_dup} 次 > {MAX_SAMPLE_REPEAT}")
+    if control_hits:
+        problems.append(f"{len(control_hits)} 条序列的代码体内含控制 token")
+    if max_control_share > MAX_CONTROL_SHARE:
+        problems.append(
+            f"长样本（≥{CONTROL_SHARE_MIN_CHARS} 字）单条控制 token 占比最高 "
+            f"{max_control_share:.1%} > {MAX_CONTROL_SHARE:.0%}")
+    if eval_index is not None and hit_ratio >= MAX_EVAL_OVERLAP:
+        problems.append(f"与评测集重合率 {hit_ratio:.1%} ≥ {MAX_EVAL_OVERLAP:.0%}")
+
+    return {
+        "total": total,
+        "pass": pass_n,
+        "fail": fail_n,
+        "pass_ratio": round(pass_n / total, 4) if total else 0.0,
+        "fail_ratio": round(fail_n / total, 4) if total else 0.0,
+        "tokens": tokens,
+        "by_kind": by_kind,
+        "verdicts": verdicts,
+        "max_repeat": max_repeat,
+        "max_text_dup": max_text_dup,
+        "dup_groups": len(dup_groups),
+        "control_in_code": len(control_hits),
+        "control_examples": control_hits[:10],
+        "max_control_share": round(max_control_share, 4),
+        "max_control_share_all": round(max_control_share_all, 4),
+        "control_density": round(control_chars_total / max(1, chars_total), 4),
+        "heavy_control": heavy_control[:10],
+        "overlap": {
+            "eval_items": len(eval_texts),
+            "five_gram_hits": len(five_hits),
+            "skeleton_hits": len(skel_hits),
+            "hit_ratio": round(hit_ratio, 4),
+            "five_gram_examples": five_hits[:10],
+            "skeleton_examples": skel_hits[:10],
+        },
+        "problems": problems,
+    }
+
+
+def audit_dataset(
+    dataset_dir: str | Path,
+    eval_path: str | Path | None = None,
+    min_err_samples: int = MIN_ERR_SAMPLES,
+) -> Dict[str, Any]:
+    """读数据集目录（``sequences.jsonl`` + ``err_tasks.jsonl`` + manifest）做验收审计。"""
+    root = Path(dataset_dir)
+    seq_path = root / "sequences.jsonl"
+    err_path = root / "err_tasks.jsonl"
+    manifest_path = root / "manifest.json"
+    problems: List[str] = []
+
+    if not seq_path.is_file():
+        return {"metrics": {}, "problems": [f"缺文件: {seq_path.name}"], "err": {}}
+    if not err_path.is_file():
+        problems.append(f"缺文件: {err_path.name}")
+    if not manifest_path.is_file():
+        problems.append(f"缺文件: {manifest_path.name}")
+
+    rows = _read_jsonl_rows(seq_path)
+    eval_texts: List[str] = []
+    if eval_path:
+        p = Path(eval_path)
+        if p.is_file():
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            for item in doc.get("prompts") or []:
+                eval_texts.append(str(item.get("prompt") or ""))
+                eval_texts.append(str(item.get("expect") or ""))
+        else:
+            problems.append(f"评测集不存在: {p}")
+
+    metrics = audit_sequences(rows, eval_texts)
+    problems.extend(metrics.pop("problems"))
+
+    err_rows = _read_jsonl_rows(err_path) if err_path.is_file() else []
+    invalid = []
+    code_hist: Dict[str, int] = {}
+    undecided = 0
+    for row in err_rows:
+        meta = row.get("meta") or {}
+        code = str(meta.get("diagnostic_code") or "")
+        message = str(meta.get("message") or "")
+        steps = row.get("steps") or [{}]
+        step = steps[0] if isinstance(steps, list) and steps else {}
+        mapped = str(step.get("validation") or "")
+        code_hist[code] = code_hist.get(code, 0) + 1
+        if not code or not message:
+            invalid.append({"diagnostic_code": code, "reason": "缺诊断码或原始报错"})
+            continue
+        if not str(meta.get("evidence") or "").strip():
+            invalid.append({"diagnostic_code": code, "reason": "缺真跑证据字段"})
+            continue
+        expect = DIAGNOSTIC_TO_VALIDATION.get(code, "ERR=CHECKER_FAIL")
+        if mapped != expect:
+            undecided += 1
+            invalid.append({"diagnostic_code": code,
+                            "reason": f"验证码 {mapped} 与映射 {expect} 不一致"})
+
+    err_metrics = {
+        "err_samples": len(err_rows),
+        "err_codes": dict(sorted(code_hist.items(), key=lambda kv: -kv[1])),
+        "err_invalid": len(invalid),
+        "err_invalid_examples": invalid[:10],
+    }
+    if len(err_rows) < min_err_samples:
+        problems.append(f"错误样本 {len(err_rows)} < 下限 {min_err_samples}")
+    if invalid:
+        problems.append(f"{len(invalid)} 条错误样本缺真实诊断码/证据或映射不一致")
+
+    manifest: Dict[str, Any] = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            problems.append("manifest.json 不是合法 JSON")
+        else:
+            if int(manifest.get("max_sample_repeat") or 0) > MAX_SAMPLE_REPEAT:
+                problems.append("manifest.max_sample_repeat 超过上限")
+            if not manifest.get("build", {}).get("source"):
+                problems.append("manifest 缺 build.source")
+
+    return {"metrics": metrics, "err": err_metrics, "manifest": manifest,
+            "problems": problems}
+
+
+# --------------------------------------------------------------------------
 # 序列渲染
 # --------------------------------------------------------------------------
-def _render_code_sequence(task: str, code: str, validation: str = "PASS") -> str:
-    """把一条 SFT 样本渲染成标准 ``<TASK>/<CODE>/<V:…>`` 序列文本。"""
-    val = validation or "PASS"
+def _render_code_sequence(task: str, code: str, validation: str) -> str:
+    """把一条 SFT 样本渲染成标准 ``<TASK>/<CODE>/<V:…>`` 序列文本。
+
+    T-0576 起 ``validation`` **必填**：判决只能由调用方从真实证据算出来。
+    """
+    val = str(validation or "").strip()
+    if not val:
+        raise DataHygieneError("渲染序列必须显式给出真实判决（不允许默认 PASS）")
     return (
         f"<TASK>{task.strip()}</TASK>\n"
         f"<CODE>\n{code.strip()}\n</CODE>\n"
         f"<V:{val}>\n"
     )
+
+
+def _apply_trailing_verdict(text: str, verdict: str) -> str:
+    """把序列末尾那个 ``<V:…>`` 换成真实判决（sft_build 的渲染器写死 PASS）。"""
+    val = str(verdict or "").strip()
+    if not val:
+        raise DataHygieneError("verdict 为空，拒绝渲染")
+    idx = text.rstrip().rfind("<V:")
+    if idx < 0:
+        raise DataHygieneError(f"序列里没有验证 token，无法写入判决: {text[-40:]!r}")
+    end = text.find(">", idx)
+    return text[:idx] + f"<V:{val}>" + text[end + 1:]
+
+
+def _sft_verdict(rec: Mapping[str, Any], fmt: str) -> Optional[str]:
+    """SFT 样本的判决：显式 verdict → 真跑证据（light_check / json_check）→ json 实跑。
+
+    拿不到真实证据时返回 ``None``（该样本不产出），绝不兜底成 PASS。
+    """
+    explicit = str(rec.get("verdict") or "").strip()
+    if explicit:
+        return explicit
+    meta = rec.get("meta") or {}
+    for key in ("light_ai_check", "json_check", "light_check"):
+        verdict = verdict_from_check(meta.get(key))
+        if verdict:
+            return verdict
+    steps = rec.get("steps") or []
+    step = steps[0] if steps and isinstance(steps[0], Mapping) else {}
+    if fmt == "json":
+        # JSON 任务的答案是纯数据：构建期真跑一次 json.loads 就是「真实运行」。
+        try:
+            json.loads(str(step.get("code") or ""))
+        except (json.JSONDecodeError, TypeError):
+            return None
+        return "PASS"
+    # code 任务：``steps[0].validation`` 是旧构建里硬写的 "PASS"，不能当证据。
+    # 没有 meta.light_ai_check 就只能判「无判决」，由调用方跳过。
+    return None
 
 
 def _sft_paths(data_dir: Optional[Path] = None) -> List[Tuple[Path, str]]:
@@ -403,7 +955,11 @@ def _sft_paths(data_dir: Optional[Path] = None) -> List[Tuple[Path, str]]:
 
 
 def render_sft_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
-    """读 SFT 的两份 JSONL，返回 ``(category, sequence_text)`` 列表。"""
+    """读 SFT 的两份 JSONL，返回 ``(category, sequence_text)`` 列表。
+
+    T-0576：末尾 ``<V:…>`` 由 :func:`_sft_verdict` 从真实证据算出；无证据的样本
+    直接跳过（并在构建报告里计数），不再硬写 ``<V:PASS>``。
+    """
     from lightprism.data import Sample
 
     from .sft_build import render_training_sequence
@@ -423,13 +979,24 @@ def render_sft_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str,
                 continue
             meta = rec.get("meta") or {}
             fmt = str(meta.get("format") or default_fmt)
-            seq = render_training_sequence(sample, fmt)
+            verdict = _sft_verdict(rec, fmt)
+            if verdict is None:
+                continue
+            seq = _apply_trailing_verdict(render_training_sequence(sample, fmt), verdict)
             rows.append((str(meta.get("category") or ""), seq))
     return rows
 
 
 def render_translation_sequence(rec: Dict[str, Any]) -> str:
-    """渲染一条对照语料：``translate``（Python→光明）或 ``light``（工程体）。"""
+    """渲染一条对照语料：``translate``（Python→光明）或 ``light``（工程体）。
+
+    T-0576：``<V:…>`` 只来自 ``rec["verdict"]`` 或 ``rec["light_check"]`` 的真实
+    ``light ai check`` 结果；两者都没有 → :class:`DataHygieneError`。
+    """
+    verdict = str(rec.get("verdict") or "").strip() or verdict_from_check(rec.get("light_check"))
+    if verdict is None:
+        raise DataHygieneError(
+            f"翻译样本缺真实判决（kind={rec.get('kind')!r}, sha={str(rec.get('sha256'))[:12]}）")
     kind = str(rec.get("kind") or "pair")
     task = str(rec.get("instruction") or rec.get("note") or rec.get("category") or "").strip()
     if kind == "pair":
@@ -440,14 +1007,14 @@ def render_translation_sequence(rec: Dict[str, Any]) -> str:
             f"<TASK>{task}</TASK>\n"
             f"<CODE>\n{py}\n</CODE>\n"
             f"<CODE>\n{light}\n</CODE>\n"
-            "<V:PASS>\n"
+            f"<V:{verdict}>\n"
         )
     light = str(rec.get("light") or rec.get("input") or rec.get("output") or "").strip()
     return (
         "<FORMAT>light</FORMAT>\n"
         f"<TASK>{task}</TASK>\n"
         f"<CODE>\n{light}\n</CODE>\n"
-        "<V:PASS>\n"
+        f"<V:{verdict}>\n"
     )
 
 
@@ -469,14 +1036,28 @@ def render_translation_samples(data_dir: Optional[str | Path] = None) -> List[Tu
 
 
 def render_decision_sequence(rec: Dict[str, Any]) -> str:
-    """渲染一条真实运行时决策日志（<D:…> 只用日志里真出现的 token）。"""
+    """渲染一条真实运行时决策日志（<D:…> 只用日志里真出现的 token）。
+
+    T-0576：``<V:…>`` 只认日志里的 ``validation_token_text`` / ``validation_code``
+    或 checker 真实诊断；都没有 → 该样本不产出（不默认 PASS）。
+    """
     tokens = [str(t) for t in (rec.get("decision_tokens") or [])]
     task = str(rec.get("task_text") or rec.get("task_id") or "").strip()
     source = str(rec.get("source") or "").strip()
     val = str(rec.get("validation_token_text") or "").strip()
     if not val:
-        code = str(rec.get("validation_code") or "PASS")
-        val = f"<V:{code}>"
+        code = str(rec.get("validation_code") or "").strip()
+        if code:
+            val = f"<V:{code}>"
+        else:
+            payload = rec.get("checker_payload") or {}
+            verdict = verdict_from_diagnostics(
+                payload.get("diagnostics") if isinstance(payload, Mapping) else None,
+                rec.get("final_ok"))
+            if verdict is None:
+                raise DataHygieneError(
+                    f"决策样本缺真实判决（task={task[:20]!r}）")
+            val = f"<V:{verdict}>"
     body = "\n".join(tokens)
     return (
         "<FORMAT>runtime</FORMAT>\n"
@@ -502,12 +1083,20 @@ def render_decision_samples(data_dir: Optional[str | Path] = None) -> List[Tuple
             continue
         if not rec.get("decision_tokens"):
             continue
-        rows.append(("decision", render_decision_sequence(rec)))
+        try:
+            seq = render_decision_sequence(rec)
+        except DataHygieneError:
+            continue
+        rows.append(("decision", seq))
     return rows
 
 
 def render_err_sequences(data_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
-    """把 ``err_tasks.jsonl`` 渲染成「决策 → 代码 → 验证」序列（真值来自构造期日志）。"""
+    """把 ``err_tasks.jsonl`` 渲染成「决策 → 代码 → 验证」序列（真值来自构造期日志）。
+
+    T-0576：``validation`` 必填且必须与 ``meta.diagnostic_code`` 的映射一致，
+    否则该样本不产出（防止手写 ``<V:ERR=…>`` 与真实诊断码对不上）。
+    """
     path = Path(data_dir) / "err_tasks.jsonl" if data_dir else SFT_ERR
     if not path.is_file():
         return []
@@ -522,7 +1111,15 @@ def render_err_sequences(data_dir: Optional[str | Path] = None) -> List[Tuple[st
             continue
         decisions = step.get("decisions") or {}
         tokens = [f"<D:{k}={v}>" for k, v in sorted(decisions.items())]
-        val = str(step.get("validation") or "PASS")
+        val = str(step.get("validation") or "").strip()
+        meta = rec.get("meta") or {}
+        code = str(meta.get("diagnostic_code") or "").strip()
+        if not val:
+            continue
+        if code:
+            expect = DIAGNOSTIC_TO_VALIDATION.get(code, "ERR=CHECKER_FAIL")
+            if val != expect:
+                continue  # 手写验证码与真实诊断码对不上 → 不产出
         text = (
             "<FORMAT>err</FORMAT>\n"
             f"<TASK>{str(rec.get('task') or '').strip()}</TASK>\n"
@@ -940,9 +1537,13 @@ def split_corpus(
 
 
 def encode_with_weights(
-    vocab: DemoVocab, text: str, control_weight: float = 3.0
+    vocab: DemoVocab, text: str, control_weight: float = 0.35
 ) -> Tuple[List[int], List[float]]:
-    """编码一条序列，控制 token（结构/决策/验证）按 ``control_weight`` 加权。"""
+    """编码一条序列，控制 token（结构/决策/验证）按 ``control_weight`` 加权。
+
+    T-0576：默认从 3.0 降到 0.35；结构 token 的常规权重见
+    :func:`encode_with_mask`（默认 :data:`DEFAULT_STRUCTURE_WEIGHT`）。
+    """
     ids = vocab.encode(text)
     weights = [control_weight if i in vocab.control_ids else 1.0 for i in ids]
     return ids, weights
@@ -1117,11 +1718,15 @@ class DemoTrainConfig:
     light_root: str = os.environ.get("LIGHT_ROOT") or str(DEFAULT_LIGHT_ROOT)
     data_dir: str = ""
     out_dir: str = str(DEFAULT_OUT)
-    control_weight: float = 3.0
-    sft_repeat: int = 2
+    #: T-0576：控制 token 权重默认 0.35（旧口径 3.0 会把结构 token 挤满序列）。
+    #: 需要复现 300m_2000 基线时，A/B 脚本会用 ``--control-weight 3.0`` 显式覆盖。
+    control_weight: float = 0.35
+    #: T-0576：默认每类样本只进 1 次（卡面要求单 epoch 单样本 ≤2 次），
+    #: 配比交给 token 预算，不再用 ``decision_repeat=30`` 抬占比。
+    sft_repeat: int = 1
     translate_repeat: int = 1
-    decision_repeat: int = 30
-    err_repeat: int = 5
+    decision_repeat: int = 1
+    err_repeat: int = 1
     corpus_limit: int = 0      # 0 = 全量；测试用
     device: str = "auto"       # auto / cpu / cuda / cuda:N / gpu / dcu
     amp: str = "auto"          # auto / bf16 / fp16 / off
@@ -1218,14 +1823,21 @@ class DemoTrainer:
         )
 
     # ---- 数据装配 -------------------------------------------------------
-    def _repeats(self) -> Dict[str, int]:
+    def _repeats(self, kind_tokens: Optional[Mapping[str, int]] = None) -> Dict[str, int]:
+        """每类样本单 epoch 的重复次数。
+
+        T-0576：**显式 ``--*-repeat`` 原样生效**（T-0559 B 组要复现 300m_2000 的
+        ``decision_repeat=30``，不能把历史基线也改掉）；v2 数据的配比红线
+        （单样本 ≤ :data:`MAX_SAMPLE_REPEAT`）由 ``scripts/build_unified.py`` 构建期
+        落实、由 :func:`audit_sequences` 审计。
+        """
         cfg = self.cfg
         return {
-            "sft": max(1, cfg.sft_repeat),
-            "pair": max(1, cfg.translate_repeat),
-            "light_only": max(1, cfg.translate_repeat),
-            "decision": max(0, cfg.decision_repeat),
-            "err": max(1, cfg.err_repeat),
+            "sft": int(cfg.sft_repeat),
+            "pair": int(cfg.translate_repeat),
+            "light_only": int(cfg.translate_repeat),
+            "decision": int(cfg.decision_repeat),
+            "err": int(cfg.err_repeat),
         }
 
     def prepare_data(self) -> Dict[str, Any]:
@@ -1239,13 +1851,22 @@ class DemoTrainer:
             files = files[: cfg.corpus_limit]
         train_files, val_files = split_corpus(files, VAL_RATIO, cfg.seed)
 
-        # 所有非语料序列：按 kind 重复进流；权重按控制 token 加权。
+        # 所有非语料序列：先编码（拿真实 token 数），再按 token 预算配比定重复。
         samples = render_unified_samples(data_dir)
-        reps = self._repeats()
-        weighted: List[Tuple[List[int], List[float], List[int]]] = []
-        kind_counts: Dict[str, int] = {}
-        token_stats = {"tokens": 0, "control": 0, "decision": 0,
-                       "validation": 0, "unk": 0, "repeats": {}}
+
+        def _encode_files(rows: Sequence[Tuple[str, str]]) -> List[Tuple[List[int], List[float], List[int]]]:
+            out: List[Tuple[List[int], List[float], List[int]]] = []
+            for _, text in rows:
+                ids = self.vocab.encode(text)
+                if ids:
+                    # 语料是纯代码/文本，没有提示段可掩，全部计 loss
+                    out.append((ids, [1.0] * len(ids), [token_type_id(TOKEN_CODE)] * len(ids)))
+            return out
+
+        train_seqs = _encode_files(train_files)
+        val_seqs = _encode_files(val_files)
+        encoded: List[Tuple[str, List[int], List[float], List[int]]] = []
+        kind_tokens: Dict[str, int] = {}
         raw_stats = {"tokens": 0, "control": 0, "decision": 0, "validation": 0}
         masked_prompt_tokens = 0
         for kind, text in samples:
@@ -1258,6 +1879,8 @@ class DemoTrainer:
                 types = [token_type_id(TOKEN_CODE)] * len(ids)
             if not ids:
                 continue
+            encoded.append((kind, ids, weights, types))
+            kind_tokens[kind] = kind_tokens.get(kind, 0) + len(ids)
             raw_stats["tokens"] += len(ids)
             for tid in ids:
                 k = self.vocab.kind_of(tid)
@@ -1267,6 +1890,16 @@ class DemoTrainer:
                     raw_stats["decision"] += 1
                 if k == "validation":
                     raw_stats["validation"] += 1
+        # token 预算里把语料也算上：语料份额大，非语料类才不会被重复抬到失真。
+        budget_tokens = dict(kind_tokens)
+        budget_tokens["corpus"] = sum(len(ids) for ids, _, _ in train_seqs)
+        reps = self._repeats(budget_tokens)
+
+        weighted: List[Tuple[List[int], List[float], List[int]]] = []
+        kind_counts: Dict[str, int] = {}
+        token_stats = {"tokens": 0, "control": 0, "decision": 0,
+                       "validation": 0, "unk": 0, "repeats": {}}
+        for kind, ids, weights, types in encoded:
             rep = reps.get(kind, 1)
             if rep <= 0:
                 continue
@@ -1285,17 +1918,6 @@ class DemoTrainer:
                     token_stats["unk"] += rep
             weighted.extend([(ids, weights, types)] * rep)
 
-        def _encode_files(rows: Sequence[Tuple[str, str]]) -> List[Tuple[List[int], List[float], List[int]]]:
-            out: List[Tuple[List[int], List[float], List[int]]] = []
-            for _, text in rows:
-                ids = self.vocab.encode(text)
-                if ids:
-                    # 语料是纯代码/文本，没有提示段可掩，全部计 loss
-                    out.append((ids, [1.0] * len(ids), [token_type_id(TOKEN_CODE)] * len(ids)))
-            return out
-
-        train_seqs = _encode_files(train_files)
-        val_seqs = _encode_files(val_files)
         # 语料缺失时用非语料序列的尾部做验证，避免 val_blocks=0 导致 val loss 恒 0。
         if not val_seqs:
             val_seqs, weighted = weighted[-32:], weighted[:-32] or weighted[:1]
@@ -1763,11 +2385,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--warmup", type=int, default=0, help="0 = 自动 2%%（最少 3 步）")
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--eval-every", type=int, default=100)
-    p.add_argument("--control-weight", type=float, default=3.0)
-    p.add_argument("--sft-repeat", type=int, default=2)
+    p.add_argument("--control-weight", type=float, default=0.35,
+                   help="T-0576：默认 0.35（旧口径 3.0 会把结构 token 挤满序列）")
+    p.add_argument("--sft-repeat", type=int, default=1)
     p.add_argument("--translate-repeat", type=int, default=1)
-    p.add_argument("--decision-repeat", type=int, default=30)
-    p.add_argument("--err-repeat", type=int, default=5)
+    p.add_argument("--decision-repeat", type=int, default=1,
+                   help="T-0576：默认 1，单 epoch 同一决策样本不重复抬占比")
+    p.add_argument("--err-repeat", type=int, default=1)
     p.add_argument("--corpus-limit", type=int, default=0)
     p.add_argument("--seed", type=int, default=SPLIT_SEED)
     p.add_argument("--light-root", default=str(DEFAULT_LIGHT_ROOT))

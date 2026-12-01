@@ -1,0 +1,55 @@
+{
+  "dropped": [
+    {
+      "sample_id": "err-02061",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：词法分析错误 词法错误 (行13, 列152): 未知字符: '→' "
+    },
+    {
+      "sample_id": "err-02066",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：期望 右花括号「}」，但得到 关键字（附近: '遍'）</TASK>\n"
+    },
+    {
+      "sample_id": "err-02067",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：意外的输入结束</TASK>\n<D:EDIT=FR>\n<CODE>\n#"
+    },
+    {
+      "sample_id": "err-02802",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：输入意外结束 (期望 右方括号「]」)（建议检查是否缺少表达式或语句）"
+    },
+    {
+      "sample_id": "err-03287",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：遍历循环期望'在'、'之'、'于'、'中的'、'为'或'之为'，但得到"
+    },
+    {
+      "sample_id": "err-03647",
+      "kind": "err",
+      "ratio": 0.571,
+      "eval_item": 14,
+      "reason": "5gram",
+      "preview": "<FORMAT>err</FORMAT>\n<TASK>修复光明代码中的错误（L0000）：缩进不正确：这一行的缩进层级没有对应的语句块。请检查上一条语句是否以「"
+    }
+  ],
+  "eval_items": 36,
+  "hit_ratio": 0.0,
+  "threshold": 0.5
+}

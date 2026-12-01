@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "task": "T-0576",
+  "generated_at": "2026-12-01T09:35:34+0800",
+  "build": {
+    "source": "G:\\dswork\\duan-light-merge\\.worktrees\\doubao-win\\T-0576\\data\\unified",
+    "dataset": "G:\\dswork\\duan-light-merge\\.worktrees\\doubao-win\\T-0576\\data\\train_v2_hygiene",
+    "harvest_files": [
+      "C:\\Users\\skywalk\\AppData\\Local\\Temp\\t0576\\harvest.jsonl"
+    ],
+    "eval_set": "G:\\dswork\\duan-light-merge\\.worktrees\\doubao-win\\T-0576\\data\\eval\\unconstrained_tasks.json",
+    "generator": "scripts/build_unified.py"
+  },
+  "rules": {
+    "pass_max_ratio": 0.7,
+    "fail_min_ratio": 0.3,
+    "max_sample_repeat": 2,
+    "min_err_samples": 2000,
+    "max_eval_overlap": 0.05,
+    "max_control_share": 0.35,
+    "token_budget": {
+      "corpus": 0.55,
+      "err": 0.18,
+      "pair": 0.13,
+      "light_only": 0.07,
+      "sft": 0.04,
+      "decision": 0.03
+    }
+  },
+  "counts": {
+    "sequences": 4125,
+    "err_tasks": 2410,
+    "pass": 1691,
+    "fail": 2434,
+    "by_kind": {
+      "sft": 108,
+      "light_only": 485,
+      "pair": 909,
+      "decision": 213,
+      "err": 2410
+    },
+    "dropped_by_template": 254,
+    "dropped_by_control_token": 0,
+    "dropped_by_eval_overlap": 6,
+    "dropped_by_dup_text": 302,
+    "no_evidence": 0
+  },
+  "ratios": {
+    "pass": 0.4099,
+    "fail": 0.5901
+  },
+  "max_sample_repeat": 2,
+  "planned_repeats": {
+    "sft": 2,
+    "light_only": 1,
+    "pair": 2,
+    "decision": 2,
+    "err": 1,
+    "corpus": 2
+  },
+  "tokens": {
+    "sequences": 3880213,
+    "corpus_chars": 1312606,
+    "by_kind": {
+      "sft": 38718,
+      "light_only": 204743,
+      "pair": 232469,
+      "decision": 47133,
+      "err": 3038830,
+      "corpus": 1312606
+    }
+  },
+  "control_in_code": 0,
+  "max_control_share": 0.185,
+  "max_control_share_all": 0.731,
+  "control_density": 0.0825,
+  "eval_overlap": {
+    "eval_items": 72,
+    "five_gram_hits": 0,
+    "skeleton_hits": 0,
+    "hit_ratio": 0.0,
+    "five_gram_examples": [],
+    "skeleton_examples": []
+  },
+  "err_build": {
+    "harvest_rows": 3148,
+    "kept": 2689,
+    "dup": 323,
+    "too_long": 161,
+    "no_message": 0,
+    "with_control_token": 0,
+    "kept_in_sequences": 2410
+  },
+  "files": {
+    "sequences.jsonl": "d0b815b17047b16431ee247e45af389c4f6dcbf5295793c39314f3b76c17006f",
+    "err_tasks.jsonl": "76260c5078eece3246eb64d458637186b5200a636eda8f1921d9542731f7d494"
+  }
+}
