@@ -1,0 +1,313 @@
+{
+  "task": "T-0579",
+  "arm": "a0",
+  "run_dir": "lightprism_runs/300m_v2_a0",
+  "inputs": {
+    "ladder_matrix.json": {
+      "present": true
+    },
+    "matrix_full.json": {
+      "present": false
+    },
+    "continuity36.json": {
+      "present": true
+    }
+  },
+  "levels": {
+    "L0": {
+      "n": 60,
+      "semantic_pass": 0,
+      "semantic_rate": 0.0,
+      "structure_pass": 3,
+      "structure_rate": 0.05,
+      "empty_code": 2,
+      "empty_code_rate": 0.03333333333333333,
+      "blind_pass": 57,
+      "truncated": 42,
+      "control_density_mean": 0.08187043134989065,
+      "decision_density_mean": 0.027230770921821093,
+      "categories": {
+        "基础运算": {
+          "n": 15,
+          "pass": 0
+        },
+        "字符串": {
+          "n": 10,
+          "pass": 0
+        },
+        "列表访问": {
+          "n": 10,
+          "pass": 0
+        },
+        "条件分支": {
+          "n": 15,
+          "pass": 0
+        },
+        "循环": {
+          "n": 10,
+          "pass": 0
+        }
+      },
+      "semantic_wilson95": {
+        "low": 0.0,
+        "high": 0.06017393047793289,
+        "p": 0.0
+      }
+    },
+    "L1": {
+      "n": 60,
+      "semantic_pass": 0,
+      "semantic_rate": 0.0,
+      "structure_pass": 4,
+      "structure_rate": 0.06666666666666667,
+      "empty_code": 2,
+      "empty_code_rate": 0.03333333333333333,
+      "blind_pass": 58,
+      "truncated": 46,
+      "control_density_mean": 0.05986669855136404,
+      "decision_density_mean": 0.01598509905444669,
+      "categories": {
+        "列表遍历": {
+          "n": 35,
+          "pass": 0
+        },
+        "循环": {
+          "n": 10,
+          "pass": 0
+        },
+        "条件分支": {
+          "n": 5,
+          "pass": 0
+        },
+        "字符串": {
+          "n": 5,
+          "pass": 0
+        },
+        "函数": {
+          "n": 5,
+          "pass": 0
+        }
+      },
+      "semantic_wilson95": {
+        "low": 0.0,
+        "high": 0.06017393047793289,
+        "p": 0.0
+      }
+    },
+    "L2": {
+      "n": 40,
+      "semantic_pass": 0,
+      "semantic_rate": 0.0,
+      "structure_pass": 5,
+      "structure_rate": 0.125,
+      "empty_code": 0,
+      "empty_code_rate": 0.0,
+      "blind_pass": 39,
+      "truncated": 32,
+      "control_density_mean": 0.026653853402572935,
+      "decision_density_mean": 0.0051354601038899874,
+      "categories": {
+        "多函数": {
+          "n": 15,
+          "pass": 0
+        },
+        "嵌套循环": {
+          "n": 15,
+          "pass": 0
+        },
+        "循环状态": {
+          "n": 5,
+          "pass": 0
+        },
+        "条件分支": {
+          "n": 5,
+          "pass": 0
+        }
+      },
+      "semantic_wilson95": {
+        "low": 0.0,
+        "high": 0.08762453925039232,
+        "p": 0.0
+      }
+    },
+    "L3": {
+      "n": 60,
+      "semantic_pass": 0,
+      "semantic_rate": 0.0,
+      "structure_pass": 7,
+      "structure_rate": 0.11666666666666667,
+      "empty_code": 0,
+      "empty_code_rate": 0.0,
+      "blind_pass": 55,
+      "truncated": 44,
+      "control_density_mean": 0.03374243200610686,
+      "decision_density_mean": 0.009324760709434268,
+      "categories": {
+        "文件排序": {
+          "n": 9,
+          "pass": 0
+        },
+        "文本处理": {
+          "n": 9,
+          "pass": 0
+        },
+        "数值计算": {
+          "n": 9,
+          "pass": 0
+        },
+        "列表处理": {
+          "n": 9,
+          "pass": 0
+        },
+        "条件逻辑": {
+          "n": 14,
+          "pass": 0
+        },
+        "函数封装": {
+          "n": 10,
+          "pass": 0
+        }
+      },
+      "semantic_wilson95": {
+        "low": 0.0,
+        "high": 0.06017393047793289,
+        "p": 0.0
+      }
+    }
+  },
+  "continuity": {
+    "ckpt": "model.pt",
+    "n": 36,
+    "semantic_pass": 1,
+    "semantic_rate": 0.027777777777777776,
+    "structure_rate": 0.08333333333333333,
+    "empty_code": 27,
+    "blind_pass": 10
+  },
+  "gates": {
+    "L0_min": 0.85,
+    "L1_min": 0.25,
+    "empty_code_max": 0.2,
+    "control_density_mean_max": 0.05,
+    "control_density_max_max": 0.15,
+    "blind_pass_max": 0.05,
+    "partial_L0": [
+      0.6,
+      0.85
+    ],
+    "partial_L1": [
+      0.1,
+      0.25
+    ],
+    "fail_L0": 0.6,
+    "fail_L1": 0.1
+  },
+  "verdict": "fail",
+  "verdict_reasons": [
+    "L0 结构=5.0% / L1 语义=0.0% 触发 fail 线（L0 结构<60% 或 L1 语义<10%）"
+  ],
+  "all": {
+    "n": 220,
+    "semantic_pass": 0,
+    "semantic_rate": 0.0,
+    "structure_pass": 19,
+    "structure_rate": 0.08636363636363636,
+    "empty_code": 4,
+    "empty_code_rate": 0.01818181818181818,
+    "blind_pass": 209,
+    "truncated": 164,
+    "control_density_mean": 0.0527042175024755,
+    "decision_density_mean": 0.015262982933171467,
+    "categories": {
+      "基础运算": {
+        "n": 15,
+        "pass": 0
+      },
+      "字符串": {
+        "n": 15,
+        "pass": 0
+      },
+      "列表访问": {
+        "n": 10,
+        "pass": 0
+      },
+      "条件分支": {
+        "n": 25,
+        "pass": 0
+      },
+      "循环": {
+        "n": 20,
+        "pass": 0
+      },
+      "列表遍历": {
+        "n": 35,
+        "pass": 0
+      },
+      "函数": {
+        "n": 5,
+        "pass": 0
+      },
+      "多函数": {
+        "n": 15,
+        "pass": 0
+      },
+      "嵌套循环": {
+        "n": 15,
+        "pass": 0
+      },
+      "循环状态": {
+        "n": 5,
+        "pass": 0
+      },
+      "文件排序": {
+        "n": 9,
+        "pass": 0
+      },
+      "文本处理": {
+        "n": 9,
+        "pass": 0
+      },
+      "数值计算": {
+        "n": 9,
+        "pass": 0
+      },
+      "列表处理": {
+        "n": 9,
+        "pass": 0
+      },
+      "条件逻辑": {
+        "n": 14,
+        "pass": 0
+      },
+      "函数封装": {
+        "n": 10,
+        "pass": 0
+      }
+    },
+    "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.017162136081943655,
+      "p": 0.0
+    }
+  },
+  "greedy": {
+    "ckpt": "a0",
+    "elapsed_s": 893.46
+  },
+  "measured": {
+    "L0_structure_rate": 0.05,
+    "L1_semantic_rate": 0.0,
+    "empty_code_rate_max_L0L1": 0.0333,
+    "control_density_mean": 0.0527,
+    "control_density_max": null,
+    "blind_pass_rate_max_L0L1": 0.9667
+  },
+  "gate_detail": {
+    "L0_ok": false,
+    "L1_ok": false,
+    "empty_code_ok": true,
+    "control_mean_ok": false,
+    "control_max_ok": null,
+    "blind_pass_ok": false
+  }
+}

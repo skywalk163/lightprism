@@ -1,0 +1,265 @@
+{
+ "tasks": {
+  "L0": 60,
+  "L1": 60,
+  "L2": 40,
+  "L3": 60
+ },
+ "matrix": [
+  {
+   "ckpt": "/work1/share/ac7sc1ejvp/t0579/out/a1/model.pt",
+   "ckpt_name": "a1",
+   "run": "greedy",
+   "seed": null,
+   "temperature": 0.0,
+   "load_s": 8.9,
+   "elapsed_s": 385.24,
+   "summary": {
+    "L0": {
+     "n": 60,
+     "structure": 0,
+     "structure_rate": 0.0,
+     "semantic": 0,
+     "semantic_rate": 0.0,
+     "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.06017393047793289,
+      "p": 0.0
+     },
+     "empty_code": 1,
+     "empty_code_rate": 0.016666666666666666,
+     "truncated": 18,
+     "blind_pass": 60,
+     "decision_density_mean": 0.0023809523809523807,
+     "control_density_mean": 0.34610901112269726,
+     "categories": {
+      "基础运算": {
+       "n": 15,
+       "pass": 0
+      },
+      "字符串": {
+       "n": 10,
+       "pass": 0
+      },
+      "列表访问": {
+       "n": 10,
+       "pass": 0
+      },
+      "条件分支": {
+       "n": 15,
+       "pass": 0
+      },
+      "循环": {
+       "n": 10,
+       "pass": 0
+      }
+     }
+    },
+    "L1": {
+     "n": 60,
+     "structure": 1,
+     "structure_rate": 0.016666666666666666,
+     "semantic": 0,
+     "semantic_rate": 0.0,
+     "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.06017393047793289,
+      "p": 0.0
+     },
+     "empty_code": 1,
+     "empty_code_rate": 0.016666666666666666,
+     "truncated": 17,
+     "blind_pass": 60,
+     "decision_density_mean": 0.0,
+     "control_density_mean": 0.3522064393939394,
+     "categories": {
+      "列表遍历": {
+       "n": 35,
+       "pass": 0
+      },
+      "循环": {
+       "n": 10,
+       "pass": 0
+      },
+      "条件分支": {
+       "n": 5,
+       "pass": 0
+      },
+      "字符串": {
+       "n": 5,
+       "pass": 0
+      },
+      "函数": {
+       "n": 5,
+       "pass": 0
+      }
+     }
+    },
+    "L2": {
+     "n": 40,
+     "structure": 0,
+     "structure_rate": 0.0,
+     "semantic": 0,
+     "semantic_rate": 0.0,
+     "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "p": 0.0
+     },
+     "empty_code": 0,
+     "empty_code_rate": 0.0,
+     "truncated": 13,
+     "blind_pass": 40,
+     "decision_density_mean": 0.0,
+     "control_density_mean": 0.3346651785714286,
+     "categories": {
+      "多函数": {
+       "n": 15,
+       "pass": 0
+      },
+      "嵌套循环": {
+       "n": 15,
+       "pass": 0
+      },
+      "循环状态": {
+       "n": 5,
+       "pass": 0
+      },
+      "条件分支": {
+       "n": 5,
+       "pass": 0
+      }
+     }
+    },
+    "L3": {
+     "n": 60,
+     "structure": 7,
+     "structure_rate": 0.11666666666666667,
+     "semantic": 0,
+     "semantic_rate": 0.0,
+     "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.06017393047793289,
+      "p": 0.0
+     },
+     "empty_code": 0,
+     "empty_code_rate": 0.0,
+     "truncated": 33,
+     "blind_pass": 60,
+     "decision_density_mean": 0.00020833333333333335,
+     "control_density_mean": 0.21602262544802867,
+     "categories": {
+      "文件排序": {
+       "n": 9,
+       "pass": 0
+      },
+      "文本处理": {
+       "n": 9,
+       "pass": 0
+      },
+      "数值计算": {
+       "n": 9,
+       "pass": 0
+      },
+      "列表处理": {
+       "n": 9,
+       "pass": 0
+      },
+      "条件逻辑": {
+       "n": 14,
+       "pass": 0
+      },
+      "函数封装": {
+       "n": 10,
+       "pass": 0
+      }
+     }
+    },
+    "ALL": {
+     "n": 220,
+     "structure": 8,
+     "structure_rate": 0.03636363636363636,
+     "semantic": 0,
+     "semantic_rate": 0.0,
+     "semantic_wilson95": {
+      "low": 0.0,
+      "high": 0.017162136081943655,
+      "p": 0.0
+     },
+     "empty_code": 2,
+     "empty_code_rate": 0.00909090909090909,
+     "truncated": 81,
+     "blind_pass": 220,
+     "decision_density_mean": 0.0007061688311688312,
+     "control_density_mean": 0.3102131440942594,
+     "categories": {
+      "基础运算": {
+       "n": 15,
+       "pass": 0
+      },
+      "字符串": {
+       "n": 15,
+       "pass": 0
+      },
+      "列表访问": {
+       "n": 10,
+       "pass": 0
+      },
+      "条件分支": {
+       "n": 25,
+       "pass": 0
+      },
+      "循环": {
+       "n": 20,
+       "pass": 0
+      },
+      "列表遍历": {
+       "n": 35,
+       "pass": 0
+      },
+      "函数": {
+       "n": 5,
+       "pass": 0
+      },
+      "多函数": {
+       "n": 15,
+       "pass": 0
+      },
+      "嵌套循环": {
+       "n": 15,
+       "pass": 0
+      },
+      "循环状态": {
+       "n": 5,
+       "pass": 0
+      },
+      "文件排序": {
+       "n": 9,
+       "pass": 0
+      },
+      "文本处理": {
+       "n": 9,
+       "pass": 0
+      },
+      "数值计算": {
+       "n": 9,
+       "pass": 0
+      },
+      "列表处理": {
+       "n": 9,
+       "pass": 0
+      },
+      "条件逻辑": {
+       "n": 14,
+       "pass": 0
+      },
+      "函数封装": {
+       "n": 10,
+       "pass": 0
+      }
+     }
+    }
+   }
+  }
+ ]
+}

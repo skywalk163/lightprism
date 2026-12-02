@@ -1,0 +1,851 @@
+{
+ "tasks": {
+  "L0": 60,
+  "L1": 60,
+  "L2": 40,
+  "L3": 60
+ },
+ "continuity_count": 36,
+ "continuity": {
+  "model.pt": {
+   "n": 36,
+   "structure": 0,
+   "structure_rate": 0.0,
+   "semantic": 0,
+   "semantic_rate": 0.0,
+   "semantic_wilson95": {
+    "low": 0.0,
+    "high": 0.09642183044857634,
+    "p": 0.0
+   },
+   "empty_code": 34,
+   "empty_code_rate": 0.9444444444444444,
+   "truncated": 17,
+   "blind_pass": 19,
+   "decision_density_mean": 0.0,
+   "control_density_mean": 0.2525402046783626,
+   "categories": {
+    "文件排序": {
+     "n": 6,
+     "pass": 0
+    },
+    "读 JSON 字段": {
+     "n": 6,
+     "pass": 0
+    },
+    "文本计数/替换": {
+     "n": 6,
+     "pass": 0
+    },
+    "列表统计": {
+     "n": 6,
+     "pass": 0
+    },
+    "简单算术函数": {
+     "n": 6,
+     "pass": 0
+    },
+    "阈值/诊断类": {
+     "n": 6,
+     "pass": 0
+    }
+   }
+  }
+ },
+ "continuity_rows": {
+  "model.pt": [
+   {
+    "id": "fs-01",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-02",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"decision\":\"eval\",\"threadsksks\":\"按大小写\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\":\"按取出现\"},{\"id\":1,\"desc\"",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-03",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-04",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 0,
+     "decision_density": 0.0,
+     "control_density": 0.0
+    },
+    "text_head": "\n    # 列表. - 列表.获取( 列表.获取((\n    # 列表.获取 列表.获取((\n    # 列表.获取 列表.获取((\n    # 列表. 列表.获取 列表.获取((函数, 键, \"                                                                                     ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-05",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"                                                                                                                                                            ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-06",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 38,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 38,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.07894736842105263
+    },
+    "text_head": "\n<CODE>{\"de\":\"demodes\":\"，不是空白，不是空白否则 不是 是否则 \"}</CODE>\n<V:PASS>",
+    "code_head": "{\"de\":\"demodes\":\"，不是空白，不是空白否则 不是 是否则 \"}",
+    "error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 1, 列 6\n│ 原因: 无法识别的语法元素：':'。请检查语句是否正确，或参考光明语法文档。\n│ 附近: ':'\n│ 建议: 检查冒号「:」位置是否正确。函数定义、条件、循环后面都需要冒号。\n└─"
+   },
+   {
+    "id": "js-01",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.01875
+    },
+    "text_head": "\n结束。\n打印(\"MAT>code</FORMAT>\n<TASK>用如果/否则判断两数关系（示例 18502377）</TASK>\n<CODE>\n设  为 5\n设  为 5\n如果  大于  那么：\n  打印 \"前者大\"\n否则：\n  打印 \"后者大\"\n如果  加 1 等于  那么：\n  打印 \"相邻\"\n设 临 为 5\n设 临 为 9\n设 临 为 8\n设 临 为",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-02",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.01875
+    },
+    "text_head": "\n打印(\"MAT>code</FORMAT>\n<TASK>阅读并运行仓内示例：stdlib/tutoro.light</TASK>\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建临时目录》《创建临时目录》。\n\n导出 获取属性。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n导出 测试。\n",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-03",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 8,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 8,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.375
+    },
+    "text_head": "\n<CODE>{\"}</CODE>\n<V:PASS>",
+    "code_head": "{\"}",
+    "error": "LexerError: 词法错误 (行1, 列2): 字符串未闭合: 以 '\"' 开头的字符串缺少匹配的引号"
+   },
+   {
+    "id": "js-04",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-05",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"de\":\"标准测试文件列表否则：\n  打印(\"=== 4 的 \" + 转字符串({\" + \" + \" + \" + \" + \" + \" + \" + \" + \" + \" \" + \" + \" + \" + \" \" + \" + \" + \" \" + \" + \" \" + \" \" + \" \" + \" \" + \" \" + \" \" + \" \" \"\n ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-06",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"task\":\"eval\",\"size\":1333},{\"name\":\"modes\":\"e\":1,\"desc\":\"count\":1},{\"name\":\"按取验验验\"},{\"id\":1,\"desc\":\"按取错误码计算\"},{\"id\":1,\"desc\":\"按取错误码计数\"},{\"id\":4,\"desc\":\"打印结果\"},{\"id\":2,\"desc\":\"打印结果\"},{\"id\":1,\"d",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-01",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.01875
+    },
+    "text_head": "\n<CODE>{\"decision\":\"打印（示例 11544）</TASK>\n<CODE>\n设 文 为 \"数据\"\n设 次 为 0\n打印 文\n打印 \"结果：\"\n设 新 为 \"家族\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 循 为 0\n当 循 小于 1：\n  打印 循\n  循 为 循 加 1\n设 临 为",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-02",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-03",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-04",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-05",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-06",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建临时目录》《创建临时目录》。\n\n导出 获取临时目录 乘数。\n\n《创建临时目录》。\n导出 获取临时目录。\n导出 获取临时目录。\n导出 临时目录。\n导出 临时目录。\n导出 结构建。\n导出 获取。\n导出 获取。\n导出 获取。\n导出 获取。\n导出 获取。\n导出 获取。\n导出 CSV获取。\n导出 CSV获取。\n导出 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-01",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-02",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [11, 5, 47, 47, 57, 37]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 59, 59, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-03",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [11, 50, 47, 47, 57]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 59, 59, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临 为 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-04",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [11, 56, 47, 47, 57]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 59, 59, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临 为 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-05",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [11, 56, 47, 47, 57]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 59, 59, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临 为 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-06",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [11, 50, 47, 47, 57, 57]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 50, 50, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-01",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 文 为 \"数据\"\n设 次 为 0\n打印 文\n打印 \"结果：\"\n设 新 为 \"家族\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 循 为 0\n当 循 小于 1：\n  打印 循\n  循 为 循 加 1\n设 临 为 8\n设 临 为 8\n设 临 为 8\n设 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-02",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-03",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-04",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-05",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-06",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"打印(\"===\")\n设 文 为 \"数据\"\n设 次 为 0\n打印 文\n打印 \"结果：\"\n设 新 为 \"架\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 新 为 \"家族\"\n打印 新\n设 循 为 0\n当 循 小于 1：\n  打印 循\n  循 为 循 加 1\n设 临 为 8\n设 临 为 8\n设 临",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-01",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-02",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-03",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-04",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n设 表 为 [50, 50, 47, 47, 57, 47]\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n打印 表[0]\n打印 表[1]\n设 累 为 0\n遍历 项 在 [56, 55, 59, 59, 59]：\n  累 为 项 加 1\n  打印 累\n设 临 为 8\n设 临",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-05",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-06",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 2,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 2,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   }
+  ]
+ }
+}

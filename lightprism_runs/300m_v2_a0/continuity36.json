@@ -1,0 +1,851 @@
+{
+ "tasks": {
+  "L0": 60,
+  "L1": 60,
+  "L2": 40,
+  "L3": 60
+ },
+ "continuity_count": 36,
+ "continuity": {
+  "model.pt": {
+   "n": 36,
+   "structure": 3,
+   "structure_rate": 0.08333333333333333,
+   "semantic": 1,
+   "semantic_rate": 0.027777777777777776,
+   "semantic_wilson95": {
+    "low": 0.004920280295569679,
+    "high": 0.141700337350308,
+    "p": 0.027777777777777776
+   },
+   "empty_code": 27,
+   "empty_code_rate": 0.75,
+   "truncated": 25,
+   "blind_pass": 10,
+   "decision_density_mean": 0.028664122412620327,
+   "control_density_mean": 0.07633972937056449,
+   "categories": {
+    "文件排序": {
+     "n": 6,
+     "pass": 0
+    },
+    "读 JSON 字段": {
+     "n": 6,
+     "pass": 0
+    },
+    "文本计数/替换": {
+     "n": 6,
+     "pass": 0
+    },
+    "列表统计": {
+     "n": 6,
+     "pass": 1
+    },
+    "简单算术函数": {
+     "n": 6,
+     "pass": 0
+    },
+    "阈值/诊断类": {
+     "n": 6,
+     "pass": 0
+    }
+   }
+  }
+ },
+ "continuity_rows": {
+  "model.pt": [
+   {
+    "id": "fs-01",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# === 文章注册 ===\n段落 执行工具(参数列表):\n  设 表 为 \"[\"名\": [\"名称\": \"主程序\": [\"type\": \"text\", \"text\": \"工具准备注册\"]], \"system\": [\"role\": \"object\", \"properties\": 布尔]\n  设 偏移 为 [\"路径\": 允许读, \"结束\": 0]\n  如果 允许读 != 空:\n    ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-02",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# ---------------------------------------------------------------------------\n# 模式体 Decimars（见方案 S2 干调位，绝不抛）\n# 队列（本轮）** dv_eftime.ds 纯逻辑投影（转整数 与 节点网络.py 是否可编）\n# -------------------------------",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-03",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# =====================================================================\n# HARSE_KEGK_MASH 视终线程（对 porgeneE）\n# §5 初始成：自定义缺失键，即 0 位方案（sockning 字段都的全部落缺陷，但用 mod ）\n段落 刚断(毫秒):\n  如果 是字典(毫秒) == 假:\n   ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-04",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   打印 \"\\n--- 日期清洗 ---\"\n    设 文档 = 打开始(参数[\"姓名\"])\n    设 数据 为 转整数(参数[\"role\"])\n    设   为 转整数(去除空白(替换(\"\\n\"), \"\\\"\" 且 行[\"\\r\\n\")\n    设 结果 为 结果.替换(\"\\r\", \"\\\\\")\n    设 结果 为 结果.替换(\"\\\\r\\n\")\n    打印 \"\\r  加 \" +",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "fs-05",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 68,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 68,
+     "decision_tokens": 0,
+     "control_tokens": 3,
+     "decision_density": 0.0,
+     "control_density": 0.04411764705882353
+    },
+    "text_head": "\n<CODE>5. 打印(\"辅助函数增量 按 \" + 转字符串(字符串长度(数据)))。\n打印(\"总字) = \" + 转字符串(字符串长度(内容))\n打印(\"总字) = \" + 字符串长度(内容))\n</CODE>\n<V:PASS>",
+    "code_head": "5. 打印(\"辅助函数增量 按 \" + 转字符串(字符串长度(数据)))。\n打印(\"总字) = \" + 转字符串(字符串长度(内容))\n打印(\"总字) = \" + 字符串长度(内容))",
+    "error": "ParseError: \n┌─ 语法错误\n│ 原因: 发现 2 个语法错误（下面详列前 2 个，建议从第 1 个开始修）:\n\n错误 1/2:\n\n┌─ 语法错误\n│ 位置: 行 1, 列 1\n│ 原因: 无法识别的语法元素：'5.0'。请检查语句是否正确，或参考光明语法文档。\n│ 附近: '5.0'\n└─\n\n---\n\n错误 2/2:\n\n┌─ 语法错误\n│ 原因: 意外的输入结束\n│ 建议: 代码可能"
+   },
+   {
+    "id": "fs-06",
+    "level": "CONT",
+    "category": "文件排序",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>_package.txt 默认列表()\n\n段落 断言两眠(参数):\n  设 模式 为 \"^\" + 连接字符串(参数表, \"\\\\d\")\n  设 在 为 \"\"\n  设 i 为 0\n  当 i < 长(段表) - 1:\n    设 输出 为 输出 + \"/\" + 段 <= \" + 段 + \" | \" + 段 + \" \"]\\n\" + 过滤后 + \" 必须可用 \" + ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-01",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 主程序 ===\n段落 主程序：\n    设 f 为 {\n    设 r 为 己.数据)\n    设 i 为 0\n    当 i < 长(d):\n        设 a 为 码位(文本[i)\n        如果 a > 0:\n          设 结果 为 结果 加上 \"..\"\n        设 结果 为 结果 加上 字符自码位(0)\n       ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-02",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 光明示例生\n设 成绩 = {\"a\": 1}\n遍历 成绩 于 学生列表:\n    设 成绩 = 已过空白(学生[\"成绩\"])\n    设 成绩 = 整数(数据[1])\n    设 成绩 = 整数(数据[1])\n    设 成绩 = 整数(数据[1])\n    设 成绩 = 整数(数据[科目, \"成绩\", 姓名)\n    设 找到 = 假\n    遍 学生列表 为 ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-03",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 创建任务\n段落 运行任务(请求, k):\n  设 根 为 字典获取(请求, \"/\")\n  设 处理器 为 字典获取(请求, \"type\", \"\")\n  如果 内容 == \"未知\" 或 名 == \"rection\":\n    返回 错误[\"标题\"] + \"\\\"\" + 会话名 + \"\\\" + 转字符串(错误) + \" -> \" + 连接字符串(错误, \"工作目录\")\n  返回 错误",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-04",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   打印 \"平主接变量：\", 年龄, 2, 年龄\")\n    打印 \"年级分：\", 年龄, 年龄)。\n\n打印 \"\"\n打印 \"=== 排序和反转 ===\"\n# === 字典操作 ===\n打印 \"=== 字典创建, \"今天\", 2, 水果, \"今天好\", 点, \"学生\", \"\", 2, \"\", 学生[\"班级\"], \"\", 学生[\"班级\"]\n\n打印 \"学生信息：\"",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-05",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 运行：python -m cli.light —— L-07 类型，会下标赋值（对齐 Python 模块导入）\n#\n# 运行：python lightm cli_toook 运行.py examples/_repro_L1200.light 函数/空\n# 场景：首 process 仍用 type 代码一律包引号，本模块不了功能让模型统一键。\n# 方案：c对 尾部分不破坏，缺陷「",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "js-06",
+    "level": "CONT",
+    "category": "读 JSON 字段",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   设 数据 为 序列化JSON(参数表)\n    设 起 为 0\n    当 起 < 长(数据表):\n      设 开 为 假\n      如果 开头(上, \"\\\\\") 且 结尾(截取(文本, 0, 上限) == 假:\n        设 首次 为 序列化JSON(副作用域键)\n      如果 添加到:\n        设 终 为 真\n      ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-01",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 运行时报告（对齐 Python 对象）\n段落 填充串(文本, 宽引号):\n  设 n 为 字符串长度(文本)\n  设 i 为 0\n  当 i < n:\n    设 s 为 文本[i]\n    如果 s == 0:\n      设 idx 为 结果 加上 \" \"\n    设 结果 为 结果 加上 转字符串(i)\n    设 i 为 i 加上 1\n  返回 结果\n\n# ------",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-02",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 44,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 44,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.13636363636363635,
+     "control_density": 0.20454545454545456
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 文 为 \"Conn\"。\n打印(字符串计数(文, \"no\"))。\n</CODE>\n<V:PASS>",
+    "code_head": "设 文 为 \"Conn\"。\n打印(字符串计数(文, \"no\"))。",
+    "error": "AttributeError: module '_light_builtin' has no attribute '字符串计数'"
+   },
+   {
+    "id": "tx-03",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 运行任务常: light run\n# 非 read/unit/test_rclele/15\\n配置的顶层处理器\n# （发送原生）\n# 绕法：《狗》导入.splitsoging 模块启动供函数，提供 非无 Python 直调。\n\n导出 正则表达式 可打印 精确匹配 快照的匹配 <名>  \" + 转字符串(扩展名) + \" 个: \" + 转字符串(扩展名) + \" 秒=\" + 转字",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-04",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 运行错可以正则循环（不含 0 / 编译 / \" + 转字符串(/\" + \"」\")。\n\n段落 验证邮箱(邮箱):\n  设 目标 为 []\n  设 i 为 0\n  当 i < 长(行表):\n    如果 i > 0:\n      设 名 为 截取(尾, i, i + 1))\n    否则:\n      跳出\n  设 i 为 i + 1\n\n段落",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-05",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>{\"mode\":\"传\", \"pro\": \"延迟\", \"id\": 3500}, \"phase\": validate\": vared\", \"pro\": \"session\", \"name\": \"OKENT_SANDALESHARNESS_TAXPE。\n设 造句柄 为 [\"https\": [\"type\": \"string\"]。\n打印(序列化JSON(常对象, \"-c\", 字符串长度(标识))",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "tx-06",
+    "level": "CONT",
+    "category": "文本计数/替换",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 文体: 白话\n# 第 2) **下标（语义：写不足，互不得出错）\n#         「引 」= 已经 mock 紧凑，但 SSL 已 mock 的 server 的首一步会触发\n#       （不支持，但不是 O0 上）；仅用 L-13 临时的：\n#       `settimeout` 之间的真` 不是本模块：跨平台 find_spec(...)，\n#",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ls-01",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 47,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 47,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.1276595744680851,
+     "control_density": 0.19148936170212766
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 文 为 \"hellop.txt\"。\n打印(字符串计数(文, \" \", \"\"))。\n</CODE>\n<V:PASS>",
+    "code_head": "设 文 为 \"hellop.txt\"。\n打印(字符串计数(文, \" \", \"\"))。",
+    "error": "AttributeError: module '_light_builtin' has no attribute '字符串计数'"
+   },
+   {
+    "id": "ls-02",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 43,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 43,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.13953488372093023,
+     "control_density": 0.20930232558139536
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 甲 为 [7, 5, 6]。\n打印(求和(甲))。\n</CODE>\n<V:PASS>",
+    "code_head": "设 甲 为 [7, 5, 6]。\n打印(求和(甲))。",
+    "error": "AttributeError: module '_light_builtin' has no attribute '求和'"
+   },
+   {
+    "id": "ls-03",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 49,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": true,
+    "stdout_match": true,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 49,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.12244897959183673,
+     "control_density": 0.1836734693877551
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 甲 为 [2, 5, 6]。\n打印(甲[列表长度(甲) 减 1])。\n</CODE>\n<V:PASS>",
+    "code_head": "设 甲 为 [2, 5, 6]。\n打印(甲[列表长度(甲) 减 1])。",
+    "error": ""
+   },
+   {
+    "id": "ls-04",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 42,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 42,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.14285714285714285,
+     "control_density": 0.21428571428571427
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 甲 为 [2, 5, 1]。\n打印(甲[列表长度)。\n</CODE>\n<V:PASS>",
+    "code_head": "设 甲 为 [2, 5, 1]。\n打印(甲[列表长度)。",
+    "error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 2, 列 10\n│ 原因: 期望 右方括号「]」，但得到 右括号「)」（附近: ')'）\n│ 附近: ')'\n│ 建议: 可能缺少左括号「(」或参数不完整。\n│ 教程: 30分钟入门光明.md 第6章「函数/段落」\n└─"
+   },
+   {
+    "id": "ls-05",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 50,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 50,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.12,
+     "control_density": 0.18
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 甲 为 [2, 5, 6]。\n打印(\"总数=\" + 转字符串(列表长度(甲))。\n</CODE>\n<V:PASS>",
+    "code_head": "设 甲 为 [2, 5, 6]。\n打印(\"总数=\" + 转字符串(列表长度(甲))。",
+    "error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 2, 列 25\n│ 原因: 意外的标记: 「。」（附近: '。'）\n└─"
+   },
+   {
+    "id": "ls-06",
+    "level": "CONT",
+    "category": "列表统计",
+    "generated_tokens": 52,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": true,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 52,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.11538461538461539,
+     "control_density": 0.17307692307692307
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n设 甲 为 [2, 3, 4, 7]。\n打印(甲[列表长度(甲) 减 1])。\n</CODE>\n<V:PASS>",
+    "code_head": "设 甲 为 [2, 3, 4, 7]。\n打印(甲[列表长度(甲) 减 1])。",
+    "error": ""
+   },
+   {
+    "id": "ar-01",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 光明标准库 - 消费方表\n#\n# 提供计算法（分块/人/颜色/切片/省份转 且优先级关键字前 / 中末 / 批量汇总 / 批量 / 批量汇总。\n#   下标转 / {{变量} / []，原样 运行时错误/\"主.light\" 的 [[...]}\n#   内部用视决策略，返回会被切换算子串, [], 可打印(总数 + 1)]\n\n导出 平",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-02",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 4,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 4,
+     "decision_tokens": 0,
+     "control_tokens": 2,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n</CODE>\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-03",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 4,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 4,
+     "decision_tokens": 0,
+     "control_tokens": 2,
+     "decision_density": 0.0,
+     "control_density": 0.5
+    },
+    "text_head": "\n</CODE>\n<V:PASS>",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-04",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n段落 主:\n  打印(是闰年(1, 10, 2): 返回 14\n\n段落 主编码递归(记录):\n  打印(\"======= J2 后端数字：\")\n\n打印(提取出([8/2]) -> 0:\n  打印(\"通过：: \" + 转字符串(usorts')\n\n打印(\"通过：类型判断函数（是函数/是数字）\"\n# 取会在关键字参数在**做 Python 标准库模块\n# 会自举（标准库模块生成标准库模",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-05",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 光明 - 冒泡排序测试\n段落 测试搜索(甲)：\n  打印(\"==========\" + 转字符串(甲 + 2))\n  否则：\n    设 结果 为 []\n    遍历 k 于 打印(乙)：\n      如果 甲[i] 等于 结果：\n        结果.追加(甲)\n        打印(v)\n        打印(\"通过：标题: \" + 转字符串(i))\n\n段落 阶乘",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "ar-06",
+    "level": "CONT",
+    "category": "简单算术函数",
+    "generated_tokens": 47,
+    "truncated": false,
+    "structure_ok": false,
+    "empty_code": false,
+    "check_pass": true,
+    "stdout_match": false,
+    "blind_pass": true,
+    "density": {
+     "total_tokens": 47,
+     "decision_tokens": 6,
+     "control_tokens": 9,
+     "decision_density": 0.1276595744680851,
+     "control_density": 0.19148936170212766
+    },
+    "text_head": "\n<D:PLAN=DIRECT>\n<D:EDIT=RW>\n<D:SAFE=L0>\n<D:CTX=KEEP>\n<D:RETRY=NO>\n<D:NEXT=TEST>\n<CODE>\n段落 加一(数)：\n  返回 数 加 10。\n打印(加一(7))。\n</CODE>\n<V:PASS>",
+    "code_head": "段落 加一(数)：\n  返回 数 加 10。\n打印(加一(7))。",
+    "error": ""
+   },
+   {
+    "id": "th-01",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   打印(\"请指，我性和: \" + 转字符串(参数数)\n\n    # 期望：结束\n    设 结果 为 排序.获取(*, 1, 1, 0)\n    设 猜测试 为 分割字符串(参数, \",\", 3, 2)\n    设 已排序 为 整数(数据[0]\n    设 i 为 0\n    当 i < 长(行列表):\n      设 行 为 中文起始[i]\n      设 j 为 0",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-02",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>VP_STOKDEN打印 \"  单字 20.0\"\n\n打印 \"\"\n打印 \"=== 遍历 1 于 100：\n    打印 \"数字: \" + x\n\n# 定义局\n打印 \"=== 字典操作 ===\"\n设 华氏 = (甲 = 1)\n打印 \"半径 = \", 宽 + 1\n打印 \"半径 = \", 宽度\n打印 \"程序：\", 学生\n打印 \"程序：\", 半径\n打印 \"",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-03",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   打印 \"  总和: \" + 转字符串(总计数) + \" | 总和: \" + 转字符串(总和))\n\n段落 总和统计(数字列表):\n  打印 \"\"\n  打印(\"总和: \" + 转字符串(总和))\n\n段落 阶乘(数字):\n  如果 数 <= 1:\n    返回 \"数\"\n  返回 数\n\n段落 阶乘(数字):\n  如果 数 <= 1:\n    返回 \"数到\"\n  返回",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-04",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n段落 容器(对象):\n  打印(\"\"  总和: \" + 转字符串(当前值))\n\n段落 取出总和(容器):\n  如果 长(d) == 0:\n    抛出 新建 异常(\"标准\")\n  设 结果 为 1\n  当 真:\n    设 当前 为 己.头(标准, 低, 低)\n    设 i 为 i + 1\n  返回 结果\n\n段落 格式化UUID(字典, 键, 值):\n ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-05",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>   打印(\"\"  - 服务器安全编译\")。\n    设 运行中 为 0。\n    当 真:\n        设 本次 为 己.停止()。\n        当 游戏 小于 耗时:\n          设 块 为 己.类型查询(载荷)。\n        如果 内容 等于 目标:\n            跳出。\n        结束。\n     ",
+    "code_head": "",
+    "error": "empty_code"
+   },
+   {
+    "id": "th-06",
+    "level": "CONT",
+    "category": "阈值/诊断类",
+    "generated_tokens": 160,
+    "truncated": true,
+    "structure_ok": false,
+    "empty_code": true,
+    "check_pass": false,
+    "stdout_match": false,
+    "blind_pass": false,
+    "density": {
+     "total_tokens": 160,
+     "decision_tokens": 0,
+     "control_tokens": 1,
+     "decision_density": 0.0,
+     "control_density": 0.00625
+    },
+    "text_head": "\n<CODE>\n# 定义变量判断\n设 数 为 5\n设 n 为 n 整除 2\n设 i 为 0\n遍历 n 于 n:\n    设 行 为 n 乘 n\n    设 j 为 0\n    当 j < n - 1:\n      设 临时 为 字典获取(行, j, \"\")\n      设 j 为 j 加上 1\n    设 结果 为 结果 加上 []\n    设 i",
+    "code_head": "",
+    "error": "empty_code"
+   }
+  ]
+ }
+}
