@@ -987,12 +987,17 @@ def render_sft_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str,
     return rows
 
 
-def render_translation_sequence(rec: Dict[str, Any]) -> str:
+def render_translation_sequence(rec: Dict[str, Any], *, prompt_style: str = "format") -> str:
     """渲染一条对照语料：``translate``（Python→光明）或 ``light``（工程体）。
 
     T-0576：``<V:…>`` 只来自 ``rec["verdict"]`` 或 ``rec["light_check"]`` 的真实
     ``light ai check`` 结果；两者都没有 → :class:`DataHygieneError`。
+
+    T-0612：``prompt_style="task"`` 时不写 ``<FORMAT>`` 行，训练序列从
+    ``<TASK>`` 开始，与评测生成器的 prompt 同构（只作用于 ``light``）。
     """
+    if prompt_style not in ("format", "task"):
+        raise ValueError(f"未知 prompt_style：{prompt_style!r}")
     verdict = str(rec.get("verdict") or "").strip() or verdict_from_check(rec.get("light_check"))
     if verdict is None:
         raise DataHygieneError(
@@ -1010,15 +1015,16 @@ def render_translation_sequence(rec: Dict[str, Any]) -> str:
             f"<V:{verdict}>\n"
         )
     light = str(rec.get("light") or rec.get("input") or rec.get("output") or "").strip()
+    prefix = "" if prompt_style == "task" else "<FORMAT>light</FORMAT>\n"
     return (
-        "<FORMAT>light</FORMAT>\n"
-        f"<TASK>{task}</TASK>\n"
+        f"{prefix}<TASK>{task}</TASK>\n"
         f"<CODE>\n{light}\n</CODE>\n"
         f"<V:{verdict}>\n"
     )
 
 
-def render_translation_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
+def render_translation_samples(data_dir: Optional[str | Path] = None, *,
+                               prompt_style: str = "format") -> List[Tuple[str, str]]:
     """读 ``data/unified/translation_tasks.jsonl``，返回 ``(kind, sequence)``。"""
     path = Path(data_dir) / "translation_tasks.jsonl" if data_dir else UNIFIED_DIR / "translation_tasks.jsonl"
     if not path.is_file():
@@ -1031,7 +1037,8 @@ def render_translation_samples(data_dir: Optional[str | Path] = None) -> List[Tu
             rec = json.loads(line)
         except json.JSONDecodeError:
             continue
-        rows.append((str(rec.get("kind") or "pair"), render_translation_sequence(rec)))
+        rows.append((str(rec.get("kind") or "pair"),
+                     render_translation_sequence(rec, prompt_style=prompt_style)))
     return rows
 
 
@@ -1131,11 +1138,12 @@ def render_err_sequences(data_dir: Optional[str | Path] = None) -> List[Tuple[st
     return rows
 
 
-def render_unified_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
+def render_unified_samples(data_dir: Optional[str | Path] = None, *,
+                           prompt_style: str = "format") -> List[Tuple[str, str]]:
     """汇总所有序列来源，返回 ``(kind, sequence_text)``。"""
     rows: List[Tuple[str, str]] = []
     rows.extend((("sft", seq) for _, seq in render_sft_samples(data_dir)))
-    rows.extend(render_translation_samples(data_dir))
+    rows.extend(render_translation_samples(data_dir, prompt_style=prompt_style))
     rows.extend(render_decision_samples(data_dir))
     rows.extend(render_err_sequences(data_dir))
     return rows
@@ -1734,6 +1742,9 @@ class DemoTrainConfig:
     # ---- T-0575 规模化（新参数只走 CLI/env，不改 configs/*.json 既有默认值）----
     loss_mask: bool = True            # 任务/提示段不计 loss
     structure_weight: float = DEFAULT_STRUCTURE_WEIGHT
+    #: T-0612：``format`` 保留 ``<FORMAT>light</FORMAT>`` 前缀（旧口径）；
+    #: ``task`` 从 ``<TASK>`` 开始，与评测 prompt 同构。
+    prompt_style: str = "format"
     resume: str = ""                  # checkpoint 路径，或 auto（= out_dir/last.pt）
     activation_checkpointing: bool = False
     type_grad_norm_every: int = 0     # >0：每 N 步做一次按类型梯度范数探针
@@ -1852,7 +1863,7 @@ class DemoTrainer:
         train_files, val_files = split_corpus(files, VAL_RATIO, cfg.seed)
 
         # 所有非语料序列：先编码（拿真实 token 数），再按 token 预算配比定重复。
-        samples = render_unified_samples(data_dir)
+        samples = render_unified_samples(data_dir, prompt_style=cfg.prompt_style)
 
         def _encode_files(rows: Sequence[Tuple[str, str]]) -> List[Tuple[List[int], List[float], List[int]]]:
             out: List[Tuple[List[int], List[float], List[int]]] = []
@@ -1961,6 +1972,7 @@ class DemoTrainer:
             "control_weight": cfg.control_weight,
             "loss_mask": cfg.loss_mask,
             "structure_weight": cfg.structure_weight,
+            "prompt_style": cfg.prompt_style,
             "masked_prompt_tokens": masked_prompt_tokens,
             "keep_last": max(0, cfg.keep_last),
             "keep_best": max(0, cfg.keep_best),
@@ -2405,6 +2417,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="关闭任务/提示段掩码，回到旧口径（文本 1.0 / 控制 token --control-weight）")
     p.add_argument("--structure-weight", type=float, default=DEFAULT_STRUCTURE_WEIGHT,
                    help="结构 token 的 loss 权重（只作用于结构位置，默认 0.3）")
+    p.add_argument("--prompt-style", choices=("format", "task"), default="format",
+                   help="T-0612：format（默认，带 <FORMAT> 前缀）/ task（从 <TASK> 开始，与评测同构）")
     p.add_argument("--resume", default="",
                    help="断点续训：checkpoint 路径，或 auto（= out_dir/last.pt）")
     p.add_argument("--activation-checkpointing", action="store_true",
@@ -2457,6 +2471,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         model=model_cfg,
         loss_mask=not args.no_loss_mask,
         structure_weight=args.structure_weight,
+        prompt_style=args.prompt_style,
         resume=args.resume,
         activation_checkpointing=args.activation_checkpointing,
         type_grad_norm_every=args.type_grad_norm_every,
