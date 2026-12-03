@@ -207,11 +207,18 @@ def _mix_fail(positives: Sequence[Dict[str, Any]],
 
 def build_arm(rows: Sequence[Dict[str, Any]], out_dir: Path, *,
               arm: str, prompt_style: str, token_budget: int,
-              source: Path) -> Dict[str, Any]:
+              source: Path, decisions: Path | None = None) -> Dict[str, Any]:
     audit = audit_rows(rows)
     check_redlines(audit, arm=arm)
     data_dir = out_dir / arm / "stage_b"
     write_jsonl(data_dir / "translation_tasks.jsonl", rows)
+    decisions_rows = 0
+    if decisions is not None:
+        # T-0612 S3：把真实运行时决策日志原样拷贝进数据目录，train_demo 的
+        # render_decision_samples 才会读到（否则 <D:…> 监督恒为 0）。
+        payload = Path(decisions).read_bytes()
+        (data_dir / "decisions.jsonl").write_bytes(payload)
+        decisions_rows = sum(1 for line in payload.decode("utf-8").splitlines() if line.strip())
     plan = {
         "task": "T-0612",
         "arm": arm,
@@ -219,6 +226,7 @@ def build_arm(rows: Sequence[Dict[str, Any]], out_dir: Path, *,
         "token_budget": token_budget,
         "source": str(source),
         "samples": len(rows),
+        "decisions_rows": decisions_rows,
         "audit": audit,
         "note": "同 base / 同预算 / 同 seed；S0 保留 <FORMAT> 前缀，S1/S2 从 <TASK> 开始",
     }
@@ -228,9 +236,10 @@ def build_arm(rows: Sequence[Dict[str, Any]], out_dir: Path, *,
 
 
 def build(source: Path, out_dir: Path, *, negatives: Path | None = None,
+          decisions: Path | None = None,
           token_budget: int = 20_000_000,
           arms: Sequence[str] = ("S0", "S1", "S2")) -> Dict[str, Any]:
-    unknown = [a for a in arms if a not in ("S0", "S1", "S2")]
+    unknown = [a for a in arms if a not in ("S0", "S1", "S2", "S3")]
     if unknown:
         raise AuditError(f"未知臂：{unknown}")
     rows = read_jsonl(source)
@@ -256,6 +265,13 @@ def build(source: Path, out_dir: Path, *, negatives: Path | None = None,
         mixed = _mix_fail(positives, neg_rows)
         plans["S2"] = build_arm(mixed, out_dir, arm="S2",
                                 prompt_style="task", token_budget=token_budget, source=source)
+    if "S3" in arms:
+        # S3：S1 的全部正例 + 真实决策日志（补齐 <D:…> 监督）。缺日志就拒绝。
+        if decisions is None:
+            raise AuditError("S3 需要 --decisions（真实运行时决策日志 decisions.jsonl）")
+        plans["S3"] = build_arm([_normalize(r) for r in positives], out_dir, arm="S3",
+                                prompt_style="task", token_budget=token_budget, source=source,
+                                decisions=decisions)
     return plans
 
 
@@ -334,9 +350,12 @@ def main(argv: List[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="输出根目录")
     ap.add_argument("--negatives", type=Path, default=None,
                     help="带真证据的 FAIL 样本 jsonl（S2 必需）")
+    ap.add_argument("--decisions", type=Path, default=None,
+                    help="真实运行时决策日志 decisions.jsonl（S3 必需）")
     ap.add_argument("--token-budget", type=int, default=20_000_000)
     ap.add_argument("--arms", nargs="+", default=["S0", "S1", "S2"],
-                    choices=("S0", "S1", "S2"), help="只构建这些臂（默认三臂）")
+                    choices=("S0", "S1", "S2", "S3"),
+                    help="只构建这些臂（默认三臂；S3 = S1 + 真实决策日志）")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
 
@@ -346,6 +365,7 @@ def main(argv: List[str] | None = None) -> int:
         ap.error("需要 --source 与 --out（或 --selftest）")
     try:
         plans = build(args.source, args.out, negatives=args.negatives,
+                      decisions=args.decisions,
                       token_budget=args.token_budget, arms=args.arms)
     except AuditError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)

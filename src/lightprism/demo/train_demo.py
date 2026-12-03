@@ -1042,12 +1042,18 @@ def render_translation_samples(data_dir: Optional[str | Path] = None, *,
     return rows
 
 
-def render_decision_sequence(rec: Dict[str, Any]) -> str:
+def render_decision_sequence(rec: Dict[str, Any], *,
+                             prompt_style: str = "format") -> str:
     """渲染一条真实运行时决策日志（<D:…> 只用日志里真出现的 token）。
 
     T-0576：``<V:…>`` 只认日志里的 ``validation_token_text`` / ``validation_code``
     或 checker 真实诊断；都没有 → 该样本不产出（不默认 PASS）。
+
+    T-0612：``prompt_style="task"`` 时不写 ``<FORMAT>runtime</FORMAT>`` 行，
+    序列从 ``<TASK>`` 开始，与 S1 的训练/评测 prompt 同构。
     """
+    if prompt_style not in ("format", "task"):
+        raise ValueError(f"未知 prompt_style：{prompt_style!r}")
     tokens = [str(t) for t in (rec.get("decision_tokens") or [])]
     task = str(rec.get("task_text") or rec.get("task_id") or "").strip()
     source = str(rec.get("source") or "").strip()
@@ -1066,16 +1072,17 @@ def render_decision_sequence(rec: Dict[str, Any]) -> str:
                     f"决策样本缺真实判决（task={task[:20]!r}）")
             val = f"<V:{verdict}>"
     body = "\n".join(tokens)
+    prefix = "" if prompt_style == "task" else "<FORMAT>runtime</FORMAT>\n"
     return (
-        "<FORMAT>runtime</FORMAT>\n"
-        f"<TASK>{task}</TASK>\n"
+        f"{prefix}<TASK>{task}</TASK>\n"
         f"{body}\n"
         f"<CODE>\n{source}\n</CODE>\n"
         f"{val}\n"
     )
 
 
-def render_decision_samples(data_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
+def render_decision_samples(data_dir: Optional[str | Path] = None, *,
+                            prompt_style: str = "format") -> List[Tuple[str, str]]:
     """读 ``decisions.jsonl``（T-0346 真实日志），返回 ``(kind, sequence)``。"""
     path = Path(data_dir) / "decisions.jsonl" if data_dir else DECISIONS_LOG
     if not path.is_file():
@@ -1091,7 +1098,7 @@ def render_decision_samples(data_dir: Optional[str | Path] = None) -> List[Tuple
         if not rec.get("decision_tokens"):
             continue
         try:
-            seq = render_decision_sequence(rec)
+            seq = render_decision_sequence(rec, prompt_style=prompt_style)
         except DataHygieneError:
             continue
         rows.append(("decision", seq))
@@ -1144,7 +1151,7 @@ def render_unified_samples(data_dir: Optional[str | Path] = None, *,
     rows: List[Tuple[str, str]] = []
     rows.extend((("sft", seq) for _, seq in render_sft_samples(data_dir)))
     rows.extend(render_translation_samples(data_dir, prompt_style=prompt_style))
-    rows.extend(render_decision_samples(data_dir))
+    rows.extend(render_decision_samples(data_dir, prompt_style=prompt_style))
     rows.extend(render_err_sequences(data_dir))
     return rows
 

@@ -31,6 +31,7 @@ EVAL_LIMIT_PER_LEVEL="${EVAL_LIMIT_PER_LEVEL:-0}"
 OUT="$BASE/out"
 LOGS="$OUT/logs"
 NEG="${NEG:-}"
+DECISIONS="${DECISIONS:-}"
 ARMS="${ARMS:-S0 S1}"
 mkdir -p "$OUT" "$LOGS"
 
@@ -56,6 +57,7 @@ cd "$ROOT" || exit 4
 echo "== 构建三臂数据（S2 缺负例时由构建器拒绝，不产出全 PASS 假数据）=="
 BUILD_ARGS=(--source "$DATA_SRC/stage_b/translation_tasks.jsonl" --out "$OUT/ablation_data" --arms $ARMS)
 [ -n "$NEG" ] && BUILD_ARGS+=(--negatives "$NEG")
+[ -n "$DECISIONS" ] && BUILD_ARGS+=(--decisions "$DECISIONS")
 "$PY" scripts/build_stageb_ablation.py "${BUILD_ARGS[@]}" 2>&1 | tee "$LOGS/build_data.log"
 BUILD_RC=${PIPESTATUS[0]}
 if [ "$BUILD_RC" -ne 0 ]; then
@@ -92,7 +94,7 @@ fi
 
 for ARM in $ARMS; do
   STYLE=format
-  [ "$ARM" = "S1" ] || [ "$ARM" = "S2" ] && STYLE=task
+  case "$ARM" in S1|S2|S3) STYLE=task ;; esac
   echo "== $ARM: ${STEPS_ARM} 步（20M token，prompt_style=$STYLE）=="
   "$TORCHRUN" --nproc_per_node="$NPROC" --master_port=$PORT -m lightprism.demo.train_demo \
     --config configs/300m.json --steps $((STEPS_A + STEPS_ARM)) \

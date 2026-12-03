@@ -18,7 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from lightprism.demo.train_demo import prompt_spans, render_translation_sequence
+from lightprism.demo.train_demo import (
+    prompt_spans,
+    render_decision_sequence,
+    render_translation_sequence,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "build_stageb_ablation.py"
@@ -131,3 +135,54 @@ def test_builder_rejects_control_heavy_sample(tmp_path: Path) -> None:
 def test_selftest_entrypoint() -> None:
     mod = _load_builder()
     assert mod._selftest() == 0
+
+
+# ---------------------------------------------------------------------------
+# T-0612 S3：真实决策日志接入（<D:…> 监督）
+# ---------------------------------------------------------------------------
+def _decision_row(**kw):
+    base = {
+        "task_text": "把两个数相加",
+        "decision_tokens": ["<D:PLAN=DIRECT>", "<D:EDIT=RW>", "<D:SAFE=L0>",
+                            "<D:CTX=KEEP>", "<D:RETRY=NO>", "<D:NEXT=TEST>"],
+        "validation_token_text": "<V:PASS>",
+        "source": "设 甲 为 1\n打印 甲\n",
+        "final_ok": True,
+    }
+    base.update(kw)
+    return base
+
+
+def test_decision_task_style_drops_format_prefix() -> None:
+    text = render_decision_sequence(_decision_row(), prompt_style="task")
+    assert text.startswith("<TASK>"), text[:60]
+    assert "<FORMAT>" not in text
+    assert text.count("<D:") == 6
+    assert text.rstrip().endswith("<V:PASS>")
+
+
+def test_builder_s3_carries_real_decisions(tmp_path: Path) -> None:
+    mod = _load_builder()
+    src = tmp_path / "translation_tasks.jsonl"
+    rows = [_row(sha256=f"s{i}", instruction=f"题目 {i}") for i in range(6)]
+    src.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                   encoding="utf-8")
+    dec = tmp_path / "decisions.jsonl"
+    dec.write_text("".join(json.dumps(_decision_row(), ensure_ascii=False) + "\n"
+                           for _ in range(3)), encoding="utf-8")
+
+    plans = mod.build(src, tmp_path / "out", arms=("S3",), decisions=dec, token_budget=1000)
+    assert plans["S3"]["prompt_style"] == "task"
+    assert plans["S3"]["decisions_rows"] == 3
+    copied = tmp_path / "out" / "S3" / "stage_b" / "decisions.jsonl"
+    assert copied.read_bytes() == dec.read_bytes(), "决策日志原样拷贝，不许改写"
+    data = tmp_path / "out" / "S3" / "stage_b" / "translation_tasks.jsonl"
+    assert len(data.read_text(encoding="utf-8").splitlines()) == len(rows)
+
+
+def test_builder_refuses_s3_without_decisions(tmp_path: Path) -> None:
+    mod = _load_builder()
+    src = tmp_path / "translation_tasks.jsonl"
+    src.write_text(json.dumps(_row(), ensure_ascii=False) + "\n", encoding="utf-8")
+    with pytest.raises(mod.AuditError):
+        mod.build(src, tmp_path / "out", arms=("S3",), decisions=None, token_budget=1000)
