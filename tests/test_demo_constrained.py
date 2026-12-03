@@ -171,6 +171,26 @@ def test_structure_legal_requires_paired_tags_and_validation():
     assert not structure_legal(" " * 64)
 
 
+def test_structure_check_uses_real_task_text(vocab, adapter):
+    """T-0612 回归：结构复核必须把**真实题面**拼回去。
+
+    旧实现拼的是空 ``<TASK></TASK>``，撞上 ``validate(require_task=True)`` 的
+    「Task 段为空」检查，任何正常的 ``<CODE>…</CODE><V:…>`` 续写都判非法 ——
+    S0/S1/S2 三臂 L0 结构率全 0 的直接原因。
+    """
+    core = _core(vocab, adapter)
+    pieces = ["<CODE>", "x", "</CODE>", "<V:PASS>"]
+
+    ok, problems = core._check_structure(pieces, "打印 1")
+    assert ok, problems
+    assert problems == []
+
+    # 空题面仍不合法：修的是口径，不是无条件放行
+    ok_empty, problems_empty = core._check_structure(pieces)
+    assert not ok_empty
+    assert problems_empty
+
+
 # ---------------------------------------------------------------------------
 # 4. 空输出不得计入合法
 # ---------------------------------------------------------------------------

@@ -185,7 +185,7 @@ class PrismGenerator:
                 if len(ids) >= self.model.cfg.max_seq:
                     past_kv = None
         pieces = self.tokenizer.decode_tokens(generated)
-        structure_ok, structure_problems = self._check_structure(pieces)
+        structure_ok, structure_problems = self._check_structure(pieces, task)
         # 区分「模型吐错」和「我们把它截断了」：截断导致的尾部裸露文本不该算模型的锅
         truncated = len(generated) >= self.cfg.max_new_tokens
         return {
@@ -201,17 +201,24 @@ class PrismGenerator:
             "seq_text": "".join(pieces),
         }
 
-    def _check_structure(self, pieces: Sequence[str]) -> Tuple[bool, List[str]]:
+    def _check_structure(self, pieces: Sequence[str],
+                         task: str = "") -> Tuple[bool, List[str]]:
         """把生成的片段拼回序列文本并用 ``parse_sequence`` 复核。
 
         未经训练的模型会停在自由文本里（合法但无意义）或吐不出 ``</CODE>``。
         把结果显式报出来，而不是让调用方以为「没抛异常就是合法」—— 探针实验里
         结构合法率就是靠这个字段统计的。
+
+        T-0612：题面是**调用方作为 prompt 喂进去的**（``generate`` 里
+        ``<TASK>`` + 题面 + ``</TASK>``），生成片段里不会再有 ``<TASK>``。旧实现
+        用空 ``<TASK></TASK>`` 占位，撞上 ``validate(require_task=True)`` 的
+        「Task 段为空」检查，任何正常的 ``<CODE>…</CODE><V:…>`` 续写都被判非法，
+        结构率被钉死在 0。这里必须拼回**真实题面**。
         """
         from .sequence import parse_sequence
 
         # 生成以 <TASK> 开头是调用方拼进去的，这里补回去才能过 parse_sequence
-        text = "<TASK></TASK>" + "".join(pieces)
+        text = f"<TASK>{task}</TASK>" + "".join(pieces)
         try:
             parsed = parse_sequence(text)
         except Exception as exc:  # noqa: BLE001 - ParseError 与拼装异常都要报出来
