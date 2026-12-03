@@ -16,9 +16,18 @@
 #   ARMS="S0 S1" bash lightprism_runs/stageb_ablation/run_ablation.sh /work1/share/ac7sc1ejvp/t0612
 set -uo pipefail
 
+# DCU 运行环境（缺这句 torchrun 会报 libgalaxyhip.so.5 缺失）
+set +u
+export CMAKE_PREFIX_PATH="${CMAKE_PREFIX_PATH-}"
+source /public/software/compiler/dtk-26.04/env.sh
+set -u
+
 BASE="${1:-/work1/share/ac7sc1ejvp/t0612}"
 ROOT="${LP_ROOT:-$BASE/lightprism}"
-DATA_SRC="$BASE/a1data"
+DATA_SRC="${LP_DATA:-$BASE/a1data}"
+STAGE_A_TOKENS="${STAGE_A_TOKENS:-240000000}"
+ARM_TOKENS="${ARM_TOKENS:-20000000}"
+EVAL_LIMIT_PER_LEVEL="${EVAL_LIMIT_PER_LEVEL:-0}"
 OUT="$BASE/out"
 LOGS="$OUT/logs"
 NEG="${NEG:-}"
@@ -35,9 +44,9 @@ GRAD_ACCUM=4
 PORT=29631
 
 TPS=$((SEQ*BATCH*GRAD_ACCUM*NPROC))
-STEPS_A=$(( (240000000 + TPS - 1) / TPS ))
-STEPS_ARM=$(( (20000000 + TPS - 1) / TPS ))
-echo "== plan == NPROC=$NPROC tokens/step=$TPS stageA=$STEPS_A arm=$STEPS_ARM arms=[$ARMS]"
+STEPS_A=$(( (STAGE_A_TOKENS + TPS - 1) / TPS ))
+STEPS_ARM=$(( (ARM_TOKENS + TPS - 1) / TPS ))
+echo "== plan == NPROC=$NPROC tokens/step=$TPS stageA=$STEPS_A(${STAGE_A_TOKENS}tok) arm=$STEPS_ARM(${ARM_TOKENS}tok) arms=[$ARMS]"
 
 for f in "$DATA_SRC/stage_a/corpus.jsonl" "$DATA_SRC/stage_b/translation_tasks.jsonl"; do
   [ -f "$f" ] || { echo "【中止】缺输入：$f"; exit 4; }
@@ -55,6 +64,10 @@ if [ "$BUILD_RC" -ne 0 ]; then
 fi
 
 echo "== 自检：5 步（base 语料）=="
+SKIP_SELFCHECK="${SKIP_SELFCHECK:-0}"
+if [ "$SKIP_SELFCHECK" = "1" ]; then
+  echo "== 自检跳过（SKIP_SELFCHECK=1；正式跑前已单独验证 mini 5 步 rc=0）=="
+else
 "$TORCHRUN" --nproc_per_node="$NPROC" --master_port=$PORT -m lightprism.demo.train_demo \
   --config configs/300m.json --steps 5 --seq-len $SEQ --batch-size $BATCH --grad-accum $GRAD_ACCUM \
   --data-dir "$DATA_SRC/stage_a" --out-dir "$OUT/_selfcheck" \
@@ -62,6 +75,7 @@ echo "== 自检：5 步（base 语料）=="
   --lr 3e-4 --seed 20261112 --log-every 1 --eval-every 0 --keep-best 0 --keep-last 0 2>&1 | tail -20
 if [ "${PIPESTATUS[0]}" -ne 0 ]; then echo "【中止】自检失败"; exit 9; fi
 rm -rf "$OUT/_selfcheck"
+fi
 
 if [ ! -f "$OUT/base/model.pt" ]; then
   echo "== base: Stage A ${STEPS_A} 步（240M token，三臂共用）=="
@@ -93,7 +107,8 @@ for ARM in $ARMS; do
   echo "== $ARM: 评测 220 题（带 checker）=="
   "$PY" -m lightprism.demo.eval_ladder --tasks data/eval/ladder --matrix \
     --ckpt "$OUT/$ARM/model.pt" --out "$OUT/$ARM/ladder" --max-new-tokens 160 \
-    --light-root "$BASE/light" --seeds "" --json "$OUT/$ARM/ladder_matrix.json" 2>&1 | tail -20
+    --limit-per-level "$EVAL_LIMIT_PER_LEVEL" \
+    --light-root "${LIGHT_ROOT:-$BASE/light}" --seeds "" --json "$OUT/$ARM/ladder_matrix.json" 2>&1 | tail -20
 done
 
 echo "PIPELINE_DONE"

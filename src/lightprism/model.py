@@ -22,6 +22,13 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+# DCU/ROCm：集群 venv 里的 flash_attn 二进制不全（缺 flash_attn_2_cuda*.so），
+# SDPA 自动选 flash 后端会直接抛 RuntimeError（"No matching libraries found"），
+# 训练第一步就崩。这里显式关掉 flash，让 SDPA 退回 mem-efficient / math。
+# 仅 ROCm 生效，NVIDIA/CUDA 路径不变。
+if getattr(torch.version, "hip", None):
+    torch.backends.cuda.enable_flash_sdp(False)
+
 __all__ = [
     "PrismConfig",
     "LightPrismModel",
