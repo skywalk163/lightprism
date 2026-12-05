@@ -97,20 +97,64 @@ def test_apply_constraint_masks_only_control_tokens(vocab, adapter):
 
 
 def test_force_structure_masks_free_text_when_control_is_required(vocab, adapter):
-    """结构推进：``</TASK>`` 之后必须出控制 token，自由文本也被掩掉。"""
+    """结构推进：``</TASK>`` 之后必须出控制 token，**非空白**自由文本被掩掉。
+
+    T-0629：空白是例外——训练序列是 ``<TASK>…</TASK>\n<CODE>…``，
+    ``</TASK>`` 后面本来就有换行。所以这里只断言「非空白文本被掩」，
+    空白的有限放行由下一条用例盯住。
+    """
     core = _core(vocab, adapter, constrain=True, mask_empty=False, force=True)
     st = vocab.structure
     history = [st["<TASK>"], st["</TASK>"]]
     logits = torch.zeros(vocab.vocab_size)
     masked = core._apply_constraint(logits, history)
 
-    assert float(masked[vocab.index[" "]]) == float("-inf")
+    assert float(masked[vocab.index["打"]]) == float("-inf")
     allowed = set(adapter.allowed_next(history))
     for token_id in adapter.layout.id_range:
         if token_id in allowed:
             assert math.isfinite(float(masked[token_id]))
         else:
             assert float(masked[token_id]) == float("-inf")
+
+
+def test_force_structure_allows_bounded_blanks_then_forces_control(vocab, adapter):
+    """T-0629：结构位先放行有限空白（默认 2），用尽后仍强制白名单。"""
+    core = _core(vocab, adapter, constrain=True, mask_empty=False, force=True)
+    st = vocab.structure
+    assert core.max_blank_tokens == 2
+
+    # 刚出 </TASK>：空白可用（训练序列的换行就落在这里）
+    first = core._apply_constraint(torch.zeros(vocab.vocab_size),
+                                   [st["<TASK>"], st["</TASK>"]])
+    assert math.isfinite(float(first[vocab.index["\n"]]))
+
+    # 已经用掉 1 个空白：还能再用 1 个
+    second = core._apply_constraint(
+        torch.zeros(vocab.vocab_size),
+        [st["<TASK>"], st["</TASK>"], vocab.index["\n"]])
+    assert math.isfinite(float(second[vocab.index["\n"]]))
+
+    # 用掉 2 个：空白不再放行，只能出结构 token
+    third = core._apply_constraint(
+        torch.zeros(vocab.vocab_size),
+        [st["<TASK>"], st["</TASK>"], vocab.index["\n"], vocab.index[" "]])
+    assert float(third[vocab.index["\n"]]) == float("-inf")
+    assert float(third[vocab.index[" "]]) == float("-inf")
+    assert math.isfinite(float(third[st["<CODE>"]]))
+
+
+def test_blank_allowance_can_be_disabled(vocab, adapter):
+    """``max_blank_tokens=0`` 必须回到旧行为，方便做“换行是否必须”的对照。"""
+    core = _DemoCore(
+        model=object(), tokenizer=adapter, cfg=GenConfig(max_new_tokens=8),
+        vocab=vocab, constrain_structure=True, mask_empty_slots=False,
+        force_structure=True, max_blank_tokens=0)
+    st = vocab.structure
+    masked = core._apply_constraint(torch.zeros(vocab.vocab_size),
+                                    [st["<TASK>"], st["</TASK>"]])
+    assert float(masked[vocab.index["\n"]]) == float("-inf")
+    assert math.isfinite(float(masked[st["<CODE>"]]))
 
 
 # ---------------------------------------------------------------------------

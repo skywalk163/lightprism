@@ -22,6 +22,11 @@
      决策/验证 token 之后），把自由文本也一起掩掉；``<CODE>`` 体内保留自由
      文本，但在生成预算只剩 2 步时强制 ``</CODE>``，保证序列能闭合。
 
+     T-0629：训练序列是 ``<TASK>…</TASK>\n<CODE>…``，``</TASK>`` 之后**第一个
+     token 是换行**。所以结构位不再把空白一起掩死，而是放行最多
+     ``max_blank_tokens``（默认 2）个纯空白 token，用尽后仍按白名单强制结构 ——
+     既不离开训练分布，也不允许无界自由文本。
+
   第 2 点是**产品路径的骨架保证**，不是模型能力：约束版结构合法率必然接近
   100%，按 ``train_openi.py`` 文件头的口径，属于「假绿」，不能填进能力表。
 
@@ -141,12 +146,19 @@ class _DemoCore(PrismGenerator):
     def __init__(self, model, tokenizer: DemoTokenizerAdapter,
                  cfg: GenConfig, *, vocab: DemoVocab,
                  constrain_structure: bool, mask_empty_slots: bool,
-                 force_structure: bool) -> None:
+                 force_structure: bool,
+                 max_blank_tokens: int = 2) -> None:
         super().__init__(model, tokenizer, cfg)
         self.vocab = vocab
         self.constrain_structure = constrain_structure
         self.mask_empty_slots = mask_empty_slots
         self.force_structure = force_structure
+        #: T-0629：结构位允许的纯空白 token 个数（训练序列 ``</TASK>\n`` 需要 1 个）。
+        self.max_blank_tokens = max(0, int(max_blank_tokens))
+        self.blank_ids: List[int] = [
+            i for i, text in enumerate(vocab.tokens) if text and not text.strip()
+        ]
+        self._blank_set = set(self.blank_ids)
         self.prompt_len = 0
         self.empty_slot_ids: List[int] = [
             i for i in range(vocab.size, vocab.vocab_size)
@@ -172,7 +184,7 @@ class _DemoCore(PrismGenerator):
         return out
 
     def _force_structural_progress(self, logits, history: Sequence[int]):
-        """状态要求控制 token 时，连自由文本也一起掩掉；代码体尾部强制闭合。"""
+        """状态要求控制 token 时，把自由文本掩掉；只给「空白」留有限步数。"""
         import torch
 
         st = self.structure
@@ -198,9 +210,18 @@ class _DemoCore(PrismGenerator):
                 return _only_allow(logits, torch, [st["</CODE>"]])
             return logits
 
-        allowed = self.tokenizer.allowed_next(history)
+        allowed = list(self.tokenizer.allowed_next(history))
         if not allowed:
             return logits
+        if self.max_blank_tokens > 0 and self.blank_ids:
+            trailing = 0
+            for token_id in reversed(list(history)):
+                if token_id in self._blank_set:
+                    trailing += 1
+                else:
+                    break
+            if trailing < self.max_blank_tokens:
+                allowed = allowed + self.blank_ids
         return _only_allow(logits, torch, allowed)
 
 
@@ -226,12 +247,16 @@ class ConstrainedDemoGenerator:
         是否把 ``size`` 之后的空槽（PAD/UNK 除外）永久置 -inf。
     force_structure
         是否在必须出控制 token 的状态强制推进（默认跟随 ``constrain_structure``）。
+    max_blank_tokens
+        T-0629：结构位最多先放行几个纯空白 token（默认 2，训练序列 ``</TASK>\n`` 需要 1）。
+        设 0 则回到旧行为（空白也掩掉）。
     """
 
     def __init__(self, model, vocab: DemoVocab, max_new_tokens: int = 32, *,
                  constrain_structure: bool = True,
                  mask_empty_slots: bool = True,
-                 force_structure: Optional[bool] = None) -> None:
+                 force_structure: Optional[bool] = None,
+                 max_blank_tokens: int = 2) -> None:
         self.model = model
         self.vocab = vocab
         self.max_new_tokens = max_new_tokens
@@ -239,6 +264,7 @@ class ConstrainedDemoGenerator:
         self.mask_empty_slots = mask_empty_slots
         self.force_structure = (constrain_structure if force_structure is None
                                 else force_structure)
+        self.max_blank_tokens = max(0, int(max_blank_tokens))
         self.tokenizer = DemoTokenizerAdapter(vocab)
         self.core = _DemoCore(
             model, self.tokenizer, GenConfig(max_new_tokens=max_new_tokens),
@@ -246,6 +272,7 @@ class ConstrainedDemoGenerator:
             constrain_structure=constrain_structure,
             mask_empty_slots=mask_empty_slots,
             force_structure=self.force_structure,
+            max_blank_tokens=self.max_blank_tokens,
         )
 
     def generate(self, task: str = "",
