@@ -306,3 +306,104 @@ def test_tiny_model_unconstrained_path_does_not_force_structure(vocab):
     assert out["constrain_structure"] is False
     # 这一列只做能力对照，不保证合法；只要求它不是由状态机硬凑出来的
     assert out["force_structure"] is False
+
+
+# ---------------------------------------------------------------------------
+# T-0700：同 id 长跑抑制（空格循环止血）
+# ---------------------------------------------------------------------------
+def _core_guard(vocab, adapter, n: int):
+    return _DemoCore(
+        model=object(),
+        tokenizer=adapter,
+        cfg=GenConfig(max_new_tokens=8),
+        vocab=vocab,
+        constrain_structure=False,
+        mask_empty_slots=False,
+        force_structure=False,
+        max_same_token_run=n,
+    )
+
+
+def _text_id(vocab) -> int:
+    """挑一个非空白的文本 token 作为「诱饵」。"""
+    for i in range(vocab.control_start):
+        text = vocab.tokens[i]
+        if text and text.strip() and not text.startswith("<"):
+            return i
+    raise AssertionError("词表里找不到文本 token")
+
+
+def test_run_guard_masks_at_n_not_before(vocab, adapter):
+    core = _core_guard(vocab, adapter, 4)
+    ref = _text_id(vocab)
+
+    logits = torch.zeros(vocab.vocab_size)
+    kept = core._apply_run_guard(logits, [ref] * 3)  # 只连续 3 次，不满 4
+    assert math.isfinite(float(kept[ref]))
+
+    masked = core._apply_run_guard(logits, [ref] * 4)  # 满 4 次，下一步掩掉
+    assert float(masked[ref]) == float("-inf")
+    # 其余位置不动
+    other = (ref + 1) % vocab.control_start
+    assert float(masked[other]) == float(logits[other])
+
+
+def test_run_guard_zero_is_inert(vocab, adapter):
+    """N=0 必须精确回到旧行为：即使连续 64 次也不掩任何位。"""
+    core = _core_guard(vocab, adapter, 0)
+    ref = _text_id(vocab)
+    logits = torch.zeros(vocab.vocab_size)
+    out = core._apply_run_guard(logits, [ref] * 64)
+    assert torch.equal(out, logits)
+
+
+def test_run_guard_never_empties_distribution(vocab, adapter):
+    """只剩一个可选 token 时放弃掩码，否则结构强制的那一步会被守卫破坏。"""
+    core = _core_guard(vocab, adapter, 2)
+    ref = _text_id(vocab)
+    logits = torch.full((vocab.vocab_size,), float("-inf"))
+    logits[ref] = 1.0
+    out = core._apply_run_guard(logits, [ref] * 2)
+    assert math.isfinite(float(out[ref]))
+    assert torch.isfinite(out).sum().item() == 1
+
+
+def test_run_guard_breaks_repetition_end_to_end(vocab):
+    """诱饵模型只会重复同一个 token：关守卫时复读到预算上限，开守卫后连跑不超 N。"""
+    ref = _text_id(vocab)
+
+    class _StubModel:
+        class cfg:  # noqa: N801 - 跟随模型侧属性名
+            max_seq = 64
+
+        def eval(self):
+            return self
+
+        def parameters(self):
+            return iter(())
+
+        def __call__(self, window):
+            logits = torch.full((1, int(window.shape[1]), vocab.vocab_size), -8.0)
+            logits[0, -1, ref] = 8.0
+            return logits, None
+
+    def longest_run(ids):
+        best = run = 1
+        for a, b in zip(ids, ids[1:]):
+            run = run + 1 if a == b else 1
+            best = max(best, run)
+        return best
+
+    def gen_ids(n_guard: int, steps: int = 24):
+        gen = ConstrainedDemoGenerator(
+            _StubModel(), vocab, max_new_tokens=steps,
+            constrain_structure=False, mask_empty_slots=False,
+            max_same_token_run=n_guard)
+        return gen.generate("")["ids"]
+
+    off = gen_ids(0)
+    assert longest_run(off) == 24, off[:8]
+    assert gen_ids(0) == off, "N=0 必须逐步确定，且不改变旧行为"
+
+    on = gen_ids(8)
+    assert longest_run(on) <= 8, on

@@ -147,7 +147,8 @@ class _DemoCore(PrismGenerator):
                  cfg: GenConfig, *, vocab: DemoVocab,
                  constrain_structure: bool, mask_empty_slots: bool,
                  force_structure: bool,
-                 max_blank_tokens: int = 2) -> None:
+                 max_blank_tokens: int = 2,
+                 max_same_token_run: int = 0) -> None:
         super().__init__(model, tokenizer, cfg)
         self.vocab = vocab
         self.constrain_structure = constrain_structure
@@ -155,6 +156,8 @@ class _DemoCore(PrismGenerator):
         self.force_structure = force_structure
         #: T-0629：结构位允许的纯空白 token 个数（训练序列 ``</TASK>\n`` 需要 1 个）。
         self.max_blank_tokens = max(0, int(max_blank_tokens))
+        #: T-0700：同一 token 连续出现达到 N 次后，下一步把该 id 掩掉；0 = 关闭。
+        self.max_same_token_run = max(0, int(max_same_token_run))
         self.blank_ids: List[int] = [
             i for i, text in enumerate(vocab.tokens) if text and not text.strip()
         ]
@@ -181,6 +184,40 @@ class _DemoCore(PrismGenerator):
 
         if self.constrain_structure and self.force_structure:
             out = self._force_structural_progress(out, history)
+
+        # T-0700：同 id 长跑抑制放在最后——结构强制优先，守卫只在有别的选择时生效。
+        if self.max_same_token_run > 0:
+            out = self._apply_run_guard(out, history)
+        return out
+
+    def _apply_run_guard(self, logits, history: Sequence[int]):
+        """T-0700：同一 token 连续出现 N 次后，把它在本步置 ``-inf``。
+
+        三个约束：
+
+        * ``N=0`` 直接返回原 logits（精确回到旧行为）；
+        * 掩完只剩 ``-inf`` 时放弃掩码（否则 ``argmax`` 会选到第 0 号槽位，
+          结构状态机强制的那一步不能被守卫破坏）；
+        * 不碰别的位置，分布其余部分原样保留。
+        """
+        import torch
+
+        n = self.max_same_token_run
+        if n <= 0 or len(history) < n:
+            return logits
+        last = int(history[-1])
+        run = 1
+        for token_id in reversed(list(history[-n:-1])):
+            if int(token_id) == last:
+                run += 1
+            else:
+                break
+        if run < n:
+            return logits
+        out = logits.clone()
+        out[last] = float("-inf")
+        if not bool(torch.isfinite(out).any()):
+            return logits
         return out
 
     def _force_structural_progress(self, logits, history: Sequence[int]):
@@ -250,13 +287,17 @@ class ConstrainedDemoGenerator:
     max_blank_tokens
         T-0629：结构位最多先放行几个纯空白 token（默认 2，训练序列 ``</TASK>\n`` 需要 1）。
         设 0 则回到旧行为（空白也掩掉）。
+    max_same_token_run
+        T-0700：同一 token 连续出现达到该值后，下一步把它置 ``-inf``（默认 **0 = 关闭**）。
+        这是**解码侧干预**，报告里必须与「不干预」并列，不计入模型能力。
     """
 
     def __init__(self, model, vocab: DemoVocab, max_new_tokens: int = 32, *,
                  constrain_structure: bool = True,
                  mask_empty_slots: bool = True,
                  force_structure: Optional[bool] = None,
-                 max_blank_tokens: int = 2) -> None:
+                 max_blank_tokens: int = 2,
+                 max_same_token_run: int = 0) -> None:
         self.model = model
         self.vocab = vocab
         self.max_new_tokens = max_new_tokens
@@ -266,6 +307,7 @@ class ConstrainedDemoGenerator:
                                 else force_structure)
         self.max_blank_tokens = max(0, int(max_blank_tokens))
         self.tokenizer = DemoTokenizerAdapter(vocab)
+        self.max_same_token_run = max(0, int(max_same_token_run))
         self.core = _DemoCore(
             model, self.tokenizer, GenConfig(max_new_tokens=max_new_tokens),
             vocab=vocab,
@@ -273,6 +315,7 @@ class ConstrainedDemoGenerator:
             mask_empty_slots=mask_empty_slots,
             force_structure=self.force_structure,
             max_blank_tokens=self.max_blank_tokens,
+            max_same_token_run=self.max_same_token_run,
         )
 
     def generate(self, task: str = "",
@@ -299,6 +342,7 @@ class ConstrainedDemoGenerator:
             "constrain_structure": self.constrain_structure,
             "mask_empty_slots": self.mask_empty_slots,
             "force_structure": self.force_structure,
+            "max_same_token_run": self.max_same_token_run,
         }
 
 
