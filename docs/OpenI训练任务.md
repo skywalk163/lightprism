@@ -151,6 +151,26 @@ output_path/
 - `upload_output()` 在产物较大（含 checkpoint）时的耗时与截断行为；
 - 自愈的 `nan` / `stall` / `budget` 三条分支：只用桩脚本验过 OOM 那条，其余等真实故障出现才算数。
 
+## 10. 凭据与首跑参数（T-0736 定档）
+
+**token 放哪**：仓库根 `.env` 的 `openi_token`（40 字符）。该文件已在 `.gitignore` 第 27 行忽略、
+且从未被 `git ls-files` 跟踪，推四远端不会带出去。脚本/CLI 取用方式：
+
+```bash
+TOKEN=$(grep -E '^\s*openi_token\s*=' .env | cut -d= -f2- | tr -d ' \r')
+curl -H "Authorization: token $TOKEN" https://openi.pcl.ac.cn/api/v1/user
+```
+
+**首跑定档**：`1 × V100 32G` + `LP_PRESET=demo`（即默认值，命令行不用写全集）。
+理由：demo 是 3.4M 参数、`max_seq=1024`，16G 都够，选 32G 是为了给 300m 留同一张卡的口径对照，
+且 32G 单卡单价仍低于 A100。300m 档等 demo 首跑拿到 `metrics.json` 与墙钟数据后再上。
+
+**为什么没有「一条命令提交」**：OpenI 的任务类 REST 接口实测全 404
+（`/api/v1/cloudbrain/tasks`、`/repos/{o}/{r}/cloudbrain/{tasks,jobs,task}`、`/api/v1/tasks`、
+`/api/v1/cloudbrain/tasks/list`，带 token 同样 404），官方文档只公开 token 与上传下载。
+所以**建任务只能走网页**；能自动化的只有「容器内自愈」（§5）与「产物回读」（§6）。
+若后续要把提交也自动化，唯一可靠路径是浏览器自动化 + 一次人工登录换持久会话。
+
 **能力边界照旧**：demo 是 3.4M 参数、508 个文件、3.1 MB 语料，会严重过拟合；
 四条判据的结论口径见 `docs/探针实验设计.md` 与 `reports/探针实验_*.md`，
 不要把「管线跑通」读成「模型会用」。
