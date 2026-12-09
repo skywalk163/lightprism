@@ -183,6 +183,20 @@ bash scripts/scnet_run.sh pack
 SCNet 的资源组、作业字段、DCU 故障排查与未验证边界见
 [docs/SCNet适配.md](docs/SCNet适配.md)。
 
+## 在 OpenI 云脑（训练任务）上跑
+
+调试任务（有终端、4h 上限）用 `scripts/openi_run.sh`；**训练任务**（无终端、不限时长、
+产物靠 `c2net` 回传）用 `scripts/openi_job.sh`，启动命令一行：
+
+```bash
+bash /code/lightprism/scripts/openi_job.sh        # doctor + selfcheck + run
+bash /code/lightprism/scripts/openi_autotrain.sh  # 多档 + 崩了自动换档重试（自愈）
+```
+
+镜像、资源规格、表单字段、产物路径与六类故障处置见
+[docs/OpenI训练任务.md](docs/OpenI训练任务.md)；调参用 `LP_*` 环境变量，
+**不要用平台超参面板**（会作为未知参数追加到命令行，`parse_args` 直接报错）。
+
 ## 核心设计
 
 ### 1. 一条序列，三种功能
