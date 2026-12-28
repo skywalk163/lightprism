@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # T-1358 · OpenI 云脑「训练任务」单变量真训入口（1×A100 40G 先导）
 #
 # 做什么：
@@ -45,7 +45,7 @@ ls -la "$DATA_ROOT" 2>/dev/null | head -20
 
 # 找到数据集里的 translation_tasks.jsonl.gz 与 model_fp16_nop 分片（递归找）
 TGZ="$(find "$DATA_ROOT" -name 'translation_tasks.jsonl.gz' 2>/dev/null | head -1)"
-PARTS_DIR="$(find "$DATA_ROOT" -type d -name 'model_fp16_nop' 2>/dev/null | head -1)"
+PARTS_DIR="$(find "$DATA_ROOT" -type d -name 'model_fp16_nop_small' 2>/dev/null | head -1)"
 [ -n "$TGZ" ] || { say "translation_tasks.jsonl.gz not found under $DATA_ROOT"; find "$DATA_ROOT" -maxdepth 3 | head -30; exit 3; }
 say "TGZ=$TGZ PARTS_DIR=$PARTS_DIR"
 
@@ -60,7 +60,7 @@ say "data rows: $(wc -l < "$DATA_DIR/translation_tasks.jsonl")"
 
 RESUME="$WORK/model_fp16_nop.pt"
 if [ ! -f "$RESUME" ] && [ -n "$PARTS_DIR" ]; then
-  cat "$PARTS_DIR"/model_fp16_nop.part* > "$RESUME" || { say "concat parts failed"; exit 3; }
+  cat "$PARTS_DIR"/part* > "$RESUME" || { say "concat parts failed"; exit 3; }
 fi
 if [ -f "$RESUME" ]; then
   say "resume ckpt bytes: $(stat -c%s "$RESUME")"
