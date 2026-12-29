@@ -1,0 +1,451 @@
+{
+ "schema_version": 1,
+ "task": "T-1543",
+ "source_task": "T-1542",
+ "source_eval": {
+  "path": "reports/t1358_align100_g2_eval_2026-12.json",
+  "sha256": "677ce9d95cf03416e3d25e836ec588543e80bc4ef29f99808421102ee6f7f2f8"
+ },
+ "model_sha256": "b76a4949b64d299d690bed8737c76ffd29cc0702b30bbe5c7314f82a428fd7da",
+ "data_sha256": "cbfb853acd9c44e36112c77f0ec8f043c4cd893fef0e921b461477daab3d1620",
+ "g2": {
+  "L0_min": 51,
+  "L1_min": 15,
+  "L0_counts_toward": 60,
+  "L1_semantic_ok": 0,
+  "L0_pass": true,
+  "L1_pass": false,
+  "pass": false
+ },
+ "categories": {
+  "check_pass_template_constant": {
+   "n": 39,
+   "ids": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-04",
+    "L1-01-05",
+    "L1-02-01",
+    "L1-02-02",
+    "L1-02-03",
+    "L1-02-04",
+    "L1-02-05",
+    "L1-03-01",
+    "L1-03-02",
+    "L1-03-03",
+    "L1-03-04",
+    "L1-03-05",
+    "L1-04-01",
+    "L1-04-02",
+    "L1-04-03",
+    "L1-04-04",
+    "L1-04-05",
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05",
+    "L1-08-01",
+    "L1-08-02",
+    "L1-08-03",
+    "L1-08-04",
+    "L1-08-05",
+    "L1-09-01",
+    "L1-09-02",
+    "L1-09-03",
+    "L1-09-04",
+    "L1-09-05",
+    "L1-11-05",
+    "L1-12-01",
+    "L1-12-02",
+    "L1-12-03",
+    "L1-12-04",
+    "L1-12-05"
+   ],
+   "groups": [
+    "L1-01",
+    "L1-02",
+    "L1-03",
+    "L1-04",
+    "L1-05",
+    "L1-08",
+    "L1-09",
+    "L1-11",
+    "L1-12"
+   ]
+  },
+  "runtime_parseerror": {
+   "n": 5,
+   "ids": [
+    "L1-01-03",
+    "L1-07-03",
+    "L1-10-02",
+    "L1-10-03",
+    "L1-10-04"
+   ],
+   "groups": [
+    "L1-01",
+    "L1-07",
+    "L1-10"
+   ]
+  },
+  "lexer_error": {
+   "n": 5,
+   "ids": [
+    "L1-06-01",
+    "L1-06-02",
+    "L1-06-03",
+    "L1-06-04",
+    "L1-06-05"
+   ],
+   "groups": [
+    "L1-06"
+   ]
+  },
+  "type_error": {
+   "n": 7,
+   "ids": [
+    "L1-05-01",
+    "L1-10-01",
+    "L1-10-05",
+    "L1-11-01",
+    "L1-11-02",
+    "L1-11-03",
+    "L1-11-04"
+   ],
+   "groups": [
+    "L1-05",
+    "L1-10",
+    "L1-11"
+   ]
+  },
+  "name_error": {
+   "n": 4,
+   "ids": [
+    "L1-07-01",
+    "L1-07-02",
+    "L1-07-04",
+    "L1-07-05"
+   ],
+   "groups": [
+    "L1-07"
+   ]
+  },
+  "other": {
+   "n": 0,
+   "ids": [],
+   "groups": []
+  }
+ },
+ "attribution_totals": {
+  "check_pass_template_constant": 39,
+  "runtime_parseerror": 5,
+  "lexer_error": 5,
+  "type_error": 7,
+  "name_error": 4,
+  "other": 0
+ },
+ "attribution_total": 60,
+ "L1_groups": {
+  "L1-01": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 4,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 1,
+   "error_types": {
+    "ParseError": 1
+   },
+   "code_lens": [
+    34,
+    43,
+    52,
+    119
+   ],
+   "stdout_variants": [
+    "'16\\n'",
+    "'320\\n69\\n251\\n'",
+    "'1\\n'"
+   ],
+   "sample_error": "ParseError: ",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-02": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    42
+   ],
+   "stdout_variants": [
+    "'22\\n44\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-03": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    146,
+    147
+   ],
+   "stdout_variants": [
+    "'计数\\n5\\n计数\\n4\\n计数\\n3\\n计数\\n2\\n计数\\n1\\n15\\n4\\n8\\n12\\n16\\n20\\n60\\n完成\\n'",
+    "'计数\\n1\\n1\\n4\\n4\\n完成\\n'",
+    "'0\\n0\\n完成\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-04": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    226,
+    230
+   ],
+   "stdout_variants": [
+    "'65\\n1\\n1\\n66\\n'",
+    "'55\\n0\\n2\\n55\\n'",
+    "'68\\n1\\n1\\n69\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-05": {
+   "n": 5,
+   "category": "条件分支",
+   "check_pass": 4,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "TypeError": 1
+   },
+   "code_lens": [
+    55,
+    57,
+    123
+   ],
+   "stdout_variants": [
+    "'55\\n'",
+    "'54\\n'",
+    "'60\\n'"
+   ],
+   "sample_error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+   "attribution": "type_error"
+  },
+  "L1-06": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "LexerError": 5
+   },
+   "code_lens": [
+    56
+   ],
+   "stdout_variants": [],
+   "sample_error": "LexerError: 词法错误 (行6, 列6): 字符串未闭合: 以 '\"' 开头的字符串缺少匹配的引号",
+   "attribution": "lexer_error"
+  },
+  "L1-07": {
+   "n": 5,
+   "category": "字符串",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 4,
+    "ParseError": 1
+   },
+   "code_lens": [
+    47,
+    81
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '词' is not defined",
+   "attribution": "name_error"
+  },
+  "L1-08": {
+   "n": 5,
+   "category": "函数",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    195
+   ],
+   "stdout_variants": [
+    "'丙档\\n丙档\\n丙档\\n0\\n'",
+    "'丙档\\n乙档\\n乙档\\n2\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-09": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    181
+   ],
+   "stdout_variants": [
+    "'330\\n41\\n49\\n60\\n60\\n60\\n60\\n390\\n390\\n390\\n390\\n379\\n371\\n60\\n'",
+    "'323\\n41\\n49\\n69\\n49\\n65\\n50\\n373\\n388\\n372\\n392\\n372\\n364\\n50\\n'",
+    "'323\\n41\\n49\\n60\\n49\\n69\\n55\\n378\\n392\\n372\\n383\\n372\\n364\\n55\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-10": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 2,
+   "error_types": {
+    "ParseError": 3,
+    "TypeError": 2
+   },
+   "code_lens": [
+    57,
+    61,
+    62,
+    122,
+    180
+   ],
+   "stdout_variants": [],
+   "sample_error": "TypeError: '<' not supported between instances of 'str' and 'int'",
+   "attribution": "type_error"
+  },
+  "L1-11": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 1,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "TypeError": 4
+   },
+   "code_lens": [
+    39,
+    54,
+    61
+   ],
+   "stdout_variants": [
+    "'10\\n20\\n'"
+   ],
+   "sample_error": "TypeError: 'int' object is not subscriptable",
+   "attribution": "type_error"
+  },
+  "L1-12": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    155
+   ],
+   "stdout_variants": [
+    "'阿宁\\n100\\n阿宁\\n100\\n阿白\\n100\\n150\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  }
+ },
+ "keyword_counts": {
+  "L0_paragraph": 2,
+  "L0_traverse": 0,
+  "L1_paragraph": 10,
+  "L1_traverse": 18
+ },
+ "L0_detail": {
+  "n": 60,
+  "counts_toward": 60,
+  "truncated": 0,
+  "truncated_ids": [],
+  "loop_ge100_ids": [],
+  "empty_code": 0,
+  "blank_ratio_mean": 0.4298
+ },
+ "L1_detail": {
+  "n": 60,
+  "semantic_ok": 0,
+  "check_pass": 39,
+  "truncated": 0,
+  "check_timeout": 0,
+  "counts_toward": 60,
+  "blank_ratio_mean": 0.4536
+ },
+ "training_evidence": {
+  "measured_from": "reports/t1358_align100_train.log + C500 train_log.json (2026-12-30)",
+  "steps": 306,
+  "tokens": 20054016,
+  "loss_step_3664": 2.56589,
+  "loss_step_3969": 0.11985,
+  "loss_mean": 0.37065,
+  "loss_min": 0.11985,
+  "loss_max": 2.56589,
+  "loss_last50_mean": 0.15132,
+  "sample_counts": {
+   "sft": 363,
+   "light_only": 35325,
+   "decision": 241
+  },
+  "sample_tokens": 5394328,
+  "train_blocks": 5267,
+  "block_draws": 19584,
+  "approx_epochs": 3.72,
+  "unique_short_pool": 7920,
+  "max_reuse": 5,
+  "min_reuse": 4
+ },
+ "audit_cross_check": {
+  "audit_output_sha256": "cbfb853acd9c44e36112c77f0ec8f043c4cd893fef0e921b461477daab3d1620",
+  "audit_rows": 35325,
+  "audit_long_rows": 0
+ }
+}
