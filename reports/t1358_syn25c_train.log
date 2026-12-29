@@ -1,0 +1,114 @@
+# T-1490 SYN25-C single-variable training log (1x MetaX C500 64GB)
+# data_sha256=ecded0339bb1f5365939a65522bcf6df1e42378d33eed08757bac10018af88ad
+# ckpt_sha256=c5ec3971bba8981716944e17aafaf27e688e07de125ac77c98ecff819cda055c base_step=3663
+# start=2026-12-30T00:09:32+08:00 end=2026-12-30T00:56:14+08:00 elapsed_s=2802.2 rc=0
+# model_sha256=8347fc97604b799ad95885ff90507896bd06f16852a6ff6a1d3a7520e7197052
+# command=/opt/conda/bin/python -m lightprism.demo.train_demo --config configs/300m.json --steps 3969 --seq-len 1024 --batch-size 4 --grad-accum 16 --data-dir /home/lightprism/syn25c_work/data/short25c --out-dir /home/lightprism/syn25c_work/out/SYN25C --resume /home/lightprism/t1358_data/model_fp16_nop.pt --prompt-style task --structure-weight 0.3 --device cuda --amp auto --activation-checkpointing --lr 3e-4 --warmup 0 --seed 20261112 --log-every 25 --eval-every 0 --keep-best 0 --keep-last 1
+========================================================================
+[runtime] 设备 cuda:0 · 后端 NVIDIA CUDA · MetaX C500 64GB cc=8.0 · AMP bf16
+[runtime] 激活重算：已包裹 20 层
+[resume] 从 /home/lightprism/t1358_data/model_fp16_nop.pt 恢复：step=3663 cursor={'epoch': 1, 'pos': 28976} best_val=None
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:5991: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:725.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+/opt/conda/lib/python3.12/site-packages/torch/autograd/graph.py:829: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:183.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+{"step": 3675, "loss": 0.32099, "lr": 3.381e-05, "elapsed_s": 100.89, "grad_norm": 0.0579, "tok_per_s": 487.2, "token_loss": {"prompt": {"n": 160, "loss": 2.97878}, "code": {"n": 3919, "loss": 0.25533}, "structure": {"n": 11, "loss": 2.25884}, "validation": {"n": 6, "loss": 0.00012}}}
+{"step": 3700, "loss": 0.32232, "lr": 3.32e-05, "elapsed_s": 314.5, "grad_norm": 0.0557, "tok_per_s": 481.9, "token_loss": {"prompt": {"n": 182, "loss": 3.63875}, "code": {"n": 3896, "loss": 0.3354}, "structure": {"n": 12, "loss": 1.62758}, "validation": {"n": 6, "loss": 0.00027}}}
+{"step": 3725, "loss": 0.28712, "lr": 3.263e-05, "elapsed_s": 529.54, "grad_norm": 0.0536, "tok_per_s": 479.6, "token_loss": {"prompt": {"n": 139, "loss": 2.42477}, "code": {"n": 3942, "loss": 0.25017}, "structure": {"n": 10, "loss": 1.33274}, "validation": {"n": 5, "loss": 3e-05}}}
+{"step": 3750, "loss": 0.31058, "lr": 3.213e-05, "elapsed_s": 745.6, "grad_norm": 0.0572, "tok_per_s": 477.9, "token_loss": {"prompt": {"n": 179, "loss": 2.18019}, "code": {"n": 3897, "loss": 0.27165}, "structure": {"n": 13, "loss": 1.82807}, "validation": {"n": 7, "loss": 3e-05}}}
+{"step": 3775, "loss": 0.2704, "lr": 3.167e-05, "elapsed_s": 958.71, "grad_norm": 0.0472, "tok_per_s": 478.5, "token_loss": {"prompt": {"n": 258, "loss": 4.79037}, "code": {"n": 3814, "loss": 0.30399}, "structure": {"n": 16, "loss": 1.13346}, "validation": {"n": 8, "loss": 2e-05}}}
+{"step": 3800, "loss": 0.28612, "lr": 3.127e-05, "elapsed_s": 1174.75, "grad_norm": 0.0519, "tok_per_s": 477.7, "token_loss": {"prompt": {"n": 151, "loss": 3.83871}, "code": {"n": 3930, "loss": 0.21486}, "structure": {"n": 10, "loss": 1.23334}, "validation": {"n": 5, "loss": 3e-05}}}
+{"step": 3825, "loss": 0.26976, "lr": 3.092e-05, "elapsed_s": 1389.17, "grad_norm": 0.0513, "tok_per_s": 477.7, "token_loss": {"prompt": {"n": 143, "loss": 2.83946}, "code": {"n": 3935, "loss": 0.27688}, "structure": {"n": 12, "loss": 1.19411}, "validation": {"n": 6, "loss": 0.00187}}}
+{"step": 3850, "loss": 0.27105, "lr": 3.063e-05, "elapsed_s": 1603.64, "grad_norm": 0.0397, "tok_per_s": 477.6, "token_loss": {"prompt": {"n": 158, "loss": 2.52155}, "code": {"n": 3917, "loss": 0.2656}, "structure": {"n": 14, "loss": 1.2697}, "validation": {"n": 7, "loss": 0.00028}}}
+{"step": 3875, "loss": 0.29004, "lr": 3.04e-05, "elapsed_s": 1819.3, "grad_norm": 0.065, "tok_per_s": 477.3, "token_loss": {"prompt": {"n": 217, "loss": 4.5334}, "code": {"n": 3861, "loss": 0.21046}, "structure": {"n": 12, "loss": 1.14806}, "validation": {"n": 6, "loss": 8e-05}}}
+{"step": 3900, "loss": 0.26624, "lr": 3.022e-05, "elapsed_s": 2033.61, "grad_norm": 0.0428, "tok_per_s": 477.4, "token_loss": {"prompt": {"n": 93, "loss": 1.51847}, "code": {"n": 3991, "loss": 0.32175}, "structure": {"n": 8, "loss": 1.48045}, "validation": {"n": 4, "loss": 4e-05}}}
+{"step": 3925, "loss": 0.25513, "lr": 3.009e-05, "elapsed_s": 2249.46, "grad_norm": 0.0481, "tok_per_s": 477.1, "token_loss": {"prompt": {"n": 146, "loss": 3.6129}, "code": {"n": 3935, "loss": 0.25507}, "structure": {"n": 10, "loss": 1.28232}, "validation": {"n": 5, "loss": 3e-05}}}
+{"step": 3950, "loss": 0.2607, "lr": 3.002e-05, "elapsed_s": 2464.39, "grad_norm": 0.0428, "tok_per_s": 477.0, "token_loss": {"prompt": {"n": 161, "loss": 3.12148}, "code": {"n": 3917, "loss": 0.27128}, "structure": {"n": 12, "loss": 1.08902}, "validation": {"n": 6, "loss": 4e-05}}}
+{
+  "summary": {
+    "steps": 3969,
+    "step_count": 3969,
+    "resumed_from": "/home/lightprism/t1358_data/model_fp16_nop.pt",
+    "final_loss": 0.30607,
+    "first_loss": 34.53222,
+    "best_val_loss": null,
+    "best_val_step": null,
+    "overfit_step": null,
+    "val_history": [],
+    "tokens_seen": 16257024,
+    "params": 257207808,
+    "params_non_embedding": 253013504,
+    "vocab_size": 4096,
+    "device": "cuda:0",
+    "amp": "bf16",
+    "world_size": 1,
+    "dist_backend": "",
+    "loss_mask": true,
+    "structure_weight": 0.3,
+    "peak_mem_mb": 5628.6,
+    "elapsed_s": 2629.31,
+    "dataset": {
+      "data_dir": "/home/lightprism/syn25c_work/data/short25c",
+      "corpus_source": "light_root",
+      "corpus_files": 0,
+      "corpus_files_skipped": 392,
+      "skipped_paths": [
+        "antlrparser/modules/data_models.light",
+        "antlrparser/modules/math_utils.light",
+        "antlrparser/modules/string_utils.light",
+        "antlrparser/self_hosted/ast.light",
+        "antlrparser/self_hosted/bootstrap_test.light",
+        "antlrparser/self_hosted/interpreter.light",
+        "antlrparser/self_hosted/llvm_codegen.light",
+        "antlrparser/self_hosted/parser.light",
+        "antlrparser/self_hosted/simple_test.light",
+        "antlrparser/self_hosted/stdlib.light"
+      ],
+      "train_files": 0,
+      "val_files": 0,
+      "sample_counts": {
+        "sft": 363,
+        "light": 26494,
+        "light_only": 8831,
+        "decision": 241
+      },
+      "sample_repeats": {
+        "sft": 363,
+        "light": 26494,
+        "light_only": 8831,
+        "decision": 241
+      },
+      "corpus_tokens": 0,
+      "sample_tokens": 26511022,
+      "train_blocks": 25889,
+      "val_blocks": 2,
+      "train_tokens": 26510336,
+      "val_tokens": 2048,
+      "control_tokens": 181101,
+      "decision_tokens": 1456,
+      "validation_tokens": 35929,
+      "unk_tokens": 899702,
+      "control_ratio": 0.006831,
+      "decision_ratio": 5.5e-05,
+      "unk_ratio": 0.033937,
+      "control_weight": 0.35,
+      "loss_mask": true,
+      "structure_weight": 0.3,
+      "prompt_style": "task",
+      "masked_prompt_tokens": 1062383,
+      "keep_last": 1,
+      "keep_best": 0,
+      "raw_sample_tokens": 26513680,
+      "raw_total_tokens": 26513680,
+      "raw_control_tokens": 181101,
+      "raw_decision_tokens": 1456,
+      "raw_validation_tokens": 35929,
+      "raw_control_ratio": 0.00683,
+      "raw_decision_ratio": 5.5e-05,
+      "seq_len": 1024,
+      "val_ratio": 0.05,
+      "split_seed": 20261112
+    }
+  },
+  "checkpoint": "/home/lightprism/syn25c_work/out/SYN25C/model.pt"
+}
