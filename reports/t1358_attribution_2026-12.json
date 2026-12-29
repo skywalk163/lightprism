@@ -1,0 +1,2637 @@
+{
+ "schema_version": 1,
+ "task": "T-1358",
+ "generated_at": "2026-12-29",
+ "device": "MetaX C500 64GB (local pilot; not OpenI A100)",
+ "verdict": {
+  "overall": "fail",
+  "criteria_passed": 3,
+  "criteria_total": 5,
+  "failed": [
+   "blank_ratio_mean",
+   "unique_fingerprints"
+  ],
+  "summary": {
+   "counts_toward": 21,
+   "natural_close": 21,
+   "loop_ge100": 4,
+   "max_run": 424,
+   "truncated": 9,
+   "empty_code": 0,
+   "has_vote": 21,
+   "unique_fingerprints": 15,
+   "code_len_p50": 55,
+   "blank_ratio_mean": 0.5107
+  }
+ },
+ "pre_registered_criteria": {
+  "counts_toward": {
+   "target": ">=12/30",
+   "actual": 21,
+   "pass": true
+  },
+  "natural_close": {
+   "target": ">=8/30",
+   "actual": 21,
+   "pass": true
+  },
+  "loop_ge100": {
+   "target": "<=4/30",
+   "actual": 4,
+   "pass": true
+  },
+  "blank_ratio_mean": {
+   "target": "<=0.3879",
+   "actual": 0.5107,
+   "pass": false
+  },
+  "unique_fingerprints": {
+   "target": ">=22",
+   "actual": 15,
+   "pass": false
+  }
+ },
+ "training_mix": {
+  "total_rows": 35325,
+  "source_counts": {
+   "t1357_synth_short": 8831,
+   "task_program": 17212,
+   "translation": 9117,
+   "light_source": 165
+  },
+  "short_rows": 8831,
+  "short_share": 0.249993,
+  "short_unique_samples": 3960,
+  "short_repeat_distribution": {
+   "2": 3049,
+   "3": 911
+  },
+  "short_unique_skeletons": 208,
+  "short_max_weighted_skeleton_share": 0.029555,
+  "short_blank_stats_unique": {
+   "n_codes": 3960,
+   "tokens": 183924,
+   "blank_tokens": 83435,
+   "pooled_blank_ratio": 0.453638,
+   "mean_row_blank_ratio": 0.445063,
+   "space_tokens": 64338,
+   "newline_tokens": 19097,
+   "space_share_of_tokens": 0.349808,
+   "newline_share_of_tokens": 0.103831,
+   "blank_space_share": 0.771115,
+   "blank_newline_share": 0.228885
+  },
+  "short_blank_stats_training_weighted": {
+   "n_codes": 8831,
+   "tokens": 410077,
+   "blank_tokens": 186019,
+   "pooled_blank_ratio": 0.45362,
+   "mean_row_blank_ratio": 0.444947,
+   "space_tokens": 143436,
+   "newline_tokens": 42583,
+   "space_share_of_tokens": 0.349778,
+   "newline_share_of_tokens": 0.103841,
+   "blank_space_share": 0.771083,
+   "blank_newline_share": 0.228917
+  },
+  "short_per_family_blank_stats": {
+   "三数最大值": {
+    "n_codes": 736,
+    "tokens": 53937,
+    "blank_tokens": 27140,
+    "pooled_blank_ratio": 0.50318,
+    "mean_row_blank_ratio": 0.495753,
+    "space_tokens": 20977,
+    "newline_tokens": 6163,
+    "space_share_of_tokens": 0.388917,
+    "newline_share_of_tokens": 0.114263,
+    "blank_space_share": 0.772918,
+    "blank_newline_share": 0.227082
+   },
+   "三数求和": {
+    "n_codes": 736,
+    "tokens": 25211,
+    "blank_tokens": 11304,
+    "pooled_blank_ratio": 0.448376,
+    "mean_row_blank_ratio": 0.441238,
+    "space_tokens": 8780,
+    "newline_tokens": 2524,
+    "space_share_of_tokens": 0.348261,
+    "newline_share_of_tokens": 0.100115,
+    "blank_space_share": 0.776716,
+    "blank_newline_share": 0.223284
+   },
+   "倍数判断": {
+    "n_codes": 736,
+    "tokens": 47858,
+    "blank_tokens": 21368,
+    "pooled_blank_ratio": 0.446488,
+    "mean_row_blank_ratio": 0.443061,
+    "space_tokens": 16278,
+    "newline_tokens": 5090,
+    "space_share_of_tokens": 0.340131,
+    "newline_share_of_tokens": 0.106356,
+    "blank_space_share": 0.761793,
+    "blank_newline_share": 0.238207
+   },
+   "取中间元素": {
+    "n_codes": 736,
+    "tokens": 37968,
+    "blank_tokens": 12306,
+    "pooled_blank_ratio": 0.324115,
+    "mean_row_blank_ratio": 0.317191,
+    "space_tokens": 9707,
+    "newline_tokens": 2599,
+    "space_share_of_tokens": 0.255663,
+    "newline_share_of_tokens": 0.068452,
+    "blank_space_share": 0.788802,
+    "blank_newline_share": 0.211198
+   },
+   "取首元素": {
+    "n_codes": 736,
+    "tokens": 33865,
+    "blank_tokens": 12760,
+    "pooled_blank_ratio": 0.37679,
+    "mean_row_blank_ratio": 0.370107,
+    "space_tokens": 9773,
+    "newline_tokens": 2987,
+    "space_share_of_tokens": 0.288587,
+    "newline_share_of_tokens": 0.088203,
+    "blank_space_share": 0.765909,
+    "blank_newline_share": 0.234091
+   },
+   "字符串拼接": {
+    "n_codes": 736,
+    "tokens": 22665,
+    "blank_tokens": 8458,
+    "pooled_blank_ratio": 0.373174,
+    "mean_row_blank_ratio": 0.368929,
+    "space_tokens": 6176,
+    "newline_tokens": 2282,
+    "space_share_of_tokens": 0.272491,
+    "newline_share_of_tokens": 0.100684,
+    "blank_space_share": 0.730196,
+    "blank_newline_share": 0.269804
+   },
+   "字符串重复": {
+    "n_codes": 736,
+    "tokens": 34727,
+    "blank_tokens": 16729,
+    "pooled_blank_ratio": 0.481729,
+    "mean_row_blank_ratio": 0.45292,
+    "space_tokens": 13098,
+    "newline_tokens": 3631,
+    "space_share_of_tokens": 0.377171,
+    "newline_share_of_tokens": 0.104558,
+    "blank_space_share": 0.782952,
+    "blank_newline_share": 0.217048
+   },
+   "循环计数": {
+    "n_codes": 736,
+    "tokens": 27435,
+    "blank_tokens": 14234,
+    "pooled_blank_ratio": 0.518826,
+    "mean_row_blank_ratio": 0.519074,
+    "space_tokens": 11290,
+    "newline_tokens": 2944,
+    "space_share_of_tokens": 0.411518,
+    "newline_share_of_tokens": 0.107308,
+    "blank_space_share": 0.793171,
+    "blank_newline_share": 0.206829
+   },
+   "数值相加": {
+    "n_codes": 736,
+    "tokens": 29733,
+    "blank_tokens": 14128,
+    "pooled_blank_ratio": 0.475162,
+    "mean_row_blank_ratio": 0.468418,
+    "space_tokens": 10927,
+    "newline_tokens": 3201,
+    "space_share_of_tokens": 0.367504,
+    "newline_share_of_tokens": 0.107658,
+    "blank_space_share": 0.773429,
+    "blank_newline_share": 0.226571
+   },
+   "步长递增": {
+    "n_codes": 736,
+    "tokens": 31026,
+    "blank_tokens": 15550,
+    "pooled_blank_ratio": 0.501193,
+    "mean_row_blank_ratio": 0.501971,
+    "space_tokens": 12326,
+    "newline_tokens": 3224,
+    "space_share_of_tokens": 0.39728,
+    "newline_share_of_tokens": 0.103913,
+    "blank_space_share": 0.792669,
+    "blank_newline_share": 0.207331
+   },
+   "比较大小": {
+    "n_codes": 736,
+    "tokens": 39561,
+    "blank_tokens": 19490,
+    "pooled_blank_ratio": 0.492657,
+    "mean_row_blank_ratio": 0.48931,
+    "space_tokens": 14544,
+    "newline_tokens": 4946,
+    "space_share_of_tokens": 0.367635,
+    "newline_share_of_tokens": 0.125022,
+    "blank_space_share": 0.746229,
+    "blank_newline_share": 0.253771
+   },
+   "求平方": {
+    "n_codes": 735,
+    "tokens": 26091,
+    "blank_tokens": 12552,
+    "pooled_blank_ratio": 0.481085,
+    "mean_row_blank_ratio": 0.471432,
+    "space_tokens": 9560,
+    "newline_tokens": 2992,
+    "space_share_of_tokens": 0.36641,
+    "newline_share_of_tokens": 0.114676,
+    "blank_space_share": 0.761632,
+    "blank_newline_share": 0.238368
+   }
+  }
+ },
+ "blank_attribution": {
+  "vocab_blank_ids": [
+   44,
+   1923
+  ],
+  "vocab_blank_tokens": [
+   "'\\n'",
+   "' '"
+  ],
+  "n_rows": 30,
+  "total_tokens": 5404,
+  "total_blank_tokens": 3261,
+  "pooled_blank_ratio": 0.603442,
+  "mean_row_blank_ratio": 0.51074,
+  "blank_space_tokens": 2840,
+  "blank_newline_tokens": 421,
+  "blank_other_tokens": 0,
+  "blank_space_share": 0.870898,
+  "blank_newline_share": 0.129102,
+  "space_share_of_all_tokens": 0.525537,
+  "newline_share_of_all_tokens": 0.077905,
+  "loop_rows": [
+   {
+    "id": "L0-02-01",
+    "category": "字符串",
+    "max_run": 417,
+    "max_run_token_id": 1923,
+    "max_run_token_repr": "' '",
+    "tokens": 480,
+    "blank_tokens": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 444,
+    "newline_tokens": 3,
+    "truncated": true,
+    "code_len": 114
+   },
+   {
+    "id": "L0-02-02",
+    "category": "字符串",
+    "max_run": 419,
+    "max_run_token_id": 1923,
+    "max_run_token_repr": "' '",
+    "tokens": 480,
+    "blank_tokens": 448,
+    "blank_ratio": 0.9333,
+    "space_tokens": 445,
+    "newline_tokens": 3,
+    "truncated": true,
+    "code_len": 102
+   },
+   {
+    "id": "L0-02-04",
+    "category": "字符串",
+    "max_run": 417,
+    "max_run_token_id": 1923,
+    "max_run_token_repr": "' '",
+    "tokens": 480,
+    "blank_tokens": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 444,
+    "newline_tokens": 3,
+    "truncated": true,
+    "code_len": 104
+   },
+   {
+    "id": "L0-02-05",
+    "category": "字符串",
+    "max_run": 424,
+    "max_run_token_id": 1923,
+    "max_run_token_repr": "' '",
+    "tokens": 480,
+    "blank_tokens": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 442,
+    "newline_tokens": 5,
+    "truncated": true,
+    "code_len": 58
+   }
+  ],
+  "loop_count": 4,
+  "loop_mean_blank_ratio": 0.9318,
+  "loop_share_of_blank_tokens": 0.548605,
+  "loop_contribution_to_mean_blank_pp": 12.424,
+  "nonloop_count": 26,
+  "nonloop_mean_blank_ratio": 0.445962,
+  "closed_count": 21,
+  "closed_mean_blank_ratio": 0.453629,
+  "truncated_mean_blank_ratio": 0.644,
+  "counterfactual_mean_if_loops_replaced_by_nonloop_mean": 0.445962,
+  "counterfactual_gap_to_threshold_pp": 5.81,
+  "rows": [
+   {
+    "id": "L0-01-01",
+    "category": "基础运算",
+    "tokens": 480,
+    "blanks": 199,
+    "blank_ratio": 0.4146,
+    "space_tokens": 149,
+    "newline_tokens": 50,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 423,
+    "fingerprint": [
+     423,
+     480,
+     0.41
+    ]
+   },
+   {
+    "id": "L0-01-02",
+    "category": "基础运算",
+    "tokens": 480,
+    "blanks": 199,
+    "blank_ratio": 0.4146,
+    "space_tokens": 149,
+    "newline_tokens": 50,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 423,
+    "fingerprint": [
+     423,
+     480,
+     0.41
+    ]
+   },
+   {
+    "id": "L0-01-03",
+    "category": "基础运算",
+    "tokens": 480,
+    "blanks": 199,
+    "blank_ratio": 0.4146,
+    "space_tokens": 149,
+    "newline_tokens": 50,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 423,
+    "fingerprint": [
+     423,
+     480,
+     0.41
+    ]
+   },
+   {
+    "id": "L0-01-04",
+    "category": "基础运算",
+    "tokens": 480,
+    "blanks": 197,
+    "blank_ratio": 0.4104,
+    "space_tokens": 146,
+    "newline_tokens": 51,
+    "max_run": 2,
+    "max_run_token_repr": "'4'",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 422,
+    "fingerprint": [
+     422,
+     480,
+     0.41
+    ]
+   },
+   {
+    "id": "L0-01-05",
+    "category": "基础运算",
+    "tokens": 480,
+    "blanks": 199,
+    "blank_ratio": 0.4146,
+    "space_tokens": 149,
+    "newline_tokens": 50,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 423,
+    "fingerprint": [
+     423,
+     480,
+     0.41
+    ]
+   },
+   {
+    "id": "L0-02-01",
+    "category": "字符串",
+    "tokens": 480,
+    "blanks": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 444,
+    "newline_tokens": 3,
+    "max_run": 417,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 114,
+    "fingerprint": [
+     114,
+     480,
+     0.93
+    ]
+   },
+   {
+    "id": "L0-02-02",
+    "category": "字符串",
+    "tokens": 480,
+    "blanks": 448,
+    "blank_ratio": 0.9333,
+    "space_tokens": 445,
+    "newline_tokens": 3,
+    "max_run": 419,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 102,
+    "fingerprint": [
+     102,
+     480,
+     0.93
+    ]
+   },
+   {
+    "id": "L0-02-03",
+    "category": "字符串",
+    "tokens": 35,
+    "blanks": 14,
+    "blank_ratio": 0.4,
+    "space_tokens": 8,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 27,
+    "fingerprint": [
+     27,
+     35,
+     0.4
+    ]
+   },
+   {
+    "id": "L0-02-04",
+    "category": "字符串",
+    "tokens": 480,
+    "blanks": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 444,
+    "newline_tokens": 3,
+    "max_run": 417,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 104,
+    "fingerprint": [
+     104,
+     480,
+     0.93
+    ]
+   },
+   {
+    "id": "L0-02-05",
+    "category": "字符串",
+    "tokens": 480,
+    "blanks": 447,
+    "blank_ratio": 0.9313,
+    "space_tokens": 442,
+    "newline_tokens": 5,
+    "max_run": 424,
+    "max_run_token_repr": "' '",
+    "truncated": true,
+    "natural_close": false,
+    "code_len": 58,
+    "fingerprint": [
+     58,
+     480,
+     0.93
+    ]
+   },
+   {
+    "id": "L0-03-01",
+    "category": "列表访问",
+    "tokens": 89,
+    "blanks": 34,
+    "blank_ratio": 0.382,
+    "space_tokens": 25,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "'2'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 78,
+    "fingerprint": [
+     78,
+     89,
+     0.38
+    ]
+   },
+   {
+    "id": "L0-03-02",
+    "category": "列表访问",
+    "tokens": 57,
+    "blanks": 17,
+    "blank_ratio": 0.2982,
+    "space_tokens": 11,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 50,
+    "fingerprint": [
+     50,
+     57,
+     0.3
+    ]
+   },
+   {
+    "id": "L0-03-03",
+    "category": "列表访问",
+    "tokens": 89,
+    "blanks": 34,
+    "blank_ratio": 0.382,
+    "space_tokens": 25,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 78,
+    "fingerprint": [
+     78,
+     89,
+     0.38
+    ]
+   },
+   {
+    "id": "L0-03-04",
+    "category": "列表访问",
+    "tokens": 89,
+    "blanks": 34,
+    "blank_ratio": 0.382,
+    "space_tokens": 25,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 78,
+    "fingerprint": [
+     78,
+     89,
+     0.38
+    ]
+   },
+   {
+    "id": "L0-03-05",
+    "category": "列表访问",
+    "tokens": 89,
+    "blanks": 34,
+    "blank_ratio": 0.382,
+    "space_tokens": 25,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 78,
+    "fingerprint": [
+     78,
+     89,
+     0.38
+    ]
+   },
+   {
+    "id": "L0-04-01",
+    "category": "条件分支",
+    "tokens": 58,
+    "blanks": 29,
+    "blank_ratio": 0.5,
+    "space_tokens": 20,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 55,
+    "fingerprint": [
+     55,
+     58,
+     0.5
+    ]
+   },
+   {
+    "id": "L0-04-02",
+    "category": "条件分支",
+    "tokens": 50,
+    "blanks": 25,
+    "blank_ratio": 0.5,
+    "space_tokens": 16,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 47,
+    "fingerprint": [
+     47,
+     50,
+     0.5
+    ]
+   },
+   {
+    "id": "L0-04-03",
+    "category": "条件分支",
+    "tokens": 58,
+    "blanks": 29,
+    "blank_ratio": 0.5,
+    "space_tokens": 20,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 55,
+    "fingerprint": [
+     55,
+     58,
+     0.5
+    ]
+   },
+   {
+    "id": "L0-04-04",
+    "category": "条件分支",
+    "tokens": 58,
+    "blanks": 29,
+    "blank_ratio": 0.5,
+    "space_tokens": 20,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 55,
+    "fingerprint": [
+     55,
+     58,
+     0.5
+    ]
+   },
+   {
+    "id": "L0-04-05",
+    "category": "条件分支",
+    "tokens": 58,
+    "blanks": 29,
+    "blank_ratio": 0.5,
+    "space_tokens": 20,
+    "newline_tokens": 9,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 55,
+    "fingerprint": [
+     55,
+     58,
+     0.5
+    ]
+   },
+   {
+    "id": "L0-05-01",
+    "category": "基础运算",
+    "tokens": 32,
+    "blanks": 15,
+    "blank_ratio": 0.4688,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 25,
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ]
+   },
+   {
+    "id": "L0-05-02",
+    "category": "基础运算",
+    "tokens": 32,
+    "blanks": 15,
+    "blank_ratio": 0.4688,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 25,
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ]
+   },
+   {
+    "id": "L0-05-03",
+    "category": "基础运算",
+    "tokens": 32,
+    "blanks": 15,
+    "blank_ratio": 0.4688,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 25,
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ]
+   },
+   {
+    "id": "L0-05-04",
+    "category": "基础运算",
+    "tokens": 32,
+    "blanks": 15,
+    "blank_ratio": 0.4688,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 25,
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ]
+   },
+   {
+    "id": "L0-05-05",
+    "category": "基础运算",
+    "tokens": 32,
+    "blanks": 15,
+    "blank_ratio": 0.4688,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 25,
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ]
+   },
+   {
+    "id": "L0-06-01",
+    "category": "基础运算",
+    "tokens": 33,
+    "blanks": 15,
+    "blank_ratio": 0.4545,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 26,
+    "fingerprint": [
+     26,
+     33,
+     0.45
+    ]
+   },
+   {
+    "id": "L0-06-02",
+    "category": "基础运算",
+    "tokens": 43,
+    "blanks": 22,
+    "blank_ratio": 0.5116,
+    "space_tokens": 15,
+    "newline_tokens": 7,
+    "max_run": 2,
+    "max_run_token_repr": "'1'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 37,
+    "fingerprint": [
+     37,
+     43,
+     0.51
+    ]
+   },
+   {
+    "id": "L0-06-03",
+    "category": "基础运算",
+    "tokens": 43,
+    "blanks": 22,
+    "blank_ratio": 0.5116,
+    "space_tokens": 15,
+    "newline_tokens": 7,
+    "max_run": 2,
+    "max_run_token_repr": "'1'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 37,
+    "fingerprint": [
+     37,
+     43,
+     0.51
+    ]
+   },
+   {
+    "id": "L0-06-04",
+    "category": "基础运算",
+    "tokens": 33,
+    "blanks": 15,
+    "blank_ratio": 0.4545,
+    "space_tokens": 9,
+    "newline_tokens": 6,
+    "max_run": 1,
+    "max_run_token_repr": "'\\n'",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 26,
+    "fingerprint": [
+     26,
+     33,
+     0.45
+    ]
+   },
+   {
+    "id": "L0-06-05",
+    "category": "基础运算",
+    "tokens": 42,
+    "blanks": 22,
+    "blank_ratio": 0.5238,
+    "space_tokens": 15,
+    "newline_tokens": 7,
+    "max_run": 2,
+    "max_run_token_repr": "' '",
+    "truncated": false,
+    "natural_close": true,
+    "code_len": 36,
+    "fingerprint": [
+     36,
+     42,
+     0.52
+    ]
+   }
+  ]
+ },
+ "fingerprint_attribution": {
+  "definition": "[len(code), len(generated_ids), round(blank_tokens/generated_tokens, 2)]",
+  "unique_fingerprints": 15,
+  "collision_groups": [
+   {
+    "fingerprint": [
+     25,
+     32,
+     0.47
+    ],
+    "count": 5,
+    "ids": [
+     "L0-05-01",
+     "L0-05-02",
+     "L0-05-03",
+     "L0-05-04",
+     "L0-05-05"
+    ]
+   },
+   {
+    "fingerprint": [
+     423,
+     480,
+     0.41
+    ],
+    "count": 4,
+    "ids": [
+     "L0-01-01",
+     "L0-01-02",
+     "L0-01-03",
+     "L0-01-05"
+    ]
+   },
+   {
+    "fingerprint": [
+     78,
+     89,
+     0.38
+    ],
+    "count": 4,
+    "ids": [
+     "L0-03-01",
+     "L0-03-03",
+     "L0-03-04",
+     "L0-03-05"
+    ]
+   },
+   {
+    "fingerprint": [
+     55,
+     58,
+     0.5
+    ],
+    "count": 4,
+    "ids": [
+     "L0-04-01",
+     "L0-04-03",
+     "L0-04-04",
+     "L0-04-05"
+    ]
+   },
+   {
+    "fingerprint": [
+     26,
+     33,
+     0.45
+    ],
+    "count": 2,
+    "ids": [
+     "L0-06-01",
+     "L0-06-04"
+    ]
+   },
+   {
+    "fingerprint": [
+     37,
+     43,
+     0.51
+    ],
+    "count": 2,
+    "ids": [
+     "L0-06-02",
+     "L0-06-03"
+    ]
+   }
+  ],
+  "rows_in_collision_groups": 21,
+  "per_family": [
+   {
+    "id_prefix": "L0-01",
+    "category": "基础运算",
+    "n": 5,
+    "closed": 0,
+    "loops_ge100": 0,
+    "mean_blank_ratio": 0.4138,
+    "unique_fingerprints": 2,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       423,
+       480,
+       0.41
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       422,
+       480,
+       0.41
+      ],
+      "count": 1
+     }
+    ]
+   },
+   {
+    "id_prefix": "L0-02",
+    "category": "字符串",
+    "n": 5,
+    "closed": 1,
+    "loops_ge100": 4,
+    "mean_blank_ratio": 0.8254,
+    "unique_fingerprints": 5,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       114,
+       480,
+       0.93
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       102,
+       480,
+       0.93
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       27,
+       35,
+       0.4
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       104,
+       480,
+       0.93
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       58,
+       480,
+       0.93
+      ],
+      "count": 1
+     }
+    ]
+   },
+   {
+    "id_prefix": "L0-03",
+    "category": "列表访问",
+    "n": 5,
+    "closed": 5,
+    "loops_ge100": 0,
+    "mean_blank_ratio": 0.3652,
+    "unique_fingerprints": 2,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       78,
+       89,
+       0.38
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       50,
+       57,
+       0.3
+      ],
+      "count": 1
+     }
+    ]
+   },
+   {
+    "id_prefix": "L0-04",
+    "category": "条件分支",
+    "n": 5,
+    "closed": 5,
+    "loops_ge100": 0,
+    "mean_blank_ratio": 0.5,
+    "unique_fingerprints": 2,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       55,
+       58,
+       0.5
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       47,
+       50,
+       0.5
+      ],
+      "count": 1
+     }
+    ]
+   },
+   {
+    "id_prefix": "L0-05",
+    "category": "基础运算",
+    "n": 5,
+    "closed": 5,
+    "loops_ge100": 0,
+    "mean_blank_ratio": 0.4688,
+    "unique_fingerprints": 1,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       25,
+       32,
+       0.47
+      ],
+      "count": 5
+     }
+    ]
+   },
+   {
+    "id_prefix": "L0-06",
+    "category": "基础运算",
+    "n": 5,
+    "closed": 5,
+    "loops_ge100": 0,
+    "mean_blank_ratio": 0.4912,
+    "unique_fingerprints": 3,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       26,
+       33,
+       0.45
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       37,
+       43,
+       0.51
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       36,
+       42,
+       0.52
+      ],
+      "count": 1
+     }
+    ]
+   }
+  ],
+  "reference_proxy_30": {
+   "code_only": {
+    "n": 30,
+    "mean_blank_ratio": 0.4399,
+    "pooled_blank_ratio": 0.4382,
+    "unique_fingerprints": 13,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ],
+      "count": 7
+     },
+     {
+      "fingerprint": [
+       46,
+       46,
+       0.41
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       50,
+       46,
+       0.48
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       50,
+       50,
+       0.44
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       47,
+       44,
+       0.39
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       45,
+       0.49
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       49,
+       0.45
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       34,
+       34,
+       0.47
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       47,
+       47,
+       0.4
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       45,
+       0.38
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       46,
+       0.37
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       47,
+       45,
+       0.38
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       35,
+       34,
+       0.47
+      ],
+      "count": 1
+     }
+    ],
+    "rows": [
+     {
+      "id": "L0-01-01",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-02",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-03",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-04",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-05",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-02-01",
+      "code_len": 46,
+      "tokens": 46,
+      "blank_tokens": 19,
+      "blank_ratio": 0.413,
+      "fingerprint": [
+       46,
+       46,
+       0.41
+      ]
+     },
+     {
+      "id": "L0-02-02",
+      "code_len": 46,
+      "tokens": 46,
+      "blank_tokens": 19,
+      "blank_ratio": 0.413,
+      "fingerprint": [
+       46,
+       46,
+       0.41
+      ]
+     },
+     {
+      "id": "L0-02-03",
+      "code_len": 46,
+      "tokens": 46,
+      "blank_tokens": 19,
+      "blank_ratio": 0.413,
+      "fingerprint": [
+       46,
+       46,
+       0.41
+      ]
+     },
+     {
+      "id": "L0-02-04",
+      "code_len": 46,
+      "tokens": 46,
+      "blank_tokens": 19,
+      "blank_ratio": 0.413,
+      "fingerprint": [
+       46,
+       46,
+       0.41
+      ]
+     },
+     {
+      "id": "L0-02-05",
+      "code_len": 47,
+      "tokens": 47,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4043,
+      "fingerprint": [
+       47,
+       47,
+       0.4
+      ]
+     },
+     {
+      "id": "L0-03-01",
+      "code_len": 47,
+      "tokens": 44,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3864,
+      "fingerprint": [
+       47,
+       44,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-03-02",
+      "code_len": 47,
+      "tokens": 44,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3864,
+      "fingerprint": [
+       47,
+       44,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-03-03",
+      "code_len": 48,
+      "tokens": 45,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3778,
+      "fingerprint": [
+       48,
+       45,
+       0.38
+      ]
+     },
+     {
+      "id": "L0-03-04",
+      "code_len": 48,
+      "tokens": 46,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3696,
+      "fingerprint": [
+       48,
+       46,
+       0.37
+      ]
+     },
+     {
+      "id": "L0-03-05",
+      "code_len": 47,
+      "tokens": 45,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3778,
+      "fingerprint": [
+       47,
+       45,
+       0.38
+      ]
+     },
+     {
+      "id": "L0-04-01",
+      "code_len": 50,
+      "tokens": 46,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4783,
+      "fingerprint": [
+       50,
+       46,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-02",
+      "code_len": 49,
+      "tokens": 45,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4889,
+      "fingerprint": [
+       49,
+       45,
+       0.49
+      ]
+     },
+     {
+      "id": "L0-04-03",
+      "code_len": 50,
+      "tokens": 46,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4783,
+      "fingerprint": [
+       50,
+       46,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-04",
+      "code_len": 50,
+      "tokens": 46,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4783,
+      "fingerprint": [
+       50,
+       46,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-05",
+      "code_len": 49,
+      "tokens": 45,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4889,
+      "fingerprint": [
+       49,
+       45,
+       0.49
+      ]
+     },
+     {
+      "id": "L0-05-01",
+      "code_len": 50,
+      "tokens": 50,
+      "blank_tokens": 22,
+      "blank_ratio": 0.44,
+      "fingerprint": [
+       50,
+       50,
+       0.44
+      ]
+     },
+     {
+      "id": "L0-05-02",
+      "code_len": 49,
+      "tokens": 49,
+      "blank_tokens": 22,
+      "blank_ratio": 0.449,
+      "fingerprint": [
+       49,
+       49,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-03",
+      "code_len": 50,
+      "tokens": 50,
+      "blank_tokens": 22,
+      "blank_ratio": 0.44,
+      "fingerprint": [
+       50,
+       50,
+       0.44
+      ]
+     },
+     {
+      "id": "L0-05-04",
+      "code_len": 49,
+      "tokens": 49,
+      "blank_tokens": 22,
+      "blank_ratio": 0.449,
+      "fingerprint": [
+       49,
+       49,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-05",
+      "code_len": 50,
+      "tokens": 50,
+      "blank_tokens": 22,
+      "blank_ratio": 0.44,
+      "fingerprint": [
+       50,
+       50,
+       0.44
+      ]
+     },
+     {
+      "id": "L0-06-01",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-06-02",
+      "code_len": 34,
+      "tokens": 34,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4706,
+      "fingerprint": [
+       34,
+       34,
+       0.47
+      ]
+     },
+     {
+      "id": "L0-06-03",
+      "code_len": 34,
+      "tokens": 34,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4706,
+      "fingerprint": [
+       34,
+       34,
+       0.47
+      ]
+     },
+     {
+      "id": "L0-06-04",
+      "code_len": 35,
+      "tokens": 35,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4571,
+      "fingerprint": [
+       35,
+       35,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-06-05",
+      "code_len": 35,
+      "tokens": 34,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4706,
+      "fingerprint": [
+       35,
+       34,
+       0.47
+      ]
+     }
+    ]
+   },
+   "tag_plain": {
+    "n": 30,
+    "mean_blank_ratio": 0.4103,
+    "pooled_blank_ratio": 0.4094,
+    "unique_fingerprints": 13,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ],
+      "count": 7
+     },
+     {
+      "fingerprint": [
+       46,
+       49,
+       0.39
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       50,
+       49,
+       0.45
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       50,
+       53,
+       0.42
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       47,
+       47,
+       0.36
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       48,
+       0.46
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       52,
+       0.42
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       34,
+       37,
+       0.43
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       47,
+       50,
+       0.38
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       48,
+       0.35
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       49,
+       0.35
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       47,
+       48,
+       0.35
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       35,
+       37,
+       0.43
+      ],
+      "count": 1
+     }
+    ],
+    "rows": [
+     {
+      "id": "L0-01-01",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-01-02",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-01-03",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-01-04",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-01-05",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-02-01",
+      "code_len": 46,
+      "tokens": 49,
+      "blank_tokens": 19,
+      "blank_ratio": 0.3878,
+      "fingerprint": [
+       46,
+       49,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-02-02",
+      "code_len": 46,
+      "tokens": 49,
+      "blank_tokens": 19,
+      "blank_ratio": 0.3878,
+      "fingerprint": [
+       46,
+       49,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-02-03",
+      "code_len": 46,
+      "tokens": 49,
+      "blank_tokens": 19,
+      "blank_ratio": 0.3878,
+      "fingerprint": [
+       46,
+       49,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-02-04",
+      "code_len": 46,
+      "tokens": 49,
+      "blank_tokens": 19,
+      "blank_ratio": 0.3878,
+      "fingerprint": [
+       46,
+       49,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-02-05",
+      "code_len": 47,
+      "tokens": 50,
+      "blank_tokens": 19,
+      "blank_ratio": 0.38,
+      "fingerprint": [
+       47,
+       50,
+       0.38
+      ]
+     },
+     {
+      "id": "L0-03-01",
+      "code_len": 47,
+      "tokens": 47,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3617,
+      "fingerprint": [
+       47,
+       47,
+       0.36
+      ]
+     },
+     {
+      "id": "L0-03-02",
+      "code_len": 47,
+      "tokens": 47,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3617,
+      "fingerprint": [
+       47,
+       47,
+       0.36
+      ]
+     },
+     {
+      "id": "L0-03-03",
+      "code_len": 48,
+      "tokens": 48,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3542,
+      "fingerprint": [
+       48,
+       48,
+       0.35
+      ]
+     },
+     {
+      "id": "L0-03-04",
+      "code_len": 48,
+      "tokens": 49,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3469,
+      "fingerprint": [
+       48,
+       49,
+       0.35
+      ]
+     },
+     {
+      "id": "L0-03-05",
+      "code_len": 47,
+      "tokens": 48,
+      "blank_tokens": 17,
+      "blank_ratio": 0.3542,
+      "fingerprint": [
+       47,
+       48,
+       0.35
+      ]
+     },
+     {
+      "id": "L0-04-01",
+      "code_len": 50,
+      "tokens": 49,
+      "blank_tokens": 22,
+      "blank_ratio": 0.449,
+      "fingerprint": [
+       50,
+       49,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-04-02",
+      "code_len": 49,
+      "tokens": 48,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4583,
+      "fingerprint": [
+       49,
+       48,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-04-03",
+      "code_len": 50,
+      "tokens": 49,
+      "blank_tokens": 22,
+      "blank_ratio": 0.449,
+      "fingerprint": [
+       50,
+       49,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-04-04",
+      "code_len": 50,
+      "tokens": 49,
+      "blank_tokens": 22,
+      "blank_ratio": 0.449,
+      "fingerprint": [
+       50,
+       49,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-04-05",
+      "code_len": 49,
+      "tokens": 48,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4583,
+      "fingerprint": [
+       49,
+       48,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-05-01",
+      "code_len": 50,
+      "tokens": 53,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4151,
+      "fingerprint": [
+       50,
+       53,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-05-02",
+      "code_len": 49,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       49,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-05-03",
+      "code_len": 50,
+      "tokens": 53,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4151,
+      "fingerprint": [
+       50,
+       53,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-05-04",
+      "code_len": 49,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       49,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-05-05",
+      "code_len": 50,
+      "tokens": 53,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4151,
+      "fingerprint": [
+       50,
+       53,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-06-01",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-06-02",
+      "code_len": 34,
+      "tokens": 37,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4324,
+      "fingerprint": [
+       34,
+       37,
+       0.43
+      ]
+     },
+     {
+      "id": "L0-06-03",
+      "code_len": 34,
+      "tokens": 37,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4324,
+      "fingerprint": [
+       34,
+       37,
+       0.43
+      ]
+     },
+     {
+      "id": "L0-06-04",
+      "code_len": 35,
+      "tokens": 38,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4211,
+      "fingerprint": [
+       35,
+       38,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-06-05",
+      "code_len": 35,
+      "tokens": 37,
+      "blank_tokens": 16,
+      "blank_ratio": 0.4324,
+      "fingerprint": [
+       35,
+       37,
+       0.43
+      ]
+     }
+    ]
+   },
+   "tag_nl": {
+    "n": 30,
+    "mean_blank_ratio": 0.4472,
+    "pooled_blank_ratio": 0.4458,
+    "unique_fingerprints": 13,
+    "fingerprint_groups": [
+     {
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ],
+      "count": 7
+     },
+     {
+      "fingerprint": [
+       46,
+       52,
+       0.42
+      ],
+      "count": 4
+     },
+     {
+      "fingerprint": [
+       50,
+       52,
+       0.48
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       50,
+       56,
+       0.45
+      ],
+      "count": 3
+     },
+     {
+      "fingerprint": [
+       47,
+       50,
+       0.4
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       51,
+       0.49
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       49,
+       55,
+       0.45
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       34,
+       40,
+       0.47
+      ],
+      "count": 2
+     },
+     {
+      "fingerprint": [
+       47,
+       53,
+       0.42
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       51,
+       0.39
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       48,
+       52,
+       0.38
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       47,
+       51,
+       0.39
+      ],
+      "count": 1
+     },
+     {
+      "fingerprint": [
+       35,
+       40,
+       0.47
+      ],
+      "count": 1
+     }
+    ],
+    "rows": [
+     {
+      "id": "L0-01-01",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-02",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-03",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-04",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-01-05",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-02-01",
+      "code_len": 46,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       46,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-02-02",
+      "code_len": 46,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       46,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-02-03",
+      "code_len": 46,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       46,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-02-04",
+      "code_len": 46,
+      "tokens": 52,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4231,
+      "fingerprint": [
+       46,
+       52,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-02-05",
+      "code_len": 47,
+      "tokens": 53,
+      "blank_tokens": 22,
+      "blank_ratio": 0.4151,
+      "fingerprint": [
+       47,
+       53,
+       0.42
+      ]
+     },
+     {
+      "id": "L0-03-01",
+      "code_len": 47,
+      "tokens": 50,
+      "blank_tokens": 20,
+      "blank_ratio": 0.4,
+      "fingerprint": [
+       47,
+       50,
+       0.4
+      ]
+     },
+     {
+      "id": "L0-03-02",
+      "code_len": 47,
+      "tokens": 50,
+      "blank_tokens": 20,
+      "blank_ratio": 0.4,
+      "fingerprint": [
+       47,
+       50,
+       0.4
+      ]
+     },
+     {
+      "id": "L0-03-03",
+      "code_len": 48,
+      "tokens": 51,
+      "blank_tokens": 20,
+      "blank_ratio": 0.3922,
+      "fingerprint": [
+       48,
+       51,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-03-04",
+      "code_len": 48,
+      "tokens": 52,
+      "blank_tokens": 20,
+      "blank_ratio": 0.3846,
+      "fingerprint": [
+       48,
+       52,
+       0.38
+      ]
+     },
+     {
+      "id": "L0-03-05",
+      "code_len": 47,
+      "tokens": 51,
+      "blank_tokens": 20,
+      "blank_ratio": 0.3922,
+      "fingerprint": [
+       47,
+       51,
+       0.39
+      ]
+     },
+     {
+      "id": "L0-04-01",
+      "code_len": 50,
+      "tokens": 52,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4808,
+      "fingerprint": [
+       50,
+       52,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-02",
+      "code_len": 49,
+      "tokens": 51,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4902,
+      "fingerprint": [
+       49,
+       51,
+       0.49
+      ]
+     },
+     {
+      "id": "L0-04-03",
+      "code_len": 50,
+      "tokens": 52,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4808,
+      "fingerprint": [
+       50,
+       52,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-04",
+      "code_len": 50,
+      "tokens": 52,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4808,
+      "fingerprint": [
+       50,
+       52,
+       0.48
+      ]
+     },
+     {
+      "id": "L0-04-05",
+      "code_len": 49,
+      "tokens": 51,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4902,
+      "fingerprint": [
+       49,
+       51,
+       0.49
+      ]
+     },
+     {
+      "id": "L0-05-01",
+      "code_len": 50,
+      "tokens": 56,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4464,
+      "fingerprint": [
+       50,
+       56,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-02",
+      "code_len": 49,
+      "tokens": 55,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4545,
+      "fingerprint": [
+       49,
+       55,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-03",
+      "code_len": 50,
+      "tokens": 56,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4464,
+      "fingerprint": [
+       50,
+       56,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-04",
+      "code_len": 49,
+      "tokens": 55,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4545,
+      "fingerprint": [
+       49,
+       55,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-05-05",
+      "code_len": 50,
+      "tokens": 56,
+      "blank_tokens": 25,
+      "blank_ratio": 0.4464,
+      "fingerprint": [
+       50,
+       56,
+       0.45
+      ]
+     },
+     {
+      "id": "L0-06-01",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-06-02",
+      "code_len": 34,
+      "tokens": 40,
+      "blank_tokens": 19,
+      "blank_ratio": 0.475,
+      "fingerprint": [
+       34,
+       40,
+       0.47
+      ]
+     },
+     {
+      "id": "L0-06-03",
+      "code_len": 34,
+      "tokens": 40,
+      "blank_tokens": 19,
+      "blank_ratio": 0.475,
+      "fingerprint": [
+       34,
+       40,
+       0.47
+      ]
+     },
+     {
+      "id": "L0-06-04",
+      "code_len": 35,
+      "tokens": 41,
+      "blank_tokens": 19,
+      "blank_ratio": 0.4634,
+      "fingerprint": [
+       35,
+       41,
+       0.46
+      ]
+     },
+     {
+      "id": "L0-06-05",
+      "code_len": 35,
+      "tokens": 40,
+      "blank_tokens": 19,
+      "blank_ratio": 0.475,
+      "fingerprint": [
+       35,
+       40,
+       0.47
+      ]
+     }
+    ]
+   }
+  },
+  "reference_proxy_caveat": "Reference proxy tokenizes gold reference code (and optional CODE/V tags) with DemoVocab; it is not a generated model rollout, so absolute token counts differ from guard rows, but it measures the same coarse length/blank fingerprint ceiling."
+ },
+ "artifacts": {
+  "model": "/home/lightprism/t1358_runs/SYN/model_SYN.pt",
+  "guard": "/home/lightprism/t1358_runs/SYN/guard_L0_480_n0.json",
+  "train_log": "/home/lightprism/t1358_runs/SYN/train.log",
+  "eval_log": "/home/lightprism/t1358_runs/SYN/eval.log",
+  "console_log": "/home/lightprism/t1358_runs/SYN_console.log",
+  "eval_token_composition_source": "/tmp/t1358_eval_composition.json (generated by reloading model_SYN.pt; rows embedded above)",
+  "sha256": {
+   "model_SYN.pt": "e9f426ac7309563a85269ba08355f0d10e7524a39674e261600ff4fd38ef915a",
+   "guard_L0_480_n0.json": "4b2dee51779315cac95c9b34d12bc931932828c8e78144419fc3e87abb13228e",
+   "train.log": "e32e6c28b0e746c44a499402520d36adb121303e8bb219099a82cf7286bd8c11",
+   "eval.log": "86092eb34ee9dffab01bd5860ed47f7ac5ce91c17ed2b02facfbe5e83645c35e",
+   "translation_tasks.jsonl": "12bf748696069dbc2d43e5b2dfc3c80d67a27e85580dfc88dcdd5212f734190d",
+   "model_fp16_nop.pt": "c5ec3971bba8981716944e17aafaf27e688e07de125ac77c98ecff819cda055c",
+   "decisions.jsonl": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+  }
+ }
+}
