@@ -249,8 +249,9 @@ def enable_activation_checkpointing(model: Any, torch_module: Any = None) -> int
         return 0
     n = 0
     for block in getattr(model, "blocks", []):
-        def _fwd(x, cos, sin, _block=block):
-            return ckpt.checkpoint(_block.__call__, x, cos, sin, use_reentrant=False)
+        orig_forward = block.forward
+        def _fwd(x, cos, sin, _orig=orig_forward):
+            return ckpt.checkpoint(_orig, x, cos, sin, use_reentrant=False)
         block.forward = _fwd
         n += 1
     return n
