@@ -1,0 +1,298 @@
+{
+ "schema_version": 1,
+ "task": "T-1541",
+ "title": "LightPrism ALIGN100 全对齐短解 Stage B 数据构建与审计（零训练）",
+ "generated_at": "2026-12-30",
+ "seed": 20261112,
+ "verdict": "pass",
+ "sources": {
+  "simple_summary": {
+   "path": "/tmp/code/_syn25c_short_simple.json",
+   "sha256": "84dc6ac06ad2c0cfc83cbc2146392261bbd78205d548973369fe40a388023c9e",
+   "n": 3960,
+   "families": {
+    "三数最大值": 330,
+    "三数求和": 330,
+    "倍数判断": 330,
+    "取中间元素": 330,
+    "取首元素": 330,
+    "字符串拼接": 330,
+    "字符串重复": 330,
+    "循环计数": 330,
+    "数值相加": 330,
+    "步长递增": 330,
+    "比较大小": 330,
+    "求平方": 330
+   },
+   "kind": "simple"
+  },
+  "multi_summary": {
+   "path": "/tmp/code/_syn25c_short_multi.json",
+   "sha256": "a2617a4b6558a6f55bf32d1a6d62f9aa205c69480933404015cb157d4509da43",
+   "n": 3960,
+   "families": {
+    "倒数累计双倍序列": 330,
+    "函数两参数相加再乘2": 330,
+    "函数多参数算术复用": 330,
+    "列表倒序求和加总和": 330,
+    "列表最大与首次下标": 330,
+    "列表最小与最大": 330,
+    "列表求和与最大差": 330,
+    "区间累加与校验函数": 330,
+    "字符串函数重复连接": 330,
+    "字符串循环累加与加倍": 330,
+    "平行列表姓名年龄": 330,
+    "评级分档条件函数": 330
+   },
+   "kind": "multi"
+  },
+  "decisions": {
+   "path": "/home/lightprism/t1358_data/decisions.jsonl",
+   "rows": 241,
+   "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+  },
+  "long_pool": {
+   "rows": 0,
+   "removed_by_variable": "ALIGN100"
+  }
+ },
+ "pools": {
+  "simple_unique": 3960,
+  "multi_unique": 3960,
+  "total_unique": 7920,
+  "simple_multi_code_intersection": 0
+ },
+ "output": {
+  "path": "/home/lightprism/align100_work/data/align100/translation_tasks.jsonl",
+  "rows": 35325,
+  "bytes": 43815346,
+  "sha256": "cbfb853acd9c44e36112c77f0ec8f043c4cd893fef0e921b461477daab3d1620",
+  "short_rows": 35325,
+  "short_share": 1.0,
+  "simple_rows": 17662,
+  "multi_rows": 17663,
+  "long_rows": 0,
+  "source_counts": {
+   "t1357_synth_short": 17662,
+   "t1488_compositional_short": 17663
+  },
+  "family_counts_short": {
+   "三数最大值": 1472,
+   "三数求和": 1472,
+   "倍数判断": 1472,
+   "倒数累计双倍序列": 1472,
+   "函数两参数相加再乘2": 1472,
+   "函数多参数算术复用": 1472,
+   "列表倒序求和加总和": 1472,
+   "列表最大与首次下标": 1472,
+   "列表最小与最大": 1472,
+   "列表求和与最大差": 1472,
+   "区间累加与校验函数": 1472,
+   "取中间元素": 1472,
+   "取首元素": 1472,
+   "字符串函数重复连接": 1472,
+   "字符串循环累加与加倍": 1472,
+   "字符串拼接": 1472,
+   "字符串重复": 1472,
+   "平行列表姓名年龄": 1472,
+   "循环计数": 1472,
+   "数值相加": 1472,
+   "步长递增": 1472,
+   "比较大小": 1471,
+   "求平方": 1471,
+   "评级分档条件函数": 1471
+  },
+  "max_family_count": 1472,
+  "min_family_count": 1471,
+  "unique_short_used": 7920,
+  "max_reuse": 5,
+  "min_reuse": 4,
+  "reuse_distribution": {
+   "4": 4275,
+   "5": 3645
+  },
+  "short_tokens": {
+   "min": 7,
+   "p50": 106,
+   "p90": 183,
+   "max": 236
+  },
+  "decisions_rows_copied": 241,
+  "decisions_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+ },
+ "fingerprint": {
+  "eval_items": 220,
+  "ast_hit_samples": 0,
+  "5gram_hit_samples": 0,
+  "max_eval_overlap": 0.0
+ },
+ "gates": {
+  "total_rows_35325": {
+   "target": 35325,
+   "actual": 35325,
+   "pass": true
+  },
+  "short_rows_35325": {
+   "target": 35325,
+   "actual": 35325,
+   "pass": true
+  },
+  "long_rows_0": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "short_share_100pct": {
+   "target": 1.0,
+   "actual": 1.0,
+   "pass": true
+  },
+  "simple_rows_range": {
+   "target": [
+    17660,
+    17665
+   ],
+   "actual": 17662,
+   "pass": true
+  },
+  "multi_rows_range": {
+   "target": [
+    17660,
+    17665
+   ],
+   "actual": 17663,
+   "pass": true
+  },
+  "unique_short_pool_7920": {
+   "target": 7920,
+   "actual": 7920,
+   "pass": true
+  },
+  "max_reuse_le_5": {
+   "target": 5,
+   "actual": 5,
+   "pass": true
+  },
+  "min_reuse_ge_4": {
+   "target": 4,
+   "actual": 4,
+   "pass": true
+  },
+  "family_range_1471_1472": {
+   "target": [
+    1471,
+    1472
+   ],
+   "actual": [
+    1471,
+    1472
+   ],
+   "pass": true
+  },
+  "short_tokens_max_le_480": {
+   "target": 480,
+   "actual": 236,
+   "pass": true
+  },
+  "ast_hit_zero": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "5gram_hit_zero": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "max_eval_overlap_zero": {
+   "target": 0.0,
+   "actual": 0.0,
+   "pass": true
+  },
+  "decisions_241": {
+   "target": 241,
+   "actual": 241,
+   "pass": true
+  },
+  "decisions_sha_match": {
+   "target": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+   "actual": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+   "pass": true
+  }
+ },
+ "notes": {
+  "single_variable_align100": "相对 T-1490 唯一变量：prompt-code 操作数对齐样本占比 25.0% 行/5.74% 字符 → 100%；26,494 长池行（prompt 脱钩）全部移除，替换为同池对齐短解行；总行数固定 35,325。",
+  "reuse_distribution": "7,920 唯一短解池需填充 35,325 行：35,325=4*7,920+3,645；复用分布 {4: 4275, 5: 3645}，min_reuse=4、max_reuse=5 为固定 total_rows/unique_pool 的算术结果，如实记录。",
+  "token_distribution": "混合对齐池 code_tokens min/p50/p90/max 见 output.short_tokens；T-1488 源池 p50=148 偏差已由 T-1488 记录。"
+ },
+ "selection": {
+  "chosen": 35325,
+  "unique_used": 7920,
+  "max_reuse": 5,
+  "min_reuse": 4,
+  "family_counts": {
+   "三数最大值": 1472,
+   "三数求和": 1472,
+   "倍数判断": 1472,
+   "倒数累计双倍序列": 1472,
+   "函数两参数相加再乘2": 1472,
+   "函数多参数算术复用": 1472,
+   "列表倒序求和加总和": 1472,
+   "列表最大与首次下标": 1472,
+   "列表最小与最大": 1472,
+   "列表求和与最大差": 1472,
+   "区间累加与校验函数": 1472,
+   "取中间元素": 1472,
+   "取首元素": 1472,
+   "字符串函数重复连接": 1472,
+   "字符串循环累加与加倍": 1472,
+   "字符串拼接": 1472,
+   "字符串重复": 1472,
+   "平行列表姓名年龄": 1472,
+   "循环计数": 1472,
+   "数值相加": 1472,
+   "步长递增": 1472,
+   "比较大小": 1471,
+   "求平方": 1471,
+   "评级分档条件函数": 1471
+  },
+  "max_family_count": 1472,
+  "min_family_count": 1471,
+  "by_kind": {
+   "simple": {
+    "want": 17662,
+    "families": {
+     "三数最大值": 1472,
+     "三数求和": 1472,
+     "倍数判断": 1472,
+     "取中间元素": 1472,
+     "取首元素": 1472,
+     "字符串拼接": 1472,
+     "字符串重复": 1472,
+     "循环计数": 1472,
+     "数值相加": 1472,
+     "步长递增": 1472,
+     "比较大小": 1471,
+     "求平方": 1471
+    }
+   },
+   "multi": {
+    "want": 17663,
+    "families": {
+     "倒数累计双倍序列": 1472,
+     "函数两参数相加再乘2": 1472,
+     "函数多参数算术复用": 1472,
+     "列表倒序求和加总和": 1472,
+     "列表最大与首次下标": 1472,
+     "列表最小与最大": 1472,
+     "列表求和与最大差": 1472,
+     "区间累加与校验函数": 1472,
+     "字符串函数重复连接": 1472,
+     "字符串循环累加与加倍": 1472,
+     "平行列表姓名年龄": 1472,
+     "评级分档条件函数": 1471
+    }
+   }
+  }
+ }
+}
