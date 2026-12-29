@@ -1,0 +1,679 @@
+{
+ "task": "T-1358 shadow rescore (read-only; T-1358 official verdict unchanged: FAIL 3/5)",
+ "generated_from": {
+  "guard": "t1358_guard_L0_480_n0.json",
+  "attr": "t1358_attribution_2026-12.json",
+  "outputs": "t1358_shadow_outputs_2026-12.json",
+  "ckpt": "/home/lightprism/t1358_runs/SYN/model_SYN.pt",
+  "checker_available": true
+ },
+ "reproduction": {
+  "l0_rows": 30,
+  "mismatches": 0,
+  "ok": true
+ },
+ "original_pre_registered": {
+  "verdict": "FAIL",
+  "criteria_passed": 3,
+  "criteria_total": 5,
+  "counts_toward": 21,
+  "natural_close": 21,
+  "loop_ge100": 4,
+  "blank_ratio_mean": 0.5107,
+  "unique_fingerprints": 15
+ },
+ "D1_B": {
+  "gold_blank_mean": 0.4399,
+  "model_blank_mean": 0.5107,
+  "excess_mean_pp": 7.09,
+  "nonloop_n": 26,
+  "nonloop_model_blank_mean": 0.446,
+  "nonloop_gold_blank_mean": 0.4444,
+  "nonloop_excess_pp": 0.16,
+  "closed_n": 21,
+  "closed_model_blank_mean": 0.4536,
+  "closed_gold_blank_mean": 0.4413,
+  "closed_excess_pp": 1.23,
+  "model_gt_gold_tasks": 20,
+  "overall_tolerance_table": [
+   {
+    "tolerance_pp": 0,
+    "pass": false
+   },
+   {
+    "tolerance_pp": 2,
+    "pass": false
+   },
+   {
+    "tolerance_pp": 5,
+    "pass": false
+   },
+   {
+    "tolerance_pp": 7,
+    "pass": false
+   },
+   {
+    "tolerance_pp": 8,
+    "pass": true
+   },
+   {
+    "tolerance_pp": 10,
+    "pass": true
+   }
+  ],
+  "proposed_rule": "硬门：非循环题（max_run<100）的 gold 锚定空白超额 ≤ +2pp；全量 blank_ratio_mean 保留为诊断项",
+  "proposed_pass": true,
+  "per_task": [
+   {
+    "id": "L0-01-01",
+    "category": "基础运算",
+    "model_blank": 0.4146,
+    "gold_blank": 0.4571,
+    "excess": -0.0425,
+    "max_run": 2,
+    "natural_close": false
+   },
+   {
+    "id": "L0-01-02",
+    "category": "基础运算",
+    "model_blank": 0.4146,
+    "gold_blank": 0.4571,
+    "excess": -0.0425,
+    "max_run": 2,
+    "natural_close": false
+   },
+   {
+    "id": "L0-01-03",
+    "category": "基础运算",
+    "model_blank": 0.4146,
+    "gold_blank": 0.4571,
+    "excess": -0.0425,
+    "max_run": 2,
+    "natural_close": false
+   },
+   {
+    "id": "L0-01-04",
+    "category": "基础运算",
+    "model_blank": 0.4104,
+    "gold_blank": 0.4571,
+    "excess": -0.0467,
+    "max_run": 2,
+    "natural_close": false
+   },
+   {
+    "id": "L0-01-05",
+    "category": "基础运算",
+    "model_blank": 0.4146,
+    "gold_blank": 0.4571,
+    "excess": -0.0425,
+    "max_run": 2,
+    "natural_close": false
+   },
+   {
+    "id": "L0-02-01",
+    "category": "字符串",
+    "model_blank": 0.9313,
+    "gold_blank": 0.413,
+    "excess": 0.5183,
+    "max_run": 417,
+    "natural_close": false
+   },
+   {
+    "id": "L0-02-02",
+    "category": "字符串",
+    "model_blank": 0.9333,
+    "gold_blank": 0.413,
+    "excess": 0.5203,
+    "max_run": 419,
+    "natural_close": false
+   },
+   {
+    "id": "L0-02-03",
+    "category": "字符串",
+    "model_blank": 0.4,
+    "gold_blank": 0.413,
+    "excess": -0.013,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-02-04",
+    "category": "字符串",
+    "model_blank": 0.9313,
+    "gold_blank": 0.413,
+    "excess": 0.5183,
+    "max_run": 417,
+    "natural_close": false
+   },
+   {
+    "id": "L0-02-05",
+    "category": "字符串",
+    "model_blank": 0.9313,
+    "gold_blank": 0.4043,
+    "excess": 0.527,
+    "max_run": 424,
+    "natural_close": false
+   },
+   {
+    "id": "L0-03-01",
+    "category": "列表访问",
+    "model_blank": 0.382,
+    "gold_blank": 0.3864,
+    "excess": -0.0044,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-03-02",
+    "category": "列表访问",
+    "model_blank": 0.2982,
+    "gold_blank": 0.3864,
+    "excess": -0.0882,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-03-03",
+    "category": "列表访问",
+    "model_blank": 0.382,
+    "gold_blank": 0.3778,
+    "excess": 0.0042,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-03-04",
+    "category": "列表访问",
+    "model_blank": 0.382,
+    "gold_blank": 0.3696,
+    "excess": 0.0124,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-03-05",
+    "category": "列表访问",
+    "model_blank": 0.382,
+    "gold_blank": 0.3778,
+    "excess": 0.0042,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-04-01",
+    "category": "条件分支",
+    "model_blank": 0.5,
+    "gold_blank": 0.4783,
+    "excess": 0.0217,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-04-02",
+    "category": "条件分支",
+    "model_blank": 0.5,
+    "gold_blank": 0.4889,
+    "excess": 0.0111,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-04-03",
+    "category": "条件分支",
+    "model_blank": 0.5,
+    "gold_blank": 0.4783,
+    "excess": 0.0217,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-04-04",
+    "category": "条件分支",
+    "model_blank": 0.5,
+    "gold_blank": 0.4783,
+    "excess": 0.0217,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-04-05",
+    "category": "条件分支",
+    "model_blank": 0.5,
+    "gold_blank": 0.4889,
+    "excess": 0.0111,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-05-01",
+    "category": "基础运算",
+    "model_blank": 0.4688,
+    "gold_blank": 0.44,
+    "excess": 0.0288,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-05-02",
+    "category": "基础运算",
+    "model_blank": 0.4688,
+    "gold_blank": 0.449,
+    "excess": 0.0198,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-05-03",
+    "category": "基础运算",
+    "model_blank": 0.4688,
+    "gold_blank": 0.44,
+    "excess": 0.0288,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-05-04",
+    "category": "基础运算",
+    "model_blank": 0.4688,
+    "gold_blank": 0.449,
+    "excess": 0.0198,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-05-05",
+    "category": "基础运算",
+    "model_blank": 0.4688,
+    "gold_blank": 0.44,
+    "excess": 0.0288,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-06-01",
+    "category": "基础运算",
+    "model_blank": 0.4545,
+    "gold_blank": 0.4571,
+    "excess": -0.0026,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-06-02",
+    "category": "基础运算",
+    "model_blank": 0.5116,
+    "gold_blank": 0.4706,
+    "excess": 0.041,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-06-03",
+    "category": "基础运算",
+    "model_blank": 0.5116,
+    "gold_blank": 0.4706,
+    "excess": 0.041,
+    "max_run": 2,
+    "natural_close": true
+   },
+   {
+    "id": "L0-06-04",
+    "category": "基础运算",
+    "model_blank": 0.4545,
+    "gold_blank": 0.4571,
+    "excess": -0.0026,
+    "max_run": 1,
+    "natural_close": true
+   },
+   {
+    "id": "L0-06-05",
+    "category": "基础运算",
+    "model_blank": 0.5238,
+    "gold_blank": 0.4706,
+    "excess": 0.0532,
+    "max_run": 2,
+    "natural_close": true
+   }
+  ]
+ },
+ "D2_B": {
+  "model_unique_skeletons": 12,
+  "gold_unique_skeletons": 6,
+  "model_unique_codes": 20,
+  "gold_unique_codes": 30,
+  "skeleton_group_sizes": [
+   5,
+   4,
+   4,
+   4,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "gold_per_family_skeletons": {
+   "L0-01": 1,
+   "L0-02": 1,
+   "L0-03": 1,
+   "L0-04": 1,
+   "L0-05": 1,
+   "L0-06": 1
+  },
+  "model_per_family_skeletons": {
+   "L0-01": 3,
+   "L0-02": 2,
+   "L0-03": 2,
+   "L0-04": 2,
+   "L0-05": 1,
+   "L0-06": 2
+  },
+  "cross_family_skeleton_groups": [],
+  "proposed_rule": "硬门：30 题去字面量/标识符骨架哈希去重数 ≥ gold 参考解同口径去重数（6），且每族至少 1 个、无跨族骨架同构；原长度指纹降为诊断项",
+  "proposed_pass": true
+ },
+ "L1": {
+  "n": 30,
+  "structure_ok": 30,
+  "natural_close": 30,
+  "truncated": 0,
+  "loop_ge100": 0,
+  "blank_ratio_mean": 0.4409,
+  "check_pass": 24,
+  "semantic_ok": 0,
+  "semantic_rate": 0.0,
+  "unique_skeletons": 7,
+  "unique_codes": 11,
+  "baseline_s3_reference": {
+   "source": "reports/StageB_消融_2026-12.md（S3 臂：L0 0/60、L1 0/60、语义 ALL 0/220）",
+   "semantic": "0/220 (ALL) / L1 0/60",
+   "caveat": "T-0715 同驱动 L1 30 题基线未留存（缺口）；此处只引用现有 S3 参考，不声称 T-1358 优于或等价 S3"
+  },
+  "guardrail_note": "T-1358 L1 语义 0/30 = 0%，不高于 S3 参考 0%；未达到 G2 的 L1 语义 ≥15/60，距 G2 仍远；不改变 T-1358 未通过结论",
+  "tasks": [
+   {
+    "id": "L1-01-01",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 35,
+    "blank_ratio": 0.4524,
+    "check_error": ""
+   },
+   {
+    "id": "L1-01-02",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 35,
+    "blank_ratio": 0.4524,
+    "check_error": ""
+   },
+   {
+    "id": "L1-01-03",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 35,
+    "blank_ratio": 0.4524,
+    "check_error": ""
+   },
+   {
+    "id": "L1-01-04",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 35,
+    "blank_ratio": 0.4524,
+    "check_error": ""
+   },
+   {
+    "id": "L1-01-05",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 35,
+    "blank_ratio": 0.4524,
+    "check_error": ""
+   },
+   {
+    "id": "L1-02-01",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-02-02",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-02-03",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-02-04",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-02-05",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-03-01",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-03-02",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-03-03",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-03-04",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-03-05",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 48,
+    "blank_ratio": 0.5185,
+    "check_error": ""
+   },
+   {
+    "id": "L1-04-01",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 50,
+    "blank_ratio": 0.3091,
+    "check_error": "NameError: name '步' is not defined"
+   },
+   {
+    "id": "L1-04-02",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 50,
+    "blank_ratio": 0.3091,
+    "check_error": "NameError: name '步' is not defined"
+   },
+   {
+    "id": "L1-04-03",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 50,
+    "blank_ratio": 0.3091,
+    "check_error": "NameError: name '步' is not defined"
+   },
+   {
+    "id": "L1-04-04",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 50,
+    "blank_ratio": 0.3091,
+    "check_error": "NameError: name '步' is not defined"
+   },
+   {
+    "id": "L1-04-05",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 50,
+    "blank_ratio": 0.3091,
+    "check_error": "NameError: name '步' is not defined"
+   },
+   {
+    "id": "L1-05-01",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 45,
+    "blank_ratio": 0.3542,
+    "check_error": ""
+   },
+   {
+    "id": "L1-05-02",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 31,
+    "blank_ratio": 0.3421,
+    "check_error": ""
+   },
+   {
+    "id": "L1-05-03",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 31,
+    "blank_ratio": 0.3421,
+    "check_error": ""
+   },
+   {
+    "id": "L1-05-04",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 32,
+    "blank_ratio": 0.3333,
+    "check_error": ""
+   },
+   {
+    "id": "L1-05-05",
+    "check_pass": false,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 42,
+    "blank_ratio": 0.3617,
+    "check_error": "TypeError: unsupported operand type(s) for -: 'int' and 'list'"
+   },
+   {
+    "id": "L1-06-01",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 39,
+    "blank_ratio": 0.5,
+    "check_error": ""
+   },
+   {
+    "id": "L1-06-02",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 39,
+    "blank_ratio": 0.5,
+    "check_error": ""
+   },
+   {
+    "id": "L1-06-03",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 39,
+    "blank_ratio": 0.5,
+    "check_error": ""
+   },
+   {
+    "id": "L1-06-04",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 39,
+    "blank_ratio": 0.5,
+    "check_error": ""
+   },
+   {
+    "id": "L1-06-05",
+    "check_pass": true,
+    "semantic_ok": false,
+    "natural_close": true,
+    "code_len": 39,
+    "blank_ratio": 0.5,
+    "check_error": ""
+   }
+  ]
+ },
+ "shadow_criteria_under_proposed": {
+  "counts_toward": true,
+  "natural_close": true,
+  "loop_ge100": true,
+  "D1_B_blank_gold_excess": true,
+  "D2_B_skeleton_diversity": true,
+  "passed": 5,
+  "total": 5,
+  "note": "shadow 仅用于校准；D3 不追溯，T-1358 官方记录仍为 FAIL 3/5"
+ }
+}
