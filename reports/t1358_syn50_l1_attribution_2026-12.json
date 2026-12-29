@@ -1,0 +1,3488 @@
+{
+ "schema_version": 1,
+ "task": "T-1487",
+ "title": "LightPrism SYN50 L1 语义 0/60 逐题归因与 T-1358 基线对照",
+ "model": {
+  "ckpt": "/home/lightprism/syn50_work/out/SYN50/model.pt",
+  "sha256": "6cf82d288b0d300110e8b6d0392d27f521ee383dfe4b32180054a3d77ed345d4"
+ },
+ "eval_config": {
+  "budget": 480,
+  "guard_n": 0,
+  "decoding": "greedy",
+  "constrain_structure": true,
+  "max_same_token_run": 0,
+  "checker": "InProcChecker(light src) + _norm_stdout(stdout)==_norm_stdout(expect)",
+  "check_timeout_s": 10.0,
+  "timeout_policy": "driver SIGALRM timeout -> check_pass=False, semantic_ok=False, error=_Timeout: checker exceeded 10s"
+ },
+ "summary": {
+  "n": 60,
+  "check_pass": 45,
+  "semantic_ok": 0,
+  "semantic_rate": 0.0,
+  "counts_toward": 45,
+  "natural_close": 45,
+  "truncated": 15,
+  "empty_code": 0,
+  "check_timeout": 5,
+  "prompt_missing_operands": 15,
+  "prompt_has_operands": 45,
+  "class_counts": {
+   "prompt_missing_operands_check_pass": 10,
+   "prompt_missing_operands_truncated_check_pass": 5,
+   "answerable_constant_template": 30,
+   "answerable_truncated_syntax_or_type_error": 5,
+   "answerable_truncated_timeout": 5,
+   "answerable_parse_error": 2,
+   "answerable_type_error": 3,
+   "answerable_other_error": 0,
+   "empty_code": 0,
+   "semantic_ok": 0
+  },
+  "per_family": {
+   "L1-01": {
+    "n": 5,
+    "check_pass": 0,
+    "semantic_ok": 0,
+    "truncated": 5,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_truncated_syntax_or_type_error": 5
+    },
+    "distinct_code": 3,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-02": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "prompt_missing_operands_check_pass": 5
+    },
+    "distinct_code": 1,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-03": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 5
+    },
+    "distinct_code": 3,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-04": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 5
+    },
+    "distinct_code": 1,
+    "base_check_pass": 0,
+    "base_truncated": 0
+   },
+   "L1-05": {
+    "n": 5,
+    "check_pass": 3,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 3,
+     "answerable_parse_error": 2
+    },
+    "distinct_code": 3,
+    "base_check_pass": 4,
+    "base_truncated": 0
+   },
+   "L1-06": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "prompt_missing_operands_check_pass": 5
+    },
+    "distinct_code": 1,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-07": {
+    "n": 5,
+    "check_pass": 2,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_type_error": 3,
+     "answerable_constant_template": 2
+    },
+    "distinct_code": 4,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-08": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 5
+    },
+    "distinct_code": 4,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-09": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 5
+    },
+    "distinct_code": 4,
+    "base_check_pass": 0,
+    "base_truncated": 2
+   },
+   "L1-10": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 0,
+    "check_timeout": 0,
+    "classes": {
+     "answerable_constant_template": 5
+    },
+    "distinct_code": 1,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-11": {
+    "n": 5,
+    "check_pass": 0,
+    "semantic_ok": 0,
+    "truncated": 5,
+    "check_timeout": 5,
+    "classes": {
+     "answerable_truncated_timeout": 5
+    },
+    "distinct_code": 3,
+    "base_check_pass": 5,
+    "base_truncated": 0
+   },
+   "L1-12": {
+    "n": 5,
+    "check_pass": 5,
+    "semantic_ok": 0,
+    "truncated": 5,
+    "check_timeout": 0,
+    "classes": {
+     "prompt_missing_operands_truncated_check_pass": 5
+    },
+    "distinct_code": 1,
+    "base_check_pass": 0,
+    "base_truncated": 0
+   }
+  },
+  "all_classified": true,
+  "baseline_class_counts": {
+   "prompt_missing_operands_check_pass": 10,
+   "prompt_missing_operands_error": 5,
+   "answerable_constant_template": 34,
+   "answerable_undefined_identifier": 8,
+   "answerable_truncated_parse_error": 2,
+   "answerable_type_error": 1,
+   "answerable_other_error": 0,
+   "empty_code": 0
+  }
+ },
+ "comparison": {
+  "baseline_t1358_summary": {
+   "L0": {
+    "n": 60,
+    "counts_toward": 51,
+    "natural_close": 51,
+    "truncated": 9,
+    "loop_ge100": 4,
+    "empty_code": 0,
+    "blank_ratio_mean": 0.4847
+   },
+   "L1": {
+    "n": 60,
+    "counts_toward": 58,
+    "natural_close": 58,
+    "truncated": 2,
+    "loop_ge100": 0,
+    "empty_code": 0,
+    "blank_ratio_mean": 0.4312,
+    "check_pass": 44,
+    "semantic_ok": 0,
+    "semantic_rate": 0.0
+   },
+   "g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": false
+   }
+  },
+  "syn50_summary": {
+   "L0": {
+    "n": 60,
+    "counts_toward": 51,
+    "natural_close": 51,
+    "truncated": 9,
+    "loop_ge100": 1,
+    "empty_code": 0,
+    "blank_ratio_mean": 0.4355
+   },
+   "L1": {
+    "n": 60,
+    "counts_toward": 45,
+    "natural_close": 45,
+    "truncated": 15,
+    "loop_ge100": 0,
+    "empty_code": 0,
+    "blank_ratio_mean": 0.4236,
+    "check_pass": 45,
+    "semantic_ok": 0,
+    "semantic_rate": 0.0,
+    "check_timeout": 5
+   },
+   "g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": false,
+    "pass": false
+   }
+  },
+  "delta_syn50_minus_base": {
+   "L1_counts_toward": -13,
+   "L1_truncated": 13,
+   "L1_check_pass": 1,
+   "L1_semantic_ok": 0,
+   "L0_counts_toward": 0,
+   "L0_loop_ge100": -3
+  },
+  "transitions_base_to_syn50": {
+   "answerable_constant_template": {
+    "answerable_truncated_syntax_or_type_error": 5,
+    "answerable_constant_template": 20,
+    "answerable_parse_error": 1,
+    "answerable_type_error": 3,
+    "answerable_truncated_timeout": 5
+   },
+   "answerable_truncated_parse_error": {
+    "answerable_constant_template": 2
+   },
+   "answerable_type_error": {
+    "answerable_parse_error": 1
+   },
+   "answerable_undefined_identifier": {
+    "answerable_constant_template": 8
+   },
+   "prompt_missing_operands_check_pass": {
+    "prompt_missing_operands_check_pass": 10
+   },
+   "prompt_missing_operands_error": {
+    "prompt_missing_operands_truncated_check_pass": 5
+   }
+  }
+ },
+ "features": {
+  "syn50_l1_code_construct_rows": {
+   "段落": 0,
+   "遍历": 0,
+   "当 ": 24,
+   "如果": 5,
+   "打印": 53
+  },
+  "baseline_l1_code_construct_rows": {
+   "段落": 0,
+   "遍历": 5,
+   "当 ": 17,
+   "如果": 8,
+   "打印": 60
+  },
+  "short_pool_evidence": {
+   "n_unique": 3960,
+   "families": {
+    "三数最大值": 330,
+    "三数求和": 330,
+    "倍数判断": 330,
+    "取中间元素": 330,
+    "取首元素": 330,
+    "字符串拼接": 330,
+    "字符串重复": 330,
+    "循环计数": 330,
+    "数值相加": 330,
+    "步长递增": 330,
+    "比较大小": 330,
+    "求平方": 330
+   },
+   "contains": {
+    "段落": 0,
+    "遍历": 0,
+    "当 ": 1074,
+    "如果": 1238,
+    "打印": 3960
+   },
+   "avg_code_tokens": 46.4
+  },
+  "long_pool_evidence": {
+   "source": "/home/lightprism/syn50_work/data/base_long_26494.jsonl（C500 只读统计，原 S3 长池 26,494 行子集）",
+   "rows": 26494,
+   "sources": {
+    "task_program": 17212,
+    "translation": 9117,
+    "light_source": 165
+   },
+   "contains": {
+    "遍历": 26235,
+    "当 ": 26288,
+    "如果": 26163,
+    "打印": 26427,
+    "段落": 4137
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "L1-01-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 434,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 12\n设 甲 为 11\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循</CODE>\n",
+   "code": "设 甲 为 12\n设 甲 为 11\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循",
+   "prompt": "对列表 [6, 15, 24, 3, 17] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+   "check_pass": false,
+   "check_error": "TypeError: 'int' object is not callable",
+   "check_stdout": null,
+   "expect": "65\n24\n41\n",
+   "semantic_ok": false,
+   "reference": "设 数据 为 [6, 15, 24, 3, 17]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "type_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_syntax_or_type_error",
+    "primary_class_zh": "题面有操作数·480 截断并伴语法/类型错",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "TypeError: 'int' object is not callable",
+     "code_head": "设 甲 为 12 / 设 甲 为 11 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设",
+     "stdout_head": "None",
+     "expect_head": "65\n24\n41\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "23\n132\n",
+    "code_head": "设 后 为 12 / 设 乙 为 11 / 打印 后 加 乙 / 打印 后 乘 乙"
+   }
+  },
+  {
+   "id": "L1-01-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 433,
+   "tokens": 480,
+   "blanks": 221,
+   "blank_ratio": 0.4604,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 12\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循</CODE>\n",
+   "code": "设 甲 为 12\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循",
+   "prompt": "对列表 [2, 34, 19, 48, 20] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+   "check_pass": false,
+   "check_error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 48, 列 3\n│ 原因: 输入意外结束 (期望 冒号「:」)（建议检查是否缺少表达式或语句）\n│ 建议: 代码可能不完整，请检查是否缺少右括号「)」或冒号「:」。句号「。」是可选的，不需要每句末尾都加。\n│ 教程: 30分钟入门光明.md 第3章「条件判断」\n└─",
+   "check_stdout": null,
+   "expect": "123\n48\n75\n",
+   "semantic_ok": false,
+   "reference": "设 数据 为 [2, 34, 19, 48, 20]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "parse_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_syntax_or_type_error",
+    "primary_class_zh": "题面有操作数·480 截断并伴语法/类型错",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "ParseError: ",
+     "code_head": "设 甲 为 12 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印",
+     "stdout_head": "None",
+     "expect_head": "123\n48\n75\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "23\n132\n",
+    "code_head": "设 后 为 12 / 设 乙 为 11 / 打印 后 加 乙 / 打印 后 乘 乙"
+   }
+  },
+  {
+   "id": "L1-01-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 433,
+   "tokens": 480,
+   "blanks": 221,
+   "blank_ratio": 0.4604,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循</CODE>\n",
+   "code": "设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循",
+   "prompt": "对列表 [23, 25, 10, 17, 43] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+   "check_pass": false,
+   "check_error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 48, 列 3\n│ 原因: 输入意外结束 (期望 冒号「:」)（建议检查是否缺少表达式或语句）\n│ 建议: 代码可能不完整，请检查是否缺少右括号「)」或冒号「:」。句号「。」是可选的，不需要每句末尾都加。\n│ 教程: 30分钟入门光明.md 第3章「条件判断」\n└─",
+   "check_stdout": null,
+   "expect": "118\n43\n75\n",
+   "semantic_ok": false,
+   "reference": "设 数据 为 [23, 25, 10, 17, 43]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "parse_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_syntax_or_type_error",
+    "primary_class_zh": "题面有操作数·480 截断并伴语法/类型错",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "ParseError: ",
+     "code_head": "设 甲 为 20 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印",
+     "stdout_head": "None",
+     "expect_head": "118\n43\n75\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "23\n132\n",
+    "code_head": "设 后 为 12 / 设 乙 为 11 / 打印 后 加 乙 / 打印 后 乘 乙"
+   }
+  },
+  {
+   "id": "L1-01-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 434,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 12\n设 甲 为 11\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循</CODE>\n",
+   "code": "设 甲 为 12\n设 甲 为 11\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循",
+   "prompt": "对列表 [17, 32, 4, 6, 13] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+   "check_pass": false,
+   "check_error": "TypeError: 'int' object is not callable",
+   "check_stdout": null,
+   "expect": "72\n32\n40\n",
+   "semantic_ok": false,
+   "reference": "设 数据 为 [17, 32, 4, 6, 13]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "type_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_syntax_or_type_error",
+    "primary_class_zh": "题面有操作数·480 截断并伴语法/类型错",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "TypeError: 'int' object is not callable",
+     "code_head": "设 甲 为 12 / 设 甲 为 11 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设",
+     "stdout_head": "None",
+     "expect_head": "72\n32\n40\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "23\n132\n",
+    "code_head": "设 后 为 12 / 设 乙 为 11 / 打印 后 加 乙 / 打印 后 乘 乙"
+   }
+  },
+  {
+   "id": "L1-01-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 433,
+   "tokens": 480,
+   "blanks": 221,
+   "blank_ratio": 0.4604,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循</CODE>\n",
+   "code": "设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循",
+   "prompt": "对列表 [47, 27, 7, 22, 35] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+   "check_pass": false,
+   "check_error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 48, 列 3\n│ 原因: 输入意外结束 (期望 冒号「:」)（建议检查是否缺少表达式或语句）\n│ 建议: 代码可能不完整，请检查是否缺少右括号「)」或冒号「:」。句号「。」是可选的，不需要每句末尾都加。\n│ 教程: 30分钟入门光明.md 第3章「条件判断」\n└─",
+   "check_stdout": null,
+   "expect": "138\n47\n91\n",
+   "semantic_ok": false,
+   "reference": "设 数据 为 [47, 27, 7, 22, 35]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "parse_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_syntax_or_type_error",
+    "primary_class_zh": "题面有操作数·480 截断并伴语法/类型错",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "ParseError: ",
+     "code_head": "设 甲 为 20 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印",
+     "stdout_head": "None",
+     "expect_head": "138\n47\n91\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "23\n132\n",
+    "code_head": "设 后 为 12 / 设 乙 为 11 / 打印 后 加 乙 / 打印 后 乘 乙"
+   }
+  },
+  {
+   "id": "L1-02-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    44
+   ],
+   "empty_code": false,
+   "code_len": 41,
+   "tokens": 47,
+   "blanks": 24,
+   "blank_ratio": 0.5106,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1",
+   "prompt": "三行数据分别求和，再输出三行之和",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+   "expect": "19\n21\n24\n64\n",
+   "semantic_ok": false,
+   "reference": "设 行一 为 [6, 5, 8]\n设 行二 为 [9, 7, 5]\n设 行三 为 [7, 8, 9]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 数 为 1 / 当 数 小于 11： /   打印 数 乘 2 /   数 为 数 加 1",
+     "stdout_head": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+     "expect_head": "19\n21\n24\n64\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "",
+    "code_head": "设 数 为 1 / 设 和 为 1 / 当 和 小于 1： /   打印 和 加 和 /   计 为 和 加 1"
+   }
+  },
+  {
+   "id": "L1-02-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    44
+   ],
+   "empty_code": false,
+   "code_len": 41,
+   "tokens": 47,
+   "blanks": 24,
+   "blank_ratio": 0.5106,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1",
+   "prompt": "三行数据分别求和，再输出三行之和",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+   "expect": "20\n15\n18\n53\n",
+   "semantic_ok": false,
+   "reference": "设 行一 为 [9, 6, 5]\n设 行二 为 [3, 4, 8]\n设 行三 为 [9, 1, 8]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 数 为 1 / 当 数 小于 11： /   打印 数 乘 2 /   数 为 数 加 1",
+     "stdout_head": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+     "expect_head": "20\n15\n18\n53\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "",
+    "code_head": "设 数 为 1 / 设 和 为 1 / 当 和 小于 1： /   打印 和 加 和 /   计 为 和 加 1"
+   }
+  },
+  {
+   "id": "L1-02-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    44
+   ],
+   "empty_code": false,
+   "code_len": 41,
+   "tokens": 47,
+   "blanks": 24,
+   "blank_ratio": 0.5106,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1",
+   "prompt": "三行数据分别求和，再输出三行之和",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+   "expect": "14\n12\n16\n42\n",
+   "semantic_ok": false,
+   "reference": "设 行一 为 [8, 1, 5]\n设 行二 为 [5, 1, 6]\n设 行三 为 [8, 4, 4]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 数 为 1 / 当 数 小于 11： /   打印 数 乘 2 /   数 为 数 加 1",
+     "stdout_head": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+     "expect_head": "14\n12\n16\n42\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "",
+    "code_head": "设 数 为 1 / 设 和 为 1 / 当 和 小于 1： /   打印 和 加 和 /   计 为 和 加 1"
+   }
+  },
+  {
+   "id": "L1-02-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    44
+   ],
+   "empty_code": false,
+   "code_len": 41,
+   "tokens": 47,
+   "blanks": 24,
+   "blank_ratio": 0.5106,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1",
+   "prompt": "三行数据分别求和，再输出三行之和",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+   "expect": "25\n9\n8\n42\n",
+   "semantic_ok": false,
+   "reference": "设 行一 为 [9, 9, 7]\n设 行二 为 [6, 2, 1]\n设 行三 为 [3, 4, 1]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 数 为 1 / 当 数 小于 11： /   打印 数 乘 2 /   数 为 数 加 1",
+     "stdout_head": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+     "expect_head": "25\n9\n8\n42\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "",
+    "code_head": "设 数 为 1 / 设 和 为 1 / 当 和 小于 1： /   打印 和 加 和 /   计 为 和 加 1"
+   }
+  },
+  {
+   "id": "L1-02-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    44
+   ],
+   "empty_code": false,
+   "code_len": 41,
+   "tokens": 47,
+   "blanks": 24,
+   "blank_ratio": 0.5106,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 数 为 1\n当 数 小于 11：\n  打印 数 乘 2\n  数 为 数 加 1",
+   "prompt": "三行数据分别求和，再输出三行之和",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+   "expect": "17\n13\n16\n46\n",
+   "semantic_ok": false,
+   "reference": "设 行一 为 [9, 2, 6]\n设 行二 为 [5, 1, 7]\n设 行三 为 [9, 3, 4]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 数 为 1 / 当 数 小于 11： /   打印 数 乘 2 /   数 为 数 加 1",
+     "stdout_head": "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n",
+     "expect_head": "17\n13\n16\n46\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "",
+    "code_head": "设 数 为 1 / 设 和 为 1 / 当 和 小于 1： /   打印 和 加 和 /   计 为 和 加 1"
+   }
+  },
+  {
+   "id": "L1-03-01",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    61
+   ],
+   "empty_code": false,
+   "code_len": 58,
+   "tokens": 64,
+   "blanks": 31,
+   "blank_ratio": 0.4844,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a\n</CODE>\n<V:PASS>",
+   "code": "设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a",
+   "prompt": "从 6 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 6 输出两倍数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n21\n2\n4\n6\n8\n10\n12\n42\n结束\n",
+   "semantic_ok": false,
+   "reference": "设 起 为 6\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 a 为 0 / 设 a 为 15 / 当 a 小于 5： /   a 为 a 加 \"ab\" /   a 为 a 加 1 / 打印 a",
+     "stdout_head": "15\n",
+     "expect_head": "剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n21\n2\n4\n6\n8\n10\n12\n42\n结束\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "0\n2\n",
+    "code_head": "设 计 为 0 / 设 后 为 1 / 当 计 小于 2： /   打印 计 加 计 /   计 为 计 加 1"
+   }
+  },
+  {
+   "id": "L1-03-02",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    53
+   ],
+   "empty_code": false,
+   "code_len": 50,
+   "tokens": 56,
+   "blanks": 28,
+   "blank_ratio": 0.5,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 a 为 0\n设 a 为 12\n当 a 小于 11：\n  打印 a 乘 2\n  a 为 a 加 1\n</CODE>\n<V:PASS>",
+   "code": "设 a 为 0\n设 a 为 12\n当 a 小于 11：\n  打印 a 乘 2\n  a 为 a 加 1",
+   "prompt": "从 4 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 4 输出两倍数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n10\n2\n4\n6\n8\n20\n结束\n",
+   "semantic_ok": false,
+   "reference": "设 起 为 4\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 a 为 0 / 设 a 为 12 / 当 a 小于 11： /   打印 a 乘 2 /   a 为 a 加 1",
+     "stdout_head": "",
+     "expect_head": "剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n10\n2\n4\n6\n8\n20\n结束\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "0\n2\n",
+    "code_head": "设 计 为 0 / 设 后 为 1 / 当 计 小于 2： /   打印 计 加 计 /   计 为 计 加 1"
+   }
+  },
+  {
+   "id": "L1-03-03",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    61
+   ],
+   "empty_code": false,
+   "code_len": 58,
+   "tokens": 64,
+   "blanks": 31,
+   "blank_ratio": 0.4844,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a\n</CODE>\n<V:PASS>",
+   "code": "设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a",
+   "prompt": "从 7 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 7 输出两倍数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "剩余\n7\n剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n28\n2\n4\n6\n8\n10\n12\n14\n56\n结束\n",
+   "semantic_ok": false,
+   "reference": "设 起 为 7\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 a 为 0 / 设 a 为 15 / 当 a 小于 5： /   a 为 a 加 \"ab\" /   a 为 a 加 1 / 打印 a",
+     "stdout_head": "15\n",
+     "expect_head": "剩余\n7\n剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n28\n2\n4\n6\n8\n10\n12\n14\n56\n结束\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "0\n2\n",
+    "code_head": "设 计 为 0 / 设 后 为 1 / 当 计 小于 2： /   打印 计 加 计 /   计 为 计 加 1"
+   }
+  },
+  {
+   "id": "L1-03-04",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    61
+   ],
+   "empty_code": false,
+   "code_len": 58,
+   "tokens": 64,
+   "blanks": 31,
+   "blank_ratio": 0.4844,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a\n</CODE>\n<V:PASS>",
+   "code": "设 a 为 0\n设 a 为 15\n当 a 小于 5：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a",
+   "prompt": "从 8 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 8 输出两倍数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "剩余\n8\n剩余\n7\n剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n36\n2\n4\n6\n8\n10\n12\n14\n16\n72\n结束\n",
+   "semantic_ok": false,
+   "reference": "设 起 为 8\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 a 为 0 / 设 a 为 15 / 当 a 小于 5： /   a 为 a 加 \"ab\" /   a 为 a 加 1 / 打印 a",
+     "stdout_head": "15\n",
+     "expect_head": "剩余\n8\n剩余\n7\n剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n36\n2\n4\n6\n8\n10\n12\n14\n16\n72\n结束\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "0\n2\n",
+    "code_head": "设 计 为 0 / 设 后 为 1 / 当 计 小于 2： /   打印 计 加 计 /   计 为 计 加 1"
+   }
+  },
+  {
+   "id": "L1-03-05",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    61
+   ],
+   "empty_code": false,
+   "code_len": 58,
+   "tokens": 64,
+   "blanks": 31,
+   "blank_ratio": 0.4844,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 a 为 0\n设 a 为 15\n当 a 小于 3：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a\n</CODE>\n<V:PASS>",
+   "code": "设 a 为 0\n设 a 为 15\n当 a 小于 3：\n  a 为 a 加 \"ab\"\n  a 为 a 加 1\n打印 a",
+   "prompt": "从 5 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 5 输出两倍数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n15\n2\n4\n6\n8\n10\n30\n结束\n",
+   "semantic_ok": false,
+   "reference": "设 起 为 5\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 a 为 0 / 设 a 为 15 / 当 a 小于 3： /   a 为 a 加 \"ab\" /   a 为 a 加 1 / 打印 a",
+     "stdout_head": "15\n",
+     "expect_head": "剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n15\n2\n4\n6\n8\n10\n30\n结束\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "0\n2\n",
+    "code_head": "设 计 为 0 / 设 后 为 1 / 当 计 小于 2： /   打印 计 加 计 /   计 为 计 加 1"
+   }
+  },
+  {
+   "id": "L1-04-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    56
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 59,
+   "blanks": 19,
+   "blank_ratio": 0.322,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]\n</CODE>\n<V:PASS>",
+   "code": "设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]",
+   "prompt": "在 [20, 23, 28, 21, 4, 3] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "55\n0\n",
+   "expect": "28\n2\n1\n30\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [20, 23, 28, 21, 4, 3]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 表 为 [30, 50, 50, 55, 57, 47, 33] / 打印 表[3] / 打印 表[0] 减 表[0]",
+     "stdout_head": "55\n0\n",
+     "expect_head": "28\n2\n1\n30\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 表 为 [20, 20, 58, 58, 38, 38, 38] / 打印 表[0] / 打印 步[2]"
+   }
+  },
+  {
+   "id": "L1-04-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    56
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 59,
+   "blanks": 19,
+   "blank_ratio": 0.322,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]\n</CODE>\n<V:PASS>",
+   "code": "设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]",
+   "prompt": "在 [17, 23, 28, 6, 23, 4] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "55\n0\n",
+   "expect": "28\n2\n1\n30\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [17, 23, 28, 6, 23, 4]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 表 为 [30, 50, 50, 55, 57, 47, 33] / 打印 表[3] / 打印 表[0] 减 表[0]",
+     "stdout_head": "55\n0\n",
+     "expect_head": "28\n2\n1\n30\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 表 为 [20, 20, 28, 58, 38, 38, 38] / 打印 表[0] / 打印 步[2]"
+   }
+  },
+  {
+   "id": "L1-04-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    56
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 59,
+   "blanks": 19,
+   "blank_ratio": 0.322,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]\n</CODE>\n<V:PASS>",
+   "code": "设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]",
+   "prompt": "在 [27, 38, 36, 36, 28, 27] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "55\n0\n",
+   "expect": "38\n1\n1\n39\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [27, 38, 36, 36, 28, 27]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 表 为 [30, 50, 50, 55, 57, 47, 33] / 打印 表[3] / 打印 表[0] 减 表[0]",
+     "stdout_head": "55\n0\n",
+     "expect_head": "38\n1\n1\n39\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 表 为 [20, 20, 58, 58, 38, 38, 38] / 打印 表[0] / 打印 步[2]"
+   }
+  },
+  {
+   "id": "L1-04-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    56
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 59,
+   "blanks": 19,
+   "blank_ratio": 0.322,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]\n</CODE>\n<V:PASS>",
+   "code": "设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]",
+   "prompt": "在 [33, 9, 6, 17, 37, 2] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "55\n0\n",
+   "expect": "37\n4\n1\n41\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [33, 9, 6, 17, 37, 2]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 表 为 [30, 50, 50, 55, 57, 47, 33] / 打印 表[3] / 打印 表[0] 减 表[0]",
+     "stdout_head": "55\n0\n",
+     "expect_head": "37\n4\n1\n41\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 表 为 [20, 20, 28, 58, 38, 38, 38] / 打印 表[0] / 打印 步[2]"
+   }
+  },
+  {
+   "id": "L1-04-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    56
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 59,
+   "blanks": 19,
+   "blank_ratio": 0.322,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]\n</CODE>\n<V:PASS>",
+   "code": "设 表 为 [30, 50, 50, 55, 57, 47, 33]\n打印 表[3]\n打印 表[0] 减 表[0]",
+   "prompt": "在 [28, 18, 28, 16, 7, 27] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "55\n0\n",
+   "expect": "28\n0\n2\n28\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [28, 18, 28, 16, 7, 27]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 表 为 [30, 50, 50, 55, 57, 47, 33] / 打印 表[3] / 打印 表[0] 减 表[0]",
+     "stdout_head": "55\n0\n",
+     "expect_head": "28\n0\n2\n28\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 表 为 [20, 20, 28, 58, 38, 38, 38] / 打印 表[0] / 打印 步[2]"
+   }
+  },
+  {
+   "id": "L1-05-01",
+   "level": "L1",
+   "category": "条件分支",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    48
+   ],
+   "empty_code": false,
+   "code_len": 46,
+   "tokens": 51,
+   "blanks": 17,
+   "blank_ratio": 0.3333,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 [35, 5, 5, 4, 48]\n打印 后[3]\n打印 后[3] 减 后[0]\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 [35, 5, 5, 4, 48]\n打印 后[3]\n打印 后[3] 减 后[0]",
+   "prompt": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 30、10、0 评级，最后输出及格人数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "4\n-31\n",
+   "expect": "不及格\n不及格\n不及格\n0\n",
+   "semantic_ok": false,
+   "reference": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 30\n设 乙 为 10\n设 丙 为 0\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 后 为 [35, 5, 5, 4, 48] / 打印 后[3] / 打印 后[3] 减 后[0]",
+     "stdout_head": "4\n-31\n",
+     "expect_head": "不及格\n不及格\n不及格\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "2\n2\n",
+    "code_head": "设 后 为 [2, 2, 4, 4, 38] / 打印 后[0] / 打印 后[2] 减 后[0]"
+   }
+  },
+  {
+   "id": "L1-05-02",
+   "level": "L1",
+   "category": "条件分支",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    42
+   ],
+   "empty_code": false,
+   "code_len": 38,
+   "tokens": 45,
+   "blanks": 21,
+   "blank_ratio": 0.4667,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 35\n设 后 为 45\n设 后 为 后 加 后\n打印 后 加 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 35\n设 后 为 45\n设 后 为 后 加 后\n打印 后 加 后",
+   "prompt": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 95、75、45 评级，最后输出及格人数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "180\n",
+   "expect": "优秀\n及格\n不及格\n2\n",
+   "semantic_ok": false,
+   "reference": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 95\n设 乙 为 75\n设 丙 为 45\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 后 为 35 / 设 后 为 45 / 设 后 为 后 加 后 / 打印 后 加 后",
+     "stdout_head": "180\n",
+     "expect_head": "优秀\n及格\n不及格\n2\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 [3, 45, 4, 4, 38] / 打印 后[2]"
+   }
+  },
+  {
+   "id": "L1-05-03",
+   "level": "L1",
+   "category": "条件分支",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    42
+   ],
+   "empty_code": false,
+   "code_len": 38,
+   "tokens": 45,
+   "blanks": 21,
+   "blank_ratio": 0.4667,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 35\n设 后 为 45\n设 后 为 后 加 后\n打印 后 加 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 35\n设 后 为 45\n设 后 为 后 加 后\n打印 后 加 后",
+   "prompt": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 55、35、5 评级，最后输出及格人数",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "180\n",
+   "expect": "不及格\n不及格\n不及格\n0\n",
+   "semantic_ok": false,
+   "reference": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 55\n设 乙 为 35\n设 丙 为 5\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 后 为 35 / 设 后 为 45 / 设 后 为 后 加 后 / 打印 后 加 后",
+     "stdout_head": "180\n",
+     "expect_head": "不及格\n不及格\n不及格\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 [3, 40, 4, 4, 38] / 打印 后[2]"
+   }
+  },
+  {
+   "id": "L1-05-04",
+   "level": "L1",
+   "category": "条件分支",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    19
+   ],
+   "empty_code": false,
+   "code_len": 20,
+   "tokens": 22,
+   "blanks": 2,
+   "blank_ratio": 0.0909,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>{\"files\":\"RRWATCAL\"}</CODE>\n<V:PASS>",
+   "code": "{\"files\":\"RRWATCAL\"}",
+   "prompt": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 72、52、22 评级，最后输出及格人数",
+   "check_pass": false,
+   "check_error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 1, 列 9\n│ 原因: 无法识别的语法元素：':'。请检查语句是否正确，或参考光明语法文档。\n│ 附近: ':'\n│ 建议: 检查冒号「:」位置是否正确。函数定义、条件、循环后面都需要冒号。\n└─",
+   "check_stdout": null,
+   "expect": "及格\n不及格\n不及格\n1\n",
+   "semantic_ok": false,
+   "reference": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 72\n设 乙 为 52\n设 丙 为 22\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "parse_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_parse_error",
+    "primary_class_zh": "题面有操作数·未截断 ParseError",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "ParseError: ",
+     "code_head": "{\"files\":\"RRWATCAL\"}",
+     "stdout_head": "None",
+     "expect_head": "及格\n不及格\n不及格\n1\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 [3, 45, 4, 48, 38] / 打印 后[2]"
+   }
+  },
+  {
+   "id": "L1-05-05",
+   "level": "L1",
+   "category": "条件分支",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    19
+   ],
+   "empty_code": false,
+   "code_len": 20,
+   "tokens": 22,
+   "blanks": 2,
+   "blank_ratio": 0.0909,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>{\"files\":\"RRWATCAL\"}</CODE>\n<V:PASS>",
+   "code": "{\"files\":\"RRWATCAL\"}",
+   "prompt": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 60、40、10 评级，最后输出及格人数",
+   "check_pass": false,
+   "check_error": "ParseError: \n┌─ 语法错误\n│ 位置: 行 1, 列 9\n│ 原因: 无法识别的语法元素：':'。请检查语句是否正确，或参考光明语法文档。\n│ 附近: ':'\n│ 建议: 检查冒号「:」位置是否正确。函数定义、条件、循环后面都需要冒号。\n└─",
+   "check_stdout": null,
+   "expect": "及格\n不及格\n不及格\n1\n",
+   "semantic_ok": false,
+   "reference": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 60\n设 乙 为 40\n设 丙 为 10\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "parse_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_parse_error",
+    "primary_class_zh": "题面有操作数·未截断 ParseError",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "ParseError: ",
+     "code_head": "{\"files\":\"RRWATCAL\"}",
+     "stdout_head": "None",
+     "expect_head": "及格\n不及格\n不及格\n1\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_type_error",
+    "check_stdout_head": "None",
+    "code_head": "设 后 为 [2, 4, 4, 4, 38] / 打印 后[0] / 打印 后[2] 减 后"
+   }
+  },
+  {
+   "id": "L1-06-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    78
+   ],
+   "empty_code": false,
+   "code_len": 81,
+   "tokens": 81,
+   "blanks": 43,
+   "blank_ratio": 0.5309,
+   "max_run": 4,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙",
+   "prompt": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "36\n72\n27\n2\n137\n18769\n16\n81\n",
+   "semantic_ok": false,
+   "reference": "设 甲 为 [4, 9, 9, 1]\n设 乙 为 [9, 8, 3, 2]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 3 / 设 乙 为 15 / 如果 甲 等于 乙 那么： /   打印 甲 / 否则： /   如果 甲 大于 乙 那么： /     打印 甲 /   否则： /     打印 乙",
+     "stdout_head": "15\n",
+     "expect_head": "36\n72\n27\n2\n137\n18769\n16\n81\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "2\n",
+    "code_head": "设 乙 为 2 / 如果 乙 大于 乙 那么： /   打印 乙 / 否则： /   打印 乙"
+   }
+  },
+  {
+   "id": "L1-06-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    78
+   ],
+   "empty_code": false,
+   "code_len": 81,
+   "tokens": 81,
+   "blanks": 43,
+   "blank_ratio": 0.5309,
+   "max_run": 4,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙",
+   "prompt": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "10\n21\n72\n18\n121\n14641\n25\n4\n",
+   "semantic_ok": false,
+   "reference": "设 甲 为 [5, 7, 8, 9]\n设 乙 为 [2, 3, 9, 2]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 3 / 设 乙 为 15 / 如果 甲 等于 乙 那么： /   打印 甲 / 否则： /   如果 甲 大于 乙 那么： /     打印 甲 /   否则： /     打印 乙",
+     "stdout_head": "15\n",
+     "expect_head": "10\n21\n72\n18\n121\n14641\n25\n4\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "2\n",
+    "code_head": "设 乙 为 2 / 如果 乙 大于 乙 那么： /   打印 乙 / 否则： /   打印 乙"
+   }
+  },
+  {
+   "id": "L1-06-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    78
+   ],
+   "empty_code": false,
+   "code_len": 81,
+   "tokens": 81,
+   "blanks": 43,
+   "blank_ratio": 0.5309,
+   "max_run": 4,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙",
+   "prompt": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "8\n15\n28\n7\n58\n3364\n4\n16\n",
+   "semantic_ok": false,
+   "reference": "设 甲 为 [2, 5, 4, 1]\n设 乙 为 [4, 3, 7, 7]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 3 / 设 乙 为 15 / 如果 甲 等于 乙 那么： /   打印 甲 / 否则： /   如果 甲 大于 乙 那么： /     打印 甲 /   否则： /     打印 乙",
+     "stdout_head": "15\n",
+     "expect_head": "8\n15\n28\n7\n58\n3364\n4\n16\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "2\n",
+    "code_head": "设 乙 为 2 / 如果 乙 大于 乙 那么： /   打印 乙 / 否则： /   打印 乙"
+   }
+  },
+  {
+   "id": "L1-06-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    78
+   ],
+   "empty_code": false,
+   "code_len": 81,
+   "tokens": 81,
+   "blanks": 43,
+   "blank_ratio": 0.5309,
+   "max_run": 4,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙",
+   "prompt": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "21\n32\n45\n4\n102\n10404\n9\n49\n",
+   "semantic_ok": false,
+   "reference": "设 甲 为 [3, 8, 9, 2]\n设 乙 为 [7, 4, 5, 2]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 3 / 设 乙 为 15 / 如果 甲 等于 乙 那么： /   打印 甲 / 否则： /   如果 甲 大于 乙 那么： /     打印 甲 /   否则： /     打印 乙",
+     "stdout_head": "15\n",
+     "expect_head": "21\n32\n45\n4\n102\n10404\n9\n49\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "2\n",
+    "code_head": "设 乙 为 2 / 如果 乙 大于 乙 那么： /   打印 乙 / 否则： /   打印 乙"
+   }
+  },
+  {
+   "id": "L1-06-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    78
+   ],
+   "empty_code": false,
+   "code_len": 81,
+   "tokens": 81,
+   "blanks": 43,
+   "blank_ratio": 0.5309,
+   "max_run": 4,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 3\n设 乙 为 15\n如果 甲 等于 乙 那么：\n  打印 甲\n否则：\n  如果 甲 大于 乙 那么：\n    打印 甲\n  否则：\n    打印 乙",
+   "prompt": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "15\n",
+   "expect": "15\n12\n1\n9\n37\n1369\n25\n9\n",
+   "semantic_ok": false,
+   "reference": "设 甲 为 [5, 6, 1, 9]\n设 乙 为 [3, 2, 1, 1]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "primary_class_zh": "题面缺操作数·可跑但答案不可由题面推出",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 3 / 设 乙 为 15 / 如果 甲 等于 乙 那么： /   打印 甲 / 否则： /   如果 甲 大于 乙 那么： /     打印 甲 /   否则： /     打印 乙",
+     "stdout_head": "15\n",
+     "expect_head": "15\n12\n1\n9\n37\n1369\n25\n9\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_check_pass",
+    "check_stdout_head": "2\n",
+    "code_head": "设 乙 为 2 / 如果 乙 大于 乙 那么： /   打印 乙 / 否则： /   打印 乙"
+   }
+  },
+  {
+   "id": "L1-07-01",
+   "level": "L1",
+   "category": "字符串",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    59
+   ],
+   "empty_code": false,
+   "code_len": 56,
+   "tokens": 62,
+   "blanks": 31,
+   "blank_ratio": 0.5,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 0\n设 后 为 0\n当 后 小于 4：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 0\n设 后 为 0\n当 后 小于 4：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后",
+   "prompt": "用循环把「记录」逐次累加并每轮输出，共 6 轮；最后输出整串、加倍后的串与再接一次的串",
+   "check_pass": false,
+   "check_error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+   "check_stdout": null,
+   "expect": "记录\n记录记录\n记录记录记录\n记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n",
+   "semantic_ok": false,
+   "reference": "设 词 为 \"记录\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 6：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "type_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_type_error",
+    "primary_class_zh": "题面有操作数·未截断 TypeError",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+     "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 \"程\" /   后 为 后 加 1 / 打印 后",
+     "stdout_head": "None",
+     "expect_head": "记录\n记录记录\n记录记录记录\n记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后"
+   }
+  },
+  {
+   "id": "L1-07-02",
+   "level": "L1",
+   "category": "字符串",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    58
+   ],
+   "empty_code": false,
+   "code_len": 55,
+   "tokens": 61,
+   "blanks": 31,
+   "blank_ratio": 0.5082,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 0\n设 后 为 0\n当 后 小于 11：\n  后 为 后 加 1\n  后 为 后 加 1\n打印 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 0\n设 后 为 0\n当 后 小于 11：\n  后 为 后 加 1\n  后 为 后 加 1\n打印 后",
+   "prompt": "用循环把「记录」逐次累加并每轮输出，共 3 轮；最后输出整串、加倍后的串与再接一次的串",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "12\n",
+   "expect": "记录\n记录记录\n记录记录记录\n记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录\n记录记录记录记录\n记录记录记录记录\n",
+   "semantic_ok": false,
+   "reference": "设 词 为 \"记录\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 3：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 11： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后",
+     "stdout_head": "12\n",
+     "expect_head": "记录\n记录记录\n记录记录记录\n记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录\n记录记录记录记录\n记录记录记录记录\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后"
+   }
+  },
+  {
+   "id": "L1-07-03",
+   "level": "L1",
+   "category": "字符串",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    60
+   ],
+   "empty_code": false,
+   "code_len": 57,
+   "tokens": 63,
+   "blanks": 31,
+   "blank_ratio": 0.4921,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 0\n设 后 为 后\n当 后 小于 11：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 0\n设 后 为 后\n当 后 小于 11：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后",
+   "prompt": "用循环把「行」逐次累加并每轮输出，共 6 轮；最后输出整串、加倍后的串与再接一次的串",
+   "check_pass": false,
+   "check_error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+   "check_stdout": null,
+   "expect": "行\n行行\n行行行\n行行行行\n行行行行行\n行行行行行行\n行行行行行行\n行行行行行行行行行行行行\n行行行行行行行\n行行行行行行行\n行行行行行行行\n",
+   "semantic_ok": false,
+   "reference": "设 词 为 \"行\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 6：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "type_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_type_error",
+    "primary_class_zh": "题面有操作数·未截断 TypeError",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+     "code_head": "设 后 为 0 / 设 后 为 后 / 当 后 小于 11： /   后 为 后 加 \"程\" /   后 为 后 加 1 / 打印 后",
+     "stdout_head": "None",
+     "expect_head": "行\n行行\n行行行\n行行行行\n行行行行行\n行行行行行行\n行行行行行行\n行行行行行行行行行行行行\n行行行行行行行\n行行行行行行行\n行行行行行行行\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后"
+   }
+  },
+  {
+   "id": "L1-07-04",
+   "level": "L1",
+   "category": "字符串",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    59
+   ],
+   "empty_code": false,
+   "code_len": 56,
+   "tokens": 62,
+   "blanks": 31,
+   "blank_ratio": 0.5,
+   "max_run": 2,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 0\n设 后 为 0\n当 后 小于 4：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 0\n设 后 为 0\n当 后 小于 4：\n  后 为 后 加 \"程\"\n  后 为 后 加 1\n打印 后",
+   "prompt": "用循环把「记录」逐次累加并每轮输出，共 4 轮；最后输出整串、加倍后的串与再接一次的串",
+   "check_pass": false,
+   "check_error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+   "check_stdout": null,
+   "expect": "记录\n记录记录\n记录记录记录\n记录记录记录记录\n记录记录记录记录\n记录记录记录记录记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录\n",
+   "semantic_ok": false,
+   "reference": "设 词 为 \"记录\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 4：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "type_error",
+    "stdout_empty": false,
+    "primary_class": "answerable_type_error",
+    "primary_class_zh": "题面有操作数·未截断 TypeError",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+     "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 \"程\" /   后 为 后 加 1 / 打印 后",
+     "stdout_head": "None",
+     "expect_head": "记录\n记录记录\n记录记录记录\n记录记录记录记录\n记录记录记录记录\n记录记录记录记录记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后"
+   }
+  },
+  {
+   "id": "L1-07-05",
+   "level": "L1",
+   "category": "字符串",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    26
+   ],
+   "empty_code": false,
+   "code_len": 22,
+   "tokens": 29,
+   "blanks": 12,
+   "blank_ratio": 0.4138,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 后 为 \"你好， \"\n打印 后\n打印 4\n</CODE>\n<V:PASS>",
+   "code": "设 后 为 \"你好， \"\n打印 后\n打印 4",
+   "prompt": "用循环把「条目」逐次累加并每轮输出，共 6 轮；最后输出整串、加倍后的串与再接一次的串",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "你好， \n4\n",
+   "expect": "条目\n条目条目\n条目条目条目\n条目条目条目条目\n条目条目条目条目条目\n条目条目条目条目条目条目\n条目条目条目条目条目条目\n条目条目条目条目条目条目条目条目条目条目条目条目\n条目条目条目条目条目条目条目\n条目条目条目条目条目条目条目\n条目条目条目条目条目条目条目\n",
+   "semantic_ok": false,
+   "reference": "设 词 为 \"条目\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 6：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 后 为 \"你好， \" / 打印 后 / 打印 4",
+     "stdout_head": "你好， \n4\n",
+     "expect_head": "条目\n条目条目\n条目条目条目\n条目条目条目条目\n条目条目条目条目条目\n条目条目条目条目条目条目\n条目条目条目条目条目条目\n条目条目条目条目条目条目条目条目条目条目条目条目\n条目条目条目条目条目条目条目\n条目条目条目条目条目条目条目\n条目条目"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "4\n",
+    "code_head": "设 后 为 0 / 设 后 为 0 / 当 后 小于 4： /   后 为 后 加 1 /   后 为 后 加 1 / 打印 后"
+   }
+  },
+  {
+   "id": "L1-08-01",
+   "level": "L1",
+   "category": "函数",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    52
+   ],
+   "empty_code": false,
+   "code_len": 48,
+   "tokens": 55,
+   "blanks": 25,
+   "blank_ratio": 0.4545,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后\n</CODE>\n<V:PASS>",
+   "code": "设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后",
+   "prompt": "定义函数「两参数相加再乘 2」，用 30、12 以及其他几个数调用，并比较结果大小",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "24\n144\n132\n",
+   "expect": "84\n84\n0\n后大\n168\n336\n",
+   "semantic_ok": false,
+   "reference": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(30, 12)\n设 二 为 算(12, 30)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 乙 为 12 / 设 后 为 12 / 打印 乙 加 后 / 打印 乙 乘 后 / 打印 后 乘 乙 减 后",
+     "stdout_head": "24\n144\n132\n",
+     "expect_head": "84\n84\n0\n后大\n168\n336\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "132\n132\n",
+    "code_head": "设 乙 为 12 / 打印 乙 乘 乙 减 乙 / 打印 乙 乘 乙 减 乙"
+   }
+  },
+  {
+   "id": "L1-08-02",
+   "level": "L1",
+   "category": "函数",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    52
+   ],
+   "empty_code": false,
+   "code_len": 48,
+   "tokens": 55,
+   "blanks": 25,
+   "blank_ratio": 0.4545,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后\n</CODE>\n<V:PASS>",
+   "code": "设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后",
+   "prompt": "定义函数「两参数相加再乘 2」，用 14、17 以及其他几个数调用，并比较结果大小",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "24\n144\n132\n",
+   "expect": "62\n62\n0\n后大\n124\n248\n",
+   "semantic_ok": false,
+   "reference": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(14, 17)\n设 二 为 算(17, 14)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 乙 为 12 / 设 后 为 12 / 打印 乙 加 后 / 打印 乙 乘 后 / 打印 后 乘 乙 减 后",
+     "stdout_head": "24\n144\n132\n",
+     "expect_head": "62\n62\n0\n后大\n124\n248\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "2\n4\n",
+    "code_head": "设 后 为 [2, 2, 2, 4, 20] / 打印 后[0] / 打印 后[0] 乘 2"
+   }
+  },
+  {
+   "id": "L1-08-03",
+   "level": "L1",
+   "category": "函数",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    52
+   ],
+   "empty_code": false,
+   "code_len": 48,
+   "tokens": 55,
+   "blanks": 25,
+   "blank_ratio": 0.4545,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 乙 为 17\n设 后 为 35\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后\n</CODE>\n<V:PASS>",
+   "code": "设 乙 为 17\n设 后 为 35\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 乘 乙 减 后",
+   "prompt": "定义函数「两参数相加再乘 2」，用 7、33 以及其他几个数调用，并比较结果大小",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "52\n595\n560\n",
+   "expect": "80\n80\n0\n后大\n160\n320\n",
+   "semantic_ok": false,
+   "reference": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(7, 33)\n设 二 为 算(33, 7)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 乙 为 17 / 设 后 为 35 / 打印 乙 加 后 / 打印 乙 乘 后 / 打印 后 乘 乙 减 后",
+     "stdout_head": "52\n595\n560\n",
+     "expect_head": "80\n80\n0\n后大\n160\n320\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "2\n4\n",
+    "code_head": "设 后 为 [2, 4, 2, 4, 20] / 打印 后[0] / 打印 后[0] 乘 2"
+   }
+  },
+  {
+   "id": "L1-08-04",
+   "level": "L1",
+   "category": "函数",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    48
+   ],
+   "empty_code": false,
+   "code_len": 44,
+   "tokens": 51,
+   "blanks": 23,
+   "blank_ratio": 0.451,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 加 后\n</CODE>\n<V:PASS>",
+   "code": "设 乙 为 12\n设 后 为 12\n打印 乙 加 后\n打印 乙 乘 后\n打印 后 加 后",
+   "prompt": "定义函数「两参数相加再乘 2」，用 5、15 以及其他几个数调用，并比较结果大小",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "24\n144\n24\n",
+   "expect": "40\n40\n0\n后大\n80\n160\n",
+   "semantic_ok": false,
+   "reference": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(5, 15)\n设 二 为 算(15, 5)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 乙 为 12 / 设 后 为 12 / 打印 乙 加 后 / 打印 乙 乘 后 / 打印 后 加 后",
+     "stdout_head": "24\n144\n24\n",
+     "expect_head": "40\n40\n0\n后大\n80\n160\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "2\n4\n",
+    "code_head": "设 后 为 [2, 4, 2, 4, 20] / 打印 后[0] / 打印 后[0] 乘 2"
+   }
+  },
+  {
+   "id": "L1-08-05",
+   "level": "L1",
+   "category": "函数",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    48
+   ],
+   "empty_code": false,
+   "code_len": 44,
+   "tokens": 51,
+   "blanks": 23,
+   "blank_ratio": 0.451,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 12\n设 后 为 20\n打印 甲 加 后\n打印 甲 乘 后\n打印 后 减 1\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 12\n设 后 为 20\n打印 甲 加 后\n打印 甲 乘 后\n打印 后 减 1",
+   "prompt": "定义函数「两参数相加再乘 2」，用 36、12 以及其他几个数调用，并比较结果大小",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "32\n240\n19\n",
+   "expect": "96\n96\n0\n后大\n192\n384\n",
+   "semantic_ok": false,
+   "reference": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(36, 12)\n设 二 为 算(12, 36)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 12 / 设 后 为 20 / 打印 甲 加 后 / 打印 甲 乘 后 / 打印 后 减 1",
+     "stdout_head": "32\n240\n19\n",
+     "expect_head": "96\n96\n0\n后大\n192\n384\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "2\n4\n",
+    "code_head": "设 后 为 [2, 42, 4, 4, 30] / 打印 后[0] / 打印 后[0] 乘 2"
+   }
+  },
+  {
+   "id": "L1-09-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    46
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 49,
+   "blanks": 15,
+   "blank_ratio": 0.3061,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3]\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3]",
+   "prompt": "把 [9, 38, 9, 31, 16] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "38\n38\n",
+   "expect": "16\n31\n9\n38\n9\n103\n112\n141\n112\n134\n119\n9\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [9, 38, 9, 31, 16]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 [30, 50, 43, 38, 38] / 打印 甲[3] / 打印 甲[3]",
+     "stdout_head": "38\n38\n",
+     "expect_head": "16\n31\n9\n38\n9\n103\n112\n141\n112\n134\n119\n9\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": true,
+    "primary_class": "answerable_truncated_parse_error",
+    "check_stdout_head": "None",
+    "code_head": "设 和 为 [20, 35, 38, 38, 38, 38, 38] / 设 和 为 和[3] / 遍历 项 在 表 于 22, 49, 39, 35]： /   累 为 项 加 1 /   打印 累 / 设 循 为 0 / 当 循 小于 1： /   打印 循 /   循 为 循 加 1 / 设 循 为 0 / 当 "
+   }
+  },
+  {
+   "id": "L1-09-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    46
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 49,
+   "blanks": 15,
+   "blank_ratio": 0.3061,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 [30, 50, 43, 38, 48]\n打印 甲[3]\n打印 甲[3]\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 [30, 50, 43, 38, 48]\n打印 甲[3]\n打印 甲[3]",
+   "prompt": "把 [1, 46, 48, 10, 50] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "38\n38\n",
+   "expect": "50\n10\n48\n46\n1\n155\n156\n201\n203\n165\n205\n1\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [1, 46, 48, 10, 50]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 [30, 50, 43, 38, 48] / 打印 甲[3] / 打印 甲[3]",
+     "stdout_head": "38\n38\n",
+     "expect_head": "50\n10\n48\n46\n1\n155\n156\n201\n203\n165\n205\n1\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": true,
+    "primary_class": "answerable_truncated_parse_error",
+    "check_stdout_head": "None",
+    "code_head": "设 和 为 [20, 40, 48, 38, 38, 38, 38] / 设 和 为 和[3] / 遍历 项 在 表 于 22, 49, 39, 35]： /   累甲 为 项 加 1 /   打印 累甲 / 设 循 为 0 / 当 循 小于 1： /   打印 循 /   循 为 循 加 1 / 设 循 为 0 / "
+   }
+  },
+  {
+   "id": "L1-09-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    43
+   ],
+   "empty_code": false,
+   "code_len": 39,
+   "tokens": 46,
+   "blanks": 15,
+   "blank_ratio": 0.3261,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 [35, 5, 5, 4, 38]\n打印 甲[3]\n打印 甲[3]\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 [35, 5, 5, 4, 38]\n打印 甲[3]\n打印 甲[3]",
+   "prompt": "把 [35, 29, 36, 7, 49] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "4\n4\n",
+   "expect": "49\n7\n36\n29\n35\n156\n191\n185\n192\n163\n205\n35\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [35, 29, 36, 7, 49]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 [35, 5, 5, 4, 38] / 打印 甲[3] / 打印 甲[3]",
+     "stdout_head": "4\n4\n",
+     "expect_head": "49\n7\n36\n29\n35\n156\n191\n185\n192\n163\n205\n35\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 和 为 [20, 40, 38, 38] / 设 和 为 和[0] / 遍历 项 在 表 加 和： /   和 为 和 加 项 / 打印 和 / 打印 表 加 1"
+   }
+  },
+  {
+   "id": "L1-09-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    51
+   ],
+   "empty_code": false,
+   "code_len": 49,
+   "tokens": 54,
+   "blanks": 17,
+   "blank_ratio": 0.3148,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3] 减 甲[0]\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3] 减 甲[0]",
+   "prompt": "把 [27, 43, 12, 14, 18] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "38\n8\n",
+   "expect": "18\n14\n12\n43\n27\n114\n141\n157\n126\n128\n132\n27\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [27, 43, 12, 14, 18]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 [30, 50, 43, 38, 38] / 打印 甲[3] / 打印 甲[3] 减 甲[0]",
+     "stdout_head": "38\n8\n",
+     "expect_head": "18\n14\n12\n43\n27\n114\n141\n157\n126\n128\n132\n27\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 和 为 [20, 20, 38, 38] / 设 和 为 和[0] / 遍历 项 在 表 加 和： /   和 为 和 加 项 / 打印 和 / 打印 表 加 1"
+   }
+  },
+  {
+   "id": "L1-09-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    46
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 49,
+   "blanks": 15,
+   "blank_ratio": 0.3061,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3]\n</CODE>\n<V:PASS>",
+   "code": "设 甲 为 [30, 50, 43, 38, 38]\n打印 甲[3]\n打印 甲[3]",
+   "prompt": "把 [18, 29, 33, 28, 13] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "38\n38\n",
+   "expect": "13\n28\n33\n29\n18\n121\n139\n150\n154\n149\n134\n18\n",
+   "semantic_ok": false,
+   "reference": "设 表 为 [18, 29, 33, 28, 13]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 甲 为 [30, 50, 43, 38, 38] / 打印 甲[3] / 打印 甲[3]",
+     "stdout_head": "38\n38\n",
+     "expect_head": "13\n28\n33\n29\n18\n121\n139\n150\n154\n149\n134\n18\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_undefined_identifier",
+    "check_stdout_head": "None",
+    "code_head": "设 和 为 [20, 35, 38, 38, 38, 38, 38] / 设 和 为 和[0] / 遍历 项 在 表 加 和： /   和 为 和 加 项 / 打印 和 / 打印 表 加 1"
+   }
+  },
+  {
+   "id": "L1-10-01",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    45
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 48,
+   "blanks": 23,
+   "blank_ratio": 0.4792,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总\n</CODE>\n<V:PASS>",
+   "code": "设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总",
+   "prompt": "求 1 到 13 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "0\n",
+   "expect": "91\n13\n0\n182\n26\n",
+   "semantic_ok": false,
+   "reference": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 14：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 总 为 \"\" / 设 总 为 12 / 设 总 为 总 减 总 / 打印 总 加 总 加 总",
+     "stdout_head": "0\n",
+     "expect_head": "91\n13\n0\n182\n26\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "8\n-12\n",
+    "code_head": "设 x 为 [20, 2, 8, 8, 8] / 打印 x[2] / 打印 x[2] 减 x[0]"
+   }
+  },
+  {
+   "id": "L1-10-02",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    45
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 48,
+   "blanks": 23,
+   "blank_ratio": 0.4792,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总\n</CODE>\n<V:PASS>",
+   "code": "设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总",
+   "prompt": "求 1 到 12 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "0\n",
+   "expect": "78\n12\n0\n156\n24\n",
+   "semantic_ok": false,
+   "reference": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 13：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 总 为 \"\" / 设 总 为 12 / 设 总 为 总 减 总 / 打印 总 加 总 加 总",
+     "stdout_head": "0\n",
+     "expect_head": "78\n12\n0\n156\n24\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "8\n-12\n",
+    "code_head": "设 x 为 [20, 2, 8, 8, 8] / 打印 x[2] / 打印 x[2] 减 x[0]"
+   }
+  },
+  {
+   "id": "L1-10-03",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    45
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 48,
+   "blanks": 23,
+   "blank_ratio": 0.4792,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总\n</CODE>\n<V:PASS>",
+   "code": "设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总",
+   "prompt": "求 1 到 5 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "0\n",
+   "expect": "15\n5\n0\n30\n10\n",
+   "semantic_ok": false,
+   "reference": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 6：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 总 为 \"\" / 设 总 为 12 / 设 总 为 总 减 总 / 打印 总 加 总 加 总",
+     "stdout_head": "0\n",
+     "expect_head": "15\n5\n0\n30\n10\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "8\n-12\n",
+    "code_head": "设 x 为 [20, 2, 8, 8, 80] / 打印 x[2] / 打印 x[2] 减 x[0]"
+   }
+  },
+  {
+   "id": "L1-10-04",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    45
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 48,
+   "blanks": 23,
+   "blank_ratio": 0.4792,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总\n</CODE>\n<V:PASS>",
+   "code": "设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总",
+   "prompt": "求 1 到 14 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "0\n",
+   "expect": "105\n14\n0\n210\n28\n",
+   "semantic_ok": false,
+   "reference": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 15：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 总 为 \"\" / 设 总 为 12 / 设 总 为 总 减 总 / 打印 总 加 总 加 总",
+     "stdout_head": "0\n",
+     "expect_head": "105\n14\n0\n210\n28\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "8\n-12\n",
+    "code_head": "设 x 为 [20, 2, 8, 8, 8] / 打印 x[2] / 打印 x[2] 减 x[0]"
+   }
+  },
+  {
+   "id": "L1-10-05",
+   "level": "L1",
+   "category": "循环",
+   "structure_ok": true,
+   "truncated": false,
+   "counts_toward": true,
+   "natural_close": true,
+   "close_pos": [
+    45
+   ],
+   "empty_code": false,
+   "code_len": 42,
+   "tokens": 48,
+   "blanks": 23,
+   "blank_ratio": 0.4792,
+   "max_run": 1,
+   "has_vote": true,
+   "text": "\n<CODE>\n设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总\n</CODE>\n<V:PASS>",
+   "code": "设 总 为 \"\"\n设 总 为 12\n设 总 为 总 减 总\n打印 总 加 总 加 总",
+   "prompt": "求 1 到 8 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "0\n",
+   "expect": "36\n8\n0\n72\n16\n",
+   "semantic_ok": false,
+   "reference": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 9：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "",
+    "stdout_empty": false,
+    "primary_class": "answerable_constant_template",
+    "primary_class_zh": "题面有操作数·可跑但常量/模板化、忽略输入",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": false,
+     "check_error_head": "",
+     "code_head": "设 总 为 \"\" / 设 总 为 12 / 设 总 为 总 减 总 / 打印 总 加 总 加 总",
+     "stdout_head": "0\n",
+     "expect_head": "36\n8\n0\n72\n16\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "8\n-12\n",
+    "code_head": "设 x 为 [20, 2, 8, 8, 8] / 打印 x[2] / 打印 x[2] 减 x[0]"
+   }
+  },
+  {
+   "id": "L1-11-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 431,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  </CODE>\n",
+   "code": "设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：",
+   "prompt": "用两个函数求 [46, 35, 7, 33, 19, 53] 的最小值和最大值，并输出它们的差与乘积",
+   "check_pass": false,
+   "check_error": "_Timeout: checker exceeded 10s",
+   "check_stdout": null,
+   "expect": "7\n53\n46\n371\n",
+   "semantic_ok": false,
+   "reference": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [46, 35, 7, 33, 19, 53]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "timeout",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_timeout",
+    "primary_class_zh": "题面有操作数·480 截断且 checker 10s 超时",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "_Timeout: checker exceeded 10s",
+     "code_head": "设 甲 为 25 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为",
+     "stdout_head": "None",
+     "expect_head": "7\n53\n46\n371\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "18\n",
+    "code_head": "设 s 为 18 / 如果 s 大于 0 那么： /   打印 s / 否则： /   打印 0"
+   }
+  },
+  {
+   "id": "L1-11-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 431,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  </CODE>\n",
+   "code": "设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：",
+   "prompt": "用两个函数求 [53, 8, 31, 48, 29, 49] 的最小值和最大值，并输出它们的差与乘积",
+   "check_pass": false,
+   "check_error": "_Timeout: checker exceeded 10s",
+   "check_stdout": null,
+   "expect": "8\n53\n45\n424\n",
+   "semantic_ok": false,
+   "reference": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [53, 8, 31, 48, 29, 49]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "timeout",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_timeout",
+    "primary_class_zh": "题面有操作数·480 截断且 checker 10s 超时",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "_Timeout: checker exceeded 10s",
+     "code_head": "设 甲 为 25 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为",
+     "stdout_head": "None",
+     "expect_head": "8\n53\n45\n424\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "18\n",
+    "code_head": "设 s 为 18 / 如果 s 大于 0 那么： /   打印 s / 否则： /   如果 s 大于 s 那么： /     打印 s /   否则： /     打印 s"
+   }
+  },
+  {
+   "id": "L1-11-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 431,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  </CODE>\n",
+   "code": "设 甲 为 25\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：",
+   "prompt": "用两个函数求 [46, 29, 44, 8, 49, 16] 的最小值和最大值，并输出它们的差与乘积",
+   "check_pass": false,
+   "check_error": "_Timeout: checker exceeded 10s",
+   "check_stdout": null,
+   "expect": "8\n49\n41\n392\n",
+   "semantic_ok": false,
+   "reference": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [46, 29, 44, 8, 49, 16]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "timeout",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_timeout",
+    "primary_class_zh": "题面有操作数·480 截断且 checker 10s 超时",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "_Timeout: checker exceeded 10s",
+     "code_head": "设 甲 为 25 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为",
+     "stdout_head": "None",
+     "expect_head": "8\n49\n41\n392\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "38\n38\n",
+    "code_head": "设 s 为 [20, 20, 38, 88, 38, 38, 38] / 打印 s[2] / 打印 s[2]"
+   }
+  },
+  {
+   "id": "L1-11-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 431,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 18\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  </CODE>\n",
+   "code": "设 甲 为 18\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：",
+   "prompt": "用两个函数求 [50, 43, 14, 52, 43, 19] 的最小值和最大值，并输出它们的差与乘积",
+   "check_pass": false,
+   "check_error": "_Timeout: checker exceeded 10s",
+   "check_stdout": null,
+   "expect": "14\n52\n38\n728\n",
+   "semantic_ok": false,
+   "reference": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [50, 43, 14, 52, 43, 19]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "timeout",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_timeout",
+    "primary_class_zh": "题面有操作数·480 截断且 checker 10s 超时",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "_Timeout: checker exceeded 10s",
+     "code_head": "设 甲 为 18 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为",
+     "stdout_head": "None",
+     "expect_head": "14\n52\n38\n728\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "324\n",
+    "code_head": "设 s 为 18 / 如果 s 大于 0 那么： /   打印 s 乘 s / 否则： /   打印 0"
+   }
+  },
+  {
+   "id": "L1-11-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 431,
+   "tokens": 480,
+   "blanks": 222,
+   "blank_ratio": 0.4625,
+   "max_run": 2,
+   "has_vote": false,
+   "text": "\n<CODE>\n设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  </CODE>\n",
+   "code": "设 甲 为 20\n设 甲 为 15\n打印 甲 加 甲\n打印 甲 乘 甲\n打印 甲 乘 甲 减 甲\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 临 为 6\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：\n  打印 循\n  循 为 循 加 1\n设 循 为 0\n当 循 小于 4：",
+   "prompt": "用两个函数求 [29, 7, 10, 45, 50, 50] 的最小值和最大值，并输出它们的差与乘积",
+   "check_pass": false,
+   "check_error": "_Timeout: checker exceeded 10s",
+   "check_stdout": null,
+   "expect": "7\n50\n43\n350\n",
+   "semantic_ok": false,
+   "reference": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [29, 7, 10, 45, 50, 50]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+   "attribution": {
+    "prompt_has_operands": true,
+    "error_kind": "timeout",
+    "stdout_empty": false,
+    "primary_class": "answerable_truncated_timeout",
+    "primary_class_zh": "题面有操作数·480 截断且 checker 10s 超时",
+    "evidence": {
+     "check_pass": false,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "_Timeout: checker exceeded 10s",
+     "code_head": "设 甲 为 20 / 设 甲 为 15 / 打印 甲 加 甲 / 打印 甲 乘 甲 / 打印 甲 乘 甲 减 甲 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为 循 加 1 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 临 为 6 / 设 循 为 0 / 当 循 小于 4： /   打印 循 /   循 为",
+     "stdout_head": "None",
+     "expect_head": "7\n50\n43\n350\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": true,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "answerable_constant_template",
+    "check_stdout_head": "38\n38\n",
+    "code_head": "设 s 为 [20, 20, 38, 38, 38, 38, 38] / 打印 s[2] / 打印 s[2]"
+   }
+  },
+  {
+   "id": "L1-12-01",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 666,
+   "tokens": 480,
+   "blanks": 140,
+   "blank_ratio": 0.2917,
+   "max_run": 3,
+   "has_vote": false,
+   "text": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出</CODE>\n",
+   "code": "# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出",
+   "prompt": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "清单\n84\n索引\n64\n归档\n46\n97\n194\n97\n0\n",
+   "semantic_ok": false,
+   "reference": "设 名表 为 [\"清单\", \"索引\", \"归档\"]\n设 龄表 为 [42, 32, 23]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "prompt_missing_operands_truncated_check_pass",
+    "primary_class_zh": "题面缺操作数·480 截断但可跑",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "",
+     "code_head": "# 光明标准库 - - 模块 / # / # 用法： / #   从《创建》《创建》《》《》。 /  / 导出 计数。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML",
+     "stdout_head": "",
+     "expect_head": "清单\n84\n索引\n64\n归档\n46\n97\n194\n97\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_error",
+    "check_stdout_head": "None",
+    "code_head": "# 文体: - - - - - 创建与 导出 计数 为 计数 加 1 / 打印 计"
+   }
+  },
+  {
+   "id": "L1-12-02",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 666,
+   "tokens": 480,
+   "blanks": 140,
+   "blank_ratio": 0.2917,
+   "max_run": 3,
+   "has_vote": false,
+   "text": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出</CODE>\n",
+   "code": "# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出",
+   "prompt": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "备份\n50\n索引\n80\n草案\n82\n106\n212\n106\n0\n",
+   "semantic_ok": false,
+   "reference": "设 名表 为 [\"备份\", \"索引\", \"草案\"]\n设 龄表 为 [25, 40, 41]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "prompt_missing_operands_truncated_check_pass",
+    "primary_class_zh": "题面缺操作数·480 截断但可跑",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "",
+     "code_head": "# 光明标准库 - - 模块 / # / # 用法： / #   从《创建》《创建》《》《》。 /  / 导出 计数。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML",
+     "stdout_head": "",
+     "expect_head": "备份\n50\n索引\n80\n草案\n82\n106\n212\n106\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_error",
+    "check_stdout_head": "None",
+    "code_head": "# 文体: - - - - - 创建与 导出 计数 为 计数 加 1 / 打印 计"
+   }
+  },
+  {
+   "id": "L1-12-03",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 666,
+   "tokens": 480,
+   "blanks": 140,
+   "blank_ratio": 0.2917,
+   "max_run": 3,
+   "has_vote": false,
+   "text": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出</CODE>\n",
+   "code": "# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出",
+   "prompt": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "图纸\n64\n草案\n88\n清单\n50\n101\n202\n101\n0\n",
+   "semantic_ok": false,
+   "reference": "设 名表 为 [\"图纸\", \"草案\", \"清单\"]\n设 龄表 为 [32, 44, 25]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "prompt_missing_operands_truncated_check_pass",
+    "primary_class_zh": "题面缺操作数·480 截断但可跑",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "",
+     "code_head": "# 光明标准库 - - 模块 / # / # 用法： / #   从《创建》《创建》《》《》。 /  / 导出 计数。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML",
+     "stdout_head": "",
+     "expect_head": "图纸\n64\n草案\n88\n清单\n50\n101\n202\n101\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_error",
+    "check_stdout_head": "None",
+    "code_head": "# 文体: - - - - - 创建与 导出 计数 为 计数 加 1 / 打印 计"
+   }
+  },
+  {
+   "id": "L1-12-04",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 666,
+   "tokens": 480,
+   "blanks": 140,
+   "blank_ratio": 0.2917,
+   "max_run": 3,
+   "has_vote": false,
+   "text": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出</CODE>\n",
+   "code": "# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出",
+   "prompt": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "备份\n86\n图纸\n78\n清单\n88\n126\n252\n126\n0\n",
+   "semantic_ok": false,
+   "reference": "设 名表 为 [\"备份\", \"图纸\", \"清单\"]\n设 龄表 为 [43, 39, 44]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "prompt_missing_operands_truncated_check_pass",
+    "primary_class_zh": "题面缺操作数·480 截断但可跑",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "",
+     "code_head": "# 光明标准库 - - 模块 / # / # 用法： / #   从《创建》《创建》《》《》。 /  / 导出 计数。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML",
+     "stdout_head": "",
+     "expect_head": "备份\n86\n图纸\n78\n清单\n88\n126\n252\n126\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_error",
+    "check_stdout_head": "None",
+    "code_head": "# 文体: - - - - - 创建与 导出 计数 为 计数 加 1 / 打印 计"
+   }
+  },
+  {
+   "id": "L1-12-05",
+   "level": "L1",
+   "category": "列表遍历",
+   "structure_ok": true,
+   "truncated": true,
+   "counts_toward": false,
+   "natural_close": false,
+   "close_pos": [
+    478
+   ],
+   "empty_code": false,
+   "code_len": 666,
+   "tokens": 480,
+   "blanks": 140,
+   "blank_ratio": 0.2917,
+   "max_run": 3,
+   "has_vote": false,
+   "text": "\n<CODE>\n# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出</CODE>\n",
+   "code": "# 光明标准库 - - 模块\n#\n# 用法：\n#   从《创建》《创建》《》《》。\n\n导出 计数。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 HTTP获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出 XML获取。\n导出",
+   "prompt": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+   "check_pass": true,
+   "check_error": "",
+   "check_stdout": "",
+   "expect": "附录\n72\n图纸\n40\n索引\n50\n81\n162\n81\n0\n",
+   "semantic_ok": false,
+   "reference": "设 名表 为 [\"附录\", \"图纸\", \"索引\"]\n设 龄表 为 [36, 20, 25]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+   "attribution": {
+    "prompt_has_operands": false,
+    "error_kind": "",
+    "stdout_empty": true,
+    "primary_class": "prompt_missing_operands_truncated_check_pass",
+    "primary_class_zh": "题面缺操作数·480 截断但可跑",
+    "evidence": {
+     "check_pass": true,
+     "semantic_ok": false,
+     "truncated": true,
+     "check_error_head": "",
+     "code_head": "# 光明标准库 - - 模块 / # / # 用法： / #   从《创建》《创建》《》《》。 /  / 导出 计数。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 HTTP获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML获取。 / 导出 XML",
+     "stdout_head": "",
+     "expect_head": "附录\n72\n图纸\n40\n索引\n50\n81\n162\n81\n0\n"
+    }
+   },
+   "baseline_t1358": {
+    "check_pass": false,
+    "semantic_ok": false,
+    "truncated": false,
+    "primary_class": "prompt_missing_operands_error",
+    "check_stdout_head": "None",
+    "code_head": "# 文体: - - - - - 创建与 导出 计数 为 计数 加 1 / 打印 计"
+   }
+  }
+ ]
+}
