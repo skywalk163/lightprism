@@ -1,0 +1,419 @@
+{
+ "schema_version": 1,
+ "task": "T-1540",
+ "source_task": "T-1490",
+ "source_eval": {
+  "path": "reports/t1358_syn25c_g2_eval_2026-12.json",
+  "sha256": "263fcc78a5225a78f43a1a3b05431b687c79a17c3977cef52874d57783b0e16d"
+ },
+ "model_sha256": "8347fc97604b799ad95885ff90507896bd06f16852a6ff6a1d3a7520e7197052",
+ "data_sha256": "ecded0339bb1f5365939a65522bcf6df1e42378d33eed08757bac10018af88ad",
+ "g2": {
+  "L0_min": 51,
+  "L1_min": 15,
+  "L0_counts_toward": 47,
+  "L1_semantic_ok": 0,
+  "L0_pass": false,
+  "L1_pass": false,
+  "pass": false
+ },
+ "categories": {
+  "runtime_nameerror": {
+   "n": 25,
+   "ids": [
+    "L1-03-01",
+    "L1-03-02",
+    "L1-03-03",
+    "L1-03-04",
+    "L1-03-05",
+    "L1-05-01",
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05",
+    "L1-06-01",
+    "L1-06-02",
+    "L1-06-03",
+    "L1-06-04",
+    "L1-06-05",
+    "L1-07-01",
+    "L1-07-02",
+    "L1-07-03",
+    "L1-07-04",
+    "L1-07-05",
+    "L1-10-01",
+    "L1-10-02",
+    "L1-10-03",
+    "L1-10-04",
+    "L1-10-05"
+   ],
+   "groups": [
+    "L1-03",
+    "L1-05",
+    "L1-06",
+    "L1-07",
+    "L1-10"
+   ]
+  },
+  "truncated_parseerror": {
+   "n": 5,
+   "ids": [
+    "L1-08-01",
+    "L1-08-02",
+    "L1-08-03",
+    "L1-08-04",
+    "L1-08-05"
+   ],
+   "groups": [
+    "L1-08"
+   ]
+  },
+  "check_pass_template_reuse": {
+   "n": 21,
+   "ids": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-03",
+    "L1-01-04",
+    "L1-01-05",
+    "L1-04-01",
+    "L1-04-02",
+    "L1-04-03",
+    "L1-04-04",
+    "L1-04-05",
+    "L1-09-01",
+    "L1-09-02",
+    "L1-09-03",
+    "L1-09-04",
+    "L1-09-05",
+    "L1-11-04",
+    "L1-12-01",
+    "L1-12-02",
+    "L1-12-03",
+    "L1-12-04",
+    "L1-12-05"
+   ],
+   "groups": [
+    "L1-01",
+    "L1-04",
+    "L1-09",
+    "L1-11",
+    "L1-12"
+   ]
+  },
+  "check_pass_constant_output": {
+   "n": 9,
+   "ids": [
+    "L1-02-01",
+    "L1-02-02",
+    "L1-02-03",
+    "L1-02-04",
+    "L1-02-05",
+    "L1-11-01",
+    "L1-11-02",
+    "L1-11-03",
+    "L1-11-05"
+   ],
+   "groups": [
+    "L1-02",
+    "L1-11"
+   ]
+  },
+  "other": {
+   "n": 0,
+   "ids": []
+  }
+ },
+ "attribution_totals": {
+  "runtime_nameerror": 25,
+  "truncated_parseerror": 5,
+  "check_pass_template_reuse": 21,
+  "check_pass_constant_output": 9,
+  "other": 0
+ },
+ "attribution_total": 60,
+ "L1_groups": {
+  "L1-01": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    119
+   ],
+   "stdout_variants": [
+    "'265\\n48\\n217\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_reuse"
+  },
+  "L1-02": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    77
+   ],
+   "stdout_variants": [
+    "'1\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_constant_output"
+  },
+  "L1-03": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    103,
+    159
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '混算' is not defined",
+   "attribution": "runtime_nameerror"
+  },
+  "L1-04": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    230
+   ],
+   "stdout_variants": [
+    "'55\\n3\\n2\\n58\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_reuse"
+  },
+  "L1-05": {
+   "n": 5,
+   "category": "条件分支",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    133
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '序' is not defined",
+   "attribution": "runtime_nameerror"
+  },
+  "L1-06": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    103
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '混算' is not defined",
+   "attribution": "runtime_nameerror"
+  },
+  "L1-07": {
+   "n": 5,
+   "category": "字符串",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    54
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '词' is not defined",
+   "attribution": "runtime_nameerror"
+  },
+  "L1-08": {
+   "n": 5,
+   "category": "函数",
+   "check_pass": 0,
+   "truncated": 5,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {
+    "ParseError": 5
+   },
+   "code_lens": [
+    434
+   ],
+   "stdout_variants": [],
+   "sample_error": "ParseError: ",
+   "attribution": "truncated_parseerror"
+  },
+  "L1-09": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    179
+   ],
+   "stdout_variants": [
+    "'265\\n48\\n45\\n48\\n38\\n303\\n303\\n313\\n310\\n38\\n'",
+    "'264\\n48\\n48\\n44\\n48\\n38\\n302\\n302\\n312\\n308\\n38\\n'",
+    "'265\\n48\\n48\\n45\\n48\\n38\\n303\\n303\\n313\\n310\\n38\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_reuse"
+  },
+  "L1-10": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    78
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '数列' is not defined",
+   "attribution": "runtime_nameerror"
+  },
+  "L1-11": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 1,
+   "error_types": {},
+   "code_lens": [
+    35,
+    230
+   ],
+   "stdout_variants": [
+    "'36\\n36\\n'",
+    "'48\\n2\\n3\\n50\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_constant_output"
+  },
+  "L1-12": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    155
+   ],
+   "stdout_variants": [
+    "'阿工\\n56\\n阿工\\n70\\n阿工\\n70\\n98\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_reuse"
+  }
+ },
+ "keyword_counts": {
+  "L0_paragraph": 6,
+  "L0_traverse": 10,
+  "L1_paragraph": 25,
+  "L1_traverse": 21
+ },
+ "L0_detail": {
+  "n": 60,
+  "counts_toward": 47,
+  "truncated": 13,
+  "truncated_ids": [
+   "L0-01-02",
+   "L0-01-03",
+   "L0-01-05",
+   "L0-02-01",
+   "L0-02-02",
+   "L0-02-04",
+   "L0-06-05",
+   "L0-08-04",
+   "L0-08-05",
+   "L0-09-01",
+   "L0-09-02",
+   "L0-09-04",
+   "L0-09-05"
+  ],
+  "loop_ge100_ids": [
+   "L0-02-01",
+   "L0-02-02",
+   "L0-02-04"
+  ],
+  "empty_code": 0,
+  "blank_ratio_mean": 0.478
+ },
+ "L1_detail": {
+  "n": 60,
+  "semantic_ok": 0,
+  "check_pass": 30,
+  "truncated": 5,
+  "check_timeout": 0,
+  "counts_toward": 55,
+  "blank_ratio_mean": 0.436
+ },
+ "data_alignment_evidence": {
+  "measured_on": "C500 2026-12-30",
+  "rows_total": 35325,
+  "aligned_short_rows": 8831,
+  "decoupled_long_rows": 26494,
+  "aligned_row_share": 0.249993,
+  "aligned_chars": 1646985,
+  "decoupled_chars": 27041129,
+  "aligned_char_share": 0.0574,
+  "decoupled_numeric_overlap_rows": 47,
+  "decoupled_numeric_overlap_rate": 0.001774,
+  "method": "T-1490 translation_tasks.jsonl 逐行 render_translation_sequence(prompt_style='task') 后统计字符量；长池 instruction 去掉『（示例 N）』后数字与 light 代码数字交集；合成短解 8,831 行为 prompt-代码操作数对齐样本"
+ },
+ "audit_cross_check": {
+  "audit_output_sha256": "ecded0339bb1f5365939a65522bcf6df1e42378d33eed08757bac10018af88ad",
+  "audit_short_rows": 8831,
+  "audit_long_rows": 26494,
+  "assert_aligned_chars_plus_decoupled": 28688114
+ }
+}
