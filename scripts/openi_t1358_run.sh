@@ -37,7 +37,11 @@ say "python=$PY ($("$PY" -V 2>&1))"
 # ---- 1) c2net 路径 ----------------------------------------------------------
 # 注意：c2net.context.prepare() 会向 stdout 打印 ASCII banner；直接 eval 会把 banner 当 shell 命令执行，
 # 导致 eval 语法错误、C2_* 全部落空。这里把 prepare 的 stdout 重定向到 stderr，只让 stdout 输出路径行。
-C2_ENV="$("$PY" - <<'PYEOF'
+C2_CODE=""
+C2_DATA=""
+C2_OUT=""
+if [ -z "${LP_DATA_ROOT:-}" ]; then
+  C2_ENV="$("$PY" - <<'PYEOF'
 import contextlib
 import shlex
 import sys
@@ -56,7 +60,10 @@ for key, value in (("C2_CODE", code), ("C2_DATA", data), ("C2_OUT", out)):
     print("%s=%s" % (key, shlex.quote(str(value))))
 PYEOF
 )" || C2_ENV=""
-eval "$C2_ENV"
+  eval "$C2_ENV"
+else
+  say "LP_DATA_ROOT=$LP_DATA_ROOT（本地模式：跳过 c2net）"
+fi
 
 ROOT="${LP_ROOT:-${C2_CODE:-/code}/lightprism}"
 [ -d "$ROOT" ] || ROOT="${C2_CODE:-/code}"
@@ -82,48 +89,33 @@ else
   exit 2
 fi
 
-DATA_ROOT="${C2_DATA:-/tmp/data}"
-say "dataset_path roots:"
-ls -la "$DATA_ROOT" 2>/dev/null | head -20
-
-# 找到数据集里的 translation_tasks.jsonl.gz 与 model_fp16_nop_small 分片（递归找，-L 兼容挂载软链）
-TGZ="$(find -L "$DATA_ROOT" -name 'translation_tasks.jsonl.gz' 2>/dev/null | head -1)"
-PARTS_DIR="$(find -L "$DATA_ROOT" -type d -name 'model_fp16_nop_small' 2>/dev/null | head -1)"
-[ -n "$TGZ" ] || { say "translation_tasks.jsonl.gz not found under $DATA_ROOT"; find -L "$DATA_ROOT" -maxdepth 3 2>/dev/null | head -30; exit 3; }
-say "TGZ=$TGZ PARTS_DIR=$PARTS_DIR"
-
 WORK="${LP_WORK:-/tmp/t1358_work}"
-OUT_ART="${C2_OUT:-$WORK/artifacts}"
+OUT_ART="${LP_OUT_ART:-${C2_OUT:-$WORK/artifacts}}"
 mkdir -p "$WORK/data" "$WORK/out" "$OUT_ART"
-if [ -n "${C2_OUT:-}" ]; then
-  rm -f "$C2_OUT/model_SYN.pt" "$C2_OUT/guard_L0_480_n0.json" "$C2_OUT/train.log" "$C2_OUT/eval.log" "$C2_OUT/train_log.json"
-fi
-DATA_DIR="$WORK/data/short25"
-mkdir -p "$DATA_DIR"
-if [ ! -s "$DATA_DIR/translation_tasks.jsonl" ]; then
-  gunzip -c "$TGZ" > "$DATA_DIR/translation_tasks.jsonl.tmp" && mv "$DATA_DIR/translation_tasks.jsonl.tmp" "$DATA_DIR/translation_tasks.jsonl" \
-    || { say "gunzip failed"; rm -f "$DATA_DIR/translation_tasks.jsonl.tmp"; exit 3; }
-fi
-say "data rows: $(wc -l < "$DATA_DIR/translation_tasks.jsonl")"
-if [ ! -f "$DATA_DIR/decisions.jsonl" ]; then
-  # OpenI 数据集只上传了 translation_tasks.jsonl.gz；SCNet S3 口径还带 241 条 decisions.jsonl（同 data/unified）
-  DEC_SRC="$(find -L "$DATA_ROOT" -name 'decisions.jsonl' 2>/dev/null | head -1)"
-  if [ -z "$DEC_SRC" ] && [ -f "$ROOT/data/unified/decisions.jsonl" ]; then
-    DEC_SRC="$ROOT/data/unified/decisions.jsonl"
-  fi
-  if [ -n "$DEC_SRC" ]; then
-    cp -f "$DEC_SRC" "$DATA_DIR/decisions.jsonl" || { say "copy decisions failed"; exit 3; }
-    say "decisions.jsonl 从 $DEC_SRC 补齐（SCNet S3 同源）"
-  else
-    say "WARN: decisions.jsonl 缺失，训练数据将少 241 条决策样本（与 S3 口径不一致）"
-  fi
-fi
-say "decisions rows: $(wc -l < "$DATA_DIR/decisions.jsonl" 2>/dev/null || echo 0)"
+rm -f "$OUT_ART/model_SYN.pt" "$OUT_ART/guard_L0_480_n0.json" "$OUT_ART/train.log" "$OUT_ART/eval.log" "$OUT_ART/train_log.json"
 
-RESUME="$WORK/model_fp16_nop.pt"
-if [ ! -s "$RESUME" ]; then
-  [ -n "$PARTS_DIR" ] || { say "no model_fp16_nop_small dir under $DATA_ROOT"; exit 3; }
-  "$PY" - "$PARTS_DIR" "$RESUME" <<'PYEOF' || { say "concat parts failed"; exit 3; }
+DATA_ROOT="${LP_DATA_ROOT:-${C2_DATA:-/tmp/data}}"
+say "data root: $DATA_ROOT"
+if [ -n "${LP_DATA_ROOT:-}" ] && [ -f "$LP_DATA_ROOT/translation_tasks.jsonl" ]; then
+  # 本地/C500 直跑：目录里已有 translation_tasks.jsonl 与 model_fp16_nop.pt
+  DATA_DIR="$DATA_ROOT"
+  RESUME="${LP_RESUME:-$DATA_ROOT/model_fp16_nop.pt}"
+else
+  # OpenI c2net 数据集：递归找 translation_tasks.jsonl.gz 与 model_fp16_nop_small 分片（-L 兼容软链）
+  TGZ="$(find -L "$DATA_ROOT" -name 'translation_tasks.jsonl.gz' 2>/dev/null | head -1)"
+  PARTS_DIR="$(find -L "$DATA_ROOT" -type d -name 'model_fp16_nop_small' 2>/dev/null | head -1)"
+  [ -n "$TGZ" ] || { say "translation_tasks.jsonl.gz not found under $DATA_ROOT"; find -L "$DATA_ROOT" -maxdepth 3 2>/dev/null | head -30; exit 3; }
+  say "TGZ=$TGZ PARTS_DIR=$PARTS_DIR"
+  DATA_DIR="$WORK/data/short25"
+  mkdir -p "$DATA_DIR"
+  if [ ! -s "$DATA_DIR/translation_tasks.jsonl" ]; then
+    gunzip -c "$TGZ" > "$DATA_DIR/translation_tasks.jsonl.tmp" && mv "$DATA_DIR/translation_tasks.jsonl.tmp" "$DATA_DIR/translation_tasks.jsonl" \
+      || { say "gunzip failed"; rm -f "$DATA_DIR/translation_tasks.jsonl.tmp"; exit 3; }
+  fi
+  RESUME="${LP_RESUME:-$WORK/model_fp16_nop.pt}"
+  if [ -z "${LP_RESUME:-}" ] && [ ! -s "$RESUME" ]; then
+    [ -n "$PARTS_DIR" ] || { say "no model_fp16_nop_small dir under $DATA_ROOT"; exit 3; }
+    "$PY" - "$PARTS_DIR" "$RESUME" <<'PYEOF' || { say "concat parts failed"; exit 3; }
 import pathlib
 import shutil
 import sys
@@ -143,8 +135,27 @@ with tmp.open("wb") as w:
 tmp.replace(out)
 print("[t1358-openi] concat bytes=%d" % out.stat().st_size, flush=True)
 PYEOF
+  fi
 fi
-[ -s "$RESUME" ] || { say "MISSING resume ckpt (需要 523MB base 权重，禁止从零训练)"; exit 3; }
+
+say "DATA_DIR=$DATA_DIR RESUME=$RESUME"
+[ -s "$DATA_DIR/translation_tasks.jsonl" ] || { say "missing translation_tasks.jsonl in $DATA_DIR"; exit 3; }
+say "data rows: $(wc -l < "$DATA_DIR/translation_tasks.jsonl")"
+if [ ! -f "$DATA_DIR/decisions.jsonl" ]; then
+  # OpenI 数据集只上传了 translation_tasks.jsonl.gz；SCNet S3 口径还带 241 条 decisions.jsonl（同 data/unified）
+  DEC_SRC="$(find -L "$DATA_ROOT" -name 'decisions.jsonl' 2>/dev/null | head -1)"
+  if [ -z "$DEC_SRC" ] && [ -f "$ROOT/data/unified/decisions.jsonl" ]; then
+    DEC_SRC="$ROOT/data/unified/decisions.jsonl"
+  fi
+  if [ -n "$DEC_SRC" ]; then
+    cp -f "$DEC_SRC" "$DATA_DIR/decisions.jsonl" || { say "copy decisions failed"; exit 3; }
+    say "decisions.jsonl 从 $DEC_SRC 补齐（SCNet S3 同源）"
+  else
+    say "WARN: decisions.jsonl 缺失，训练数据将少 241 条决策样本（与 S3 口径不一致）"
+  fi
+fi
+say "decisions rows: $(wc -l < "$DATA_DIR/decisions.jsonl" 2>/dev/null || echo 0)"
+[ -s "$RESUME" ] || { say "MISSING resume ckpt $RESUME (需要 523MB base 权重，禁止从零训练)"; exit 3; }
 say "resume ckpt bytes: $(stat -c%s "$RESUME")"
 
 # ---- 2) 步数 / token 口径 ---------------------------------------------------
