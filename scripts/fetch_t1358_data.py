@@ -23,11 +23,17 @@ import json
 import os
 import shutil
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
 DATASET = "skywalk163/lp-t1358-short25-data2"
-BASE = "https://openi.pcl.ac.cn/api/v1/dataset"
+# 本环境访问 https 会 TLSV1_ALERT_INTERNAL_ERROR，实测 http 可用；先 https，失败自动降级 http。
+BASES = (
+    "https://openi.pcl.ac.cn/api/v1/dataset",
+    "http://openi.pcl.ac.cn/api/v1/dataset",
+)
+_ACTIVE_BASE = None
 UA = {"User-Agent": "curl/8"}
 GZ_SHA = "8f663a4c217739c949924f96b26b2fca677d5630e64d1a53188fc1efa84c2530"
 PT_SHA = "c5ec3971bba8981716944e17aafaf27e688e07de125ac77c98ecff819cda055c"
@@ -35,10 +41,27 @@ PT_BYTES = 523395516
 ROWS = 35325
 
 
+def _open(path, timeout):
+    global _ACTIVE_BASE
+    order = [b for b in BASES if b == _ACTIVE_BASE] + [b for b in BASES if b != _ACTIVE_BASE]
+    last = None
+    for base in order:
+        req = urllib.request.Request(base + path, headers=UA)
+        try:
+            r = urllib.request.urlopen(req, timeout=timeout)
+            if _ACTIVE_BASE != base:
+                print(f"[fetch] using {base}", file=sys.stderr, flush=True)
+                _ACTIVE_BASE = base
+            return r
+        except urllib.error.URLError as exc:
+            last = exc
+            print(f"[fetch] {base} failed: {exc}", file=sys.stderr, flush=True)
+    raise last
+
+
 def list_files(parent=""):
     q = urllib.parse.urlencode({"dataset_name": DATASET, "parent_dir": parent, "page_size": 100})
-    req = urllib.request.Request(f"{BASE}/files?{q}", headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with _open(f"/files?{q}", timeout=60) as r:
         d = json.load(r)
     if d.get("code") != 0:
         raise RuntimeError(f"list failed: {d}")
@@ -47,10 +70,9 @@ def list_files(parent=""):
 
 def download(name, parent, dst):
     q = urllib.parse.urlencode({"dataset_name": DATASET, "file_name": name, "parent_dir": parent})
-    url = f"{BASE}/file?{q}"
     tmp = dst + ".part"
     n = 0
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600) as r, open(tmp, "wb") as f:
+    with _open(f"/file?{q}", timeout=600) as r, open(tmp, "wb") as f:
         while True:
             chunk = r.read(8 * 1024 * 1024)
             if not chunk:
