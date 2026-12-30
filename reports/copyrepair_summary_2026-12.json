@@ -1,0 +1,179 @@
+{
+ "task": "T-1727",
+ "title": "CopyCurriculum 复验与修复混采（COPYFT2 / COPYREPAIR）",
+ "COPYFT2": {
+  "init": "COPYFT(step 4581)",
+  "data": "C3 full 35,325",
+  "loss": {
+   "steps": 306,
+   "first": 0.15579,
+   "last": 0.13569,
+   "mean": 0.14691,
+   "min": 0.12367,
+   "max": 0.18589,
+   "last50_mean": 0.13737,
+   "trainer_elapsed_s": 2662.77
+  },
+  "eval": {
+   "L0_counts_toward": 60,
+   "L0_truncated_ids": [],
+   "L1_semantic_ok": 13,
+   "L1_check_pass": 54,
+   "L1_timeout": 0,
+   "g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": false,
+    "pass": false
+   },
+   "model_sha256": "6a14f4936d30e3f67f17c62ae00e712c29f2862fda3b2404ecf97247b6034300",
+   "groups": {
+    "L1-01": {
+     "semantic_ok": 1,
+     "check_pass": 4
+    },
+    "L1-02": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-03": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-04": {
+     "semantic_ok": 0,
+     "check_pass": 2
+    },
+    "L1-05": {
+     "semantic_ok": 3,
+     "check_pass": 4
+    },
+    "L1-06": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-07": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-08": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-09": {
+     "semantic_ok": 3,
+     "check_pass": 5
+    },
+    "L1-10": {
+     "semantic_ok": 3,
+     "check_pass": 5
+    },
+    "L1-11": {
+     "semantic_ok": 3,
+     "check_pass": 4
+    },
+    "L1-12": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    }
+   }
+  }
+ },
+ "COPYREPAIR": {
+  "init": "COPYFT2(step 4887)",
+  "data": "C3 full + repair_copy(reverse 12k + triple 8k) 55,325 rows sha c9efaa8c34fbdffe6329c766e18229361ddbf4986b4234c6d92867f7013aadf6",
+  "loss": {
+   "steps": 306,
+   "first": 0.36314,
+   "last": 0.15126,
+   "mean": 0.15758,
+   "min": 0.13684,
+   "max": 0.36314,
+   "last50_mean": 0.15088,
+   "trainer_elapsed_s": 2750.07
+  },
+  "eval": {
+   "L0_counts_toward": 59,
+   "L0_truncated_ids": [
+    "L0-08-04"
+   ],
+   "L1_semantic_ok": 16,
+   "L1_check_pass": 43,
+   "L1_timeout": 0,
+   "g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": true,
+    "pass": true
+   },
+   "model_sha256": "7b0aefea83c199026d6318150d795b969c233d172feaebfae2b140b346a27b91",
+   "groups": {
+    "L1-01": {
+     "semantic_ok": 2,
+     "check_pass": 4
+    },
+    "L1-02": {
+     "semantic_ok": 0,
+     "check_pass": 0
+    },
+    "L1-03": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-04": {
+     "semantic_ok": 1,
+     "check_pass": 3
+    },
+    "L1-05": {
+     "semantic_ok": 3,
+     "check_pass": 5
+    },
+    "L1-06": {
+     "semantic_ok": 0,
+     "check_pass": 0
+    },
+    "L1-07": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    },
+    "L1-08": {
+     "semantic_ok": 0,
+     "check_pass": 4
+    },
+    "L1-09": {
+     "semantic_ok": 1,
+     "check_pass": 2
+    },
+    "L1-10": {
+     "semantic_ok": 5,
+     "check_pass": 5
+    },
+    "L1-11": {
+     "semantic_ok": 4,
+     "check_pass": 5
+    },
+    "L1-12": {
+     "semantic_ok": 0,
+     "check_pass": 5
+    }
+   }
+  }
+ },
+ "best": {
+  "COPYFT": {
+   "L0": 60,
+   "L1_semantic": 15,
+   "L1_check_pass": 52,
+   "model_sha256": "86b4ce3f6e823d698132e77d0d53419300918fcf9b178f909c9178fb428c2170"
+  },
+  "COPYREPAIR": {
+   "L0": 59,
+   "L1_semantic": 16,
+   "L1_check_pass": 43,
+   "model_sha256": "7b0aefea83c199026d6318150d795b969c233d172feaebfae2b140b346a27b91"
+  }
+ },
+ "conclusion": "复制课程方向可复验：COPYFT 与 COPYREPAIR 均 G2 PASS；COPYFT2 继续同分布微调掉到 13/60（L1-09 升至 3/5 但其他组回落）；COPYREPAIR 混入倒序/三数复制修复集后 L1-09 1/5、L1-11 4/5，semantic 提升至 16/60，L0 59/60，G2 PASS。"
+}
