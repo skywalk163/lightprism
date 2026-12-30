@@ -1,0 +1,201 @@
+T-1726 COPYFT C3+copy-curriculum C500 training log bundle (--literal-loss-weight 1.0 --copy-loss-weight 1.0 --no-loss-mask)
+
+===== copyft_train_meta.json =====
+{
+ "task": "T-1726",
+ "name": "COPYFT",
+ "start_iso": "2026-12-31T04:23:34+08:00",
+ "start_epoch": 1798662214.23342,
+ "data_sha256": "eb4fcf4bc82d19d6c0ec3a774b70989cc4a79533ce99c22706b53fde68de94d4",
+ "ckpt_sha256": "787bc95b18a0e79ec1ce1457d543093edc2be5e470f94203fa13d29d6d4e3483",
+ "base_step": 4275,
+ "decisions_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+ "data_rows": 35325,
+ "decisions_rows": 241,
+ "trainer_sha256": "36db7be44b3ce589e5a015a8945c4cba63a69f77cd0c3859ba81e38525663aee",
+ "literal_loss_weight": 1.0,
+ "copy_loss_weight": 1.0,
+ "loss_mask": false,
+ "data_path": "/home/lightprism/c3data_work/data/c3data/translation_tasks.jsonl",
+ "data_dir": "/home/lightprism/c3data_work/data/c3data",
+ "resume": "/home/lightprism/exp_work/out/COPYCUR2/model.pt",
+ "out_dir": "/home/lightprism/exp_work/out/COPYFT",
+ "command": [
+  "/opt/conda/bin/python",
+  "-m",
+  "lightprism.demo.train_demo",
+  "--config",
+  "configs/300m.json",
+  "--steps",
+  "4581",
+  "--seq-len",
+  "1024",
+  "--batch-size",
+  "4",
+  "--grad-accum",
+  "16",
+  "--data-dir",
+  "/home/lightprism/c3data_work/data/c3data",
+  "--out-dir",
+  "/home/lightprism/exp_work/out/COPYFT",
+  "--resume",
+  "/home/lightprism/exp_work/out/COPYCUR2/model.pt",
+  "--prompt-style",
+  "task",
+  "--structure-weight",
+  "0.3",
+  "--no-loss-mask",
+  "--literal-loss-weight",
+  "1.0",
+  "--copy-loss-weight",
+  "1.0",
+  "--device",
+  "cuda",
+  "--amp",
+  "auto",
+  "--activation-checkpointing",
+  "--lr",
+  "3e-4",
+  "--warmup",
+  "0",
+  "--seed",
+  "20261112",
+  "--log-every",
+  "25",
+  "--eval-every",
+  "0",
+  "--keep-best",
+  "0",
+  "--keep-last",
+  "1"
+ ]
+}
+===== copyft_train.log =====
+[runtime] 设备 cuda:0 · 后端 NVIDIA CUDA · MetaX C500 64GB cc=8.0 · AMP bf16
+[runtime] 激活重算：已包裹 20 层
+[resume] 从 /home/lightprism/exp_work/out/COPYCUR2/model.pt 恢复：step=4275 cursor={'epoch': 15, 'pos': 64} best_val=None
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:5991: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:725.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+/opt/conda/lib/python3.12/site-packages/torch/autograd/graph.py:829: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:183.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+{"step": 4300, "loss": 1.28479, "lr": 3.262e-05, "elapsed_s": 228.91, "grad_norm": 0.493, "tok_per_s": 447.3, "token_loss": {"code": {"n": 4096, "loss": 1.35449}}}
+{"step": 4325, "loss": 0.56694, "lr": 3.218e-05, "elapsed_s": 459.37, "grad_norm": 0.2873, "tok_per_s": 445.8, "token_loss": {"code": {"n": 4096, "loss": 0.61702}}}
+{"step": 4350, "loss": 0.34335, "lr": 3.177e-05, "elapsed_s": 689.44, "grad_norm": 0.22, "tok_per_s": 445.6, "token_loss": {"code": {"n": 4096, "loss": 0.38571}}}
+{"step": 4375, "loss": 0.27615, "lr": 3.141e-05, "elapsed_s": 921.26, "grad_norm": 0.2053, "tok_per_s": 444.6, "token_loss": {"code": {"n": 4096, "loss": 0.28049}}}
+{"step": 4400, "loss": 0.22194, "lr": 3.109e-05, "elapsed_s": 1152.26, "grad_norm": 0.1726, "tok_per_s": 444.3, "token_loss": {"code": {"n": 4096, "loss": 0.2138}}}
+{"step": 4425, "loss": 0.19866, "lr": 3.081e-05, "elapsed_s": 1382.16, "grad_norm": 0.1546, "tok_per_s": 444.5, "token_loss": {"code": {"n": 4096, "loss": 0.2026}}}
+{"step": 4450, "loss": 0.18821, "lr": 3.058e-05, "elapsed_s": 1602.39, "grad_norm": 0.1504, "tok_per_s": 447.3, "token_loss": {"code": {"n": 4096, "loss": 0.17903}}}
+{"step": 4475, "loss": 0.18629, "lr": 3.038e-05, "elapsed_s": 1822.86, "grad_norm": 0.1289, "tok_per_s": 449.4, "token_loss": {"code": {"n": 4096, "loss": 0.21983}}}
+{"step": 4500, "loss": 0.17583, "lr": 3.022e-05, "elapsed_s": 2042.29, "grad_norm": 0.1594, "tok_per_s": 451.3, "token_loss": {"code": {"n": 4096, "loss": 0.29362}}}
+{"step": 4525, "loss": 0.16063, "lr": 3.011e-05, "elapsed_s": 2262.26, "grad_norm": 0.1051, "tok_per_s": 452.6, "token_loss": {"code": {"n": 4096, "loss": 0.1727}}}
+{"step": 4550, "loss": 0.1823, "lr": 3.003e-05, "elapsed_s": 2482.81, "grad_norm": 0.1084, "tok_per_s": 453.7, "token_loss": {"code": {"n": 4096, "loss": 0.14876}}}
+{"step": 4575, "loss": 0.15025, "lr": 3e-05, "elapsed_s": 2702.71, "grad_norm": 0.1056, "tok_per_s": 454.7, "token_loss": {"code": {"n": 4096, "loss": 0.15598}}}
+{
+  "summary": {
+    "steps": 4581,
+    "step_count": 4581,
+    "resumed_from": "/home/lightprism/exp_work/out/COPYCUR2/model.pt",
+    "final_loss": 0.16046,
+    "first_loss": 34.53222,
+    "best_val_loss": null,
+    "best_val_step": null,
+    "overfit_step": null,
+    "val_history": [],
+    "tokens_seen": 18763776,
+    "params": 257207808,
+    "params_non_embedding": 253013504,
+    "vocab_size": 4096,
+    "device": "cuda:0",
+    "amp": "bf16",
+    "world_size": 1,
+    "dist_backend": "",
+    "loss_mask": false,
+    "structure_weight": 0.3,
+    "peak_mem_mb": 5622.0,
+    "elapsed_s": 2758.15,
+    "dataset": {
+      "data_dir": "/home/lightprism/c3data_work/data/c3data",
+      "corpus_source": "light_root",
+      "corpus_files": 0,
+      "corpus_files_skipped": 392,
+      "skipped_paths": [
+        "antlrparser/modules/data_models.light",
+        "antlrparser/modules/math_utils.light",
+        "antlrparser/modules/string_utils.light",
+        "antlrparser/self_hosted/ast.light",
+        "antlrparser/self_hosted/bootstrap_test.light",
+        "antlrparser/self_hosted/interpreter.light",
+        "antlrparser/self_hosted/llvm_codegen.light",
+        "antlrparser/self_hosted/parser.light",
+        "antlrparser/self_hosted/simple_test.light",
+        "antlrparser/self_hosted/stdlib.light"
+      ],
+      "train_files": 0,
+      "val_files": 0,
+      "sample_counts": {
+        "sft": 363,
+        "light_only": 35325,
+        "decision": 241
+      },
+      "sample_repeats": {
+        "sft": 363,
+        "light_only": 35325,
+        "decision": 241
+      },
+      "corpus_tokens": 0,
+      "sample_tokens": 5599993,
+      "train_blocks": 5468,
+      "val_blocks": 2,
+      "train_tokens": 5599232,
+      "val_tokens": 2048,
+      "control_tokens": 181101,
+      "decision_tokens": 1456,
+      "validation_tokens": 35929,
+      "unk_tokens": 12117,
+      "control_ratio": 0.03234,
+      "decision_ratio": 0.00026,
+      "unk_ratio": 0.002164,
+      "control_weight": 0.35,
+      "loss_mask": false,
+      "structure_weight": 0.3,
+      "literal_loss_weight": 1.0,
+      "literal_tokens": 0,
+      "literal_token_ratio": 0.0,
+      "copy_loss_weight": 1.0,
+      "copy_literal_tokens": 0,
+      "copy_literal_token_ratio": 0.0,
+      "prompt_style": "task",
+      "masked_prompt_tokens": 0,
+      "keep_last": 1,
+      "keep_best": 0,
+      "raw_sample_tokens": 5602651,
+      "raw_total_tokens": 5602651,
+      "raw_control_tokens": 181101,
+      "raw_decision_tokens": 1456,
+      "raw_validation_tokens": 35929,
+      "raw_control_ratio": 0.032324,
+      "raw_decision_ratio": 0.00026,
+      "seq_len": 1024,
+      "val_ratio": 0.05,
+      "split_seed": 20261112
+    }
+  },
+  "checkpoint": "/home/lightprism/exp_work/out/COPYFT/model.pt"
+}
+
+===== copyft_eval_driver.log =====
+COPYFT G2 eval: loading model /home/lightprism/exp_work/out/COPYFT/model.pt
+data_sha256 eb4fcf4bc82d19d6c0ec3a774b70989cc4a79533ce99c22706b53fde68de94d4
+tasks L0=60 L1=60 model_sha256=86b4ce3f6e823d698132e77d0d53419300918fcf9b178f909c9178fb428c2170
+checker available: True 
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:5991: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:725.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+  L0 15/60 35s
+  L0 30/60 64s
+  L0 45/60 78s
+  L0 60/60 97s
+  L1 15/60 150s
+  L1 30/60 213s
+  L1 45/60 265s
+  L1 60/60 310s
+DONE {"L0": {"n": 60, "counts_toward": 60, "natural_close": 60, "truncated": 0, "loop_ge100": 0, "empty_code": 0, "blank_ratio_mean": 0.4434}, "L1": {"n": 60, "counts_toward": 60, "natural_close": 60, "truncated": 0, "loop_ge100": 0, "empty_code": 0, "blank_ratio_mean": 0.4306, "check_pass": 52, "semantic_ok": 15, "semantic_rate": 0.25, "check_timeout": 0}, "g2": {"L0_min": 51, "L1_min": 15, "L0_pass": true, "L1_pass": true, "pass": true}, "elapsed_s": 309.5}

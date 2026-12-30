@@ -1,0 +1,325 @@
+{
+ "task": "T-1726",
+ "title": "CopyCurriculum 方向探索：复制课程 + C3 全量微调（G2 PASS）",
+ "base_ckpt": {
+  "path": "/home/lightprism/t1358_data/model_fp16_nop.pt",
+  "step": 3663,
+  "sha256": "c5ec3971bba8981716944e17aafaf27e688e07de125ac77c98ecff819cda055c"
+ },
+ "data": {
+  "c3_sha256": "eb4fcf4bc82d19d6c0ec3a774b70989cc4a79533ce99c22706b53fde68de94d4",
+  "copy_curriculum_rows": 39000,
+  "copy_curriculum_sha256": "4c4e096710eaaa7c953fbafcfb1028a633ef9f382668a94877e3e219a5784f8e",
+  "c3t_only_rows": 5887,
+  "c3t_only_sha": "4b2db1b22ab7be15200caac1c68df242e655f55cb0ce5e601438ab17c616da6f",
+  "c3t_large_rows": 12500,
+  "c3t_large_sha": "2023dbc1d286f30eca3686f443aa09e0baef62e1f2c71c444fff9d5d1a7fa657"
+ },
+ "runs": {
+  "C3TONLY": {
+   "data": "c3t_only",
+   "rows": 5887,
+   "loss": {
+    "steps": 306,
+    "first": 3.16334,
+    "last": 0.19016,
+    "mean": 0.40553,
+    "min": 0.15313,
+    "max": 3.16334,
+    "last50_mean": 0.1921,
+    "trainer_elapsed_s": 2720.39
+   },
+   "eval": {
+    "L0_counts_toward": 60,
+    "L0_truncated": 0,
+    "L1_semantic_ok": 0,
+    "L1_check_pass": 58,
+    "L1_timeout": 0,
+    "g2_pass": false,
+    "model_sha256": "0442926e464e0a97eec6cf0fafe9e8d6242369282f6066261b22d1a990fab7b6",
+    "groups": {
+     "L1-01": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-02": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-03": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-04": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-05": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-06": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-07": {
+      "semantic_ok": 0,
+      "check_pass": 3,
+      "n": 5
+     },
+     "L1-08": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-09": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-10": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-11": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-12": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     }
+    }
+   }
+  },
+  "C3TLARGE": {
+   "data": "c3t_large",
+   "rows": 12500,
+   "loss": {
+    "steps": 306,
+    "first": 3.00207,
+    "last": 0.17313,
+    "mean": 0.37227,
+    "min": 0.16268,
+    "max": 3.00207,
+    "last50_mean": 0.19915,
+    "trainer_elapsed_s": 2942.37
+   },
+   "eval": {
+    "L0_counts_toward": 59,
+    "L0_truncated": 1,
+    "L1_semantic_ok": 1,
+    "L1_check_pass": 57,
+    "L1_timeout": 0,
+    "g2_pass": false,
+    "model_sha256": "c3b10ce0a0106e783d42aab0f13a5cdc46c609f21d1f47cc9f7b8a3df1a46b00",
+    "groups": {
+     "L1-01": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-02": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-03": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-04": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-05": {
+      "semantic_ok": 1,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-06": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-07": {
+      "semantic_ok": 0,
+      "check_pass": 2,
+      "n": 5
+     },
+     "L1-08": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-09": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-10": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-11": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-12": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     }
+    }
+   }
+  },
+  "COPYCUR": {
+   "data": "copy_curriculum",
+   "rows": 39000,
+   "init": "base",
+   "loss": {
+    "steps": 306,
+    "first": 3.44096,
+    "last": 0.32109,
+    "mean": 0.53814,
+    "min": 0.30064,
+    "max": 3.44096,
+    "last50_mean": 0.37003,
+    "trainer_elapsed_s": 2839.26
+   },
+   "probe": {
+    "cases": 7,
+    "raw_probe_ok": 0,
+    "sample_codes": [
+     "设 样本 为 [56, 46, 56, 59, 19, 19]\n遍历 项 在 样本：\n  打印 项",
+     "设 样本 为 [5, 56, 50, 60, 60, 50]\n遍历 项 在 样本：\n  打印 项",
+     "设 样本 为 [56, 51, 5, 19, 19, 59]\n遍历 项 在 样本：\n  打印 项"
+    ]
+   }
+  },
+  "COPYCUR2": {
+   "data": "copy_curriculum",
+   "rows": 39000,
+   "init": "COPYCUR(step 3969)",
+   "loss": {
+    "steps": 306,
+    "first": 0.31844,
+    "last": 0.22898,
+    "mean": 0.23521,
+    "min": 0.18271,
+    "max": 0.3481,
+    "last50_mean": 0.21922,
+    "trainer_elapsed_s": 2814.15
+   },
+   "probe": {
+    "cases": 7,
+    "raw_probe_ok": 2,
+    "sample_codes": [
+     "设 样本 为 [7, 23, 41, 12, 9]\n遍历 项 在 样本：\n  打印 项",
+     "设 样本 为 [55, 38, 18, 70, 2]\n遍历 项 在 样本：\n  打印 项",
+     "设 样本 为 [31, 44, 8, 19, 62, 5]\n遍历 项 在 样本：\n  打印 项"
+    ]
+   }
+  },
+  "COPYFT": {
+   "data": "c3_full",
+   "rows": 35325,
+   "init": "COPYCUR2(step 4275)",
+   "loss": {
+    "steps": 306,
+    "first": 3.90322,
+    "last": 0.16046,
+    "mean": 0.42604,
+    "min": 0.14779,
+    "max": 3.90322,
+    "last50_mean": 0.16105,
+    "trainer_elapsed_s": 2755.51
+   },
+   "eval": {
+    "L0_counts_toward": 60,
+    "L0_truncated": 0,
+    "L1_semantic_ok": 15,
+    "L1_check_pass": 52,
+    "L1_timeout": 0,
+    "g2_pass": true,
+    "model_sha256": "86b4ce3f6e823d698132e77d0d53419300918fcf9b178f909c9178fb428c2170",
+    "groups": {
+     "L1-01": {
+      "semantic_ok": 3,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-02": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-03": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-04": {
+      "semantic_ok": 4,
+      "check_pass": 4,
+      "n": 5
+     },
+     "L1-05": {
+      "semantic_ok": 3,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-06": {
+      "semantic_ok": 0,
+      "check_pass": 0,
+      "n": 5
+     },
+     "L1-07": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-08": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-09": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-10": {
+      "semantic_ok": 5,
+      "check_pass": 5,
+      "n": 5
+     },
+     "L1-11": {
+      "semantic_ok": 0,
+      "check_pass": 3,
+      "n": 5
+     },
+     "L1-12": {
+      "semantic_ok": 0,
+      "check_pass": 5,
+      "n": 5
+     }
+    }
+   }
+  }
+ },
+ "conclusion": "目标族聚焦训练单独不能学会复制（C3TONLY/C3TLARGE semantic 0/60、1/60）；先 612 步复制课程安装 prompt→操作数复制能力，再 306 步 C3 全量微调得到 G2 PASS（L0 60/60，L1 semantic 15/60，check_pass 52/60）。"
+}
