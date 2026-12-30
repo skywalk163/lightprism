@@ -1,0 +1,449 @@
+{
+ "schema_version": 1,
+ "task": "T-1721",
+ "title": "LightPrism C3 数据卡：L1-01/05/09/10 低命名熵多骨架/操作数严格对齐（零训练）",
+ "generated_at": "2026-12-30",
+ "seed": 20261112,
+ "verdict": "pass",
+ "baseline": {
+  "path": "/home/lightprism/cdata_work/data/cdata/translation_tasks.jsonl",
+  "rows": 35325,
+  "sha256": "b33d779ec88fc7a3d83d50f292bb5d6d0ea2139ec1a6018b6f42bcf3cc45f9ef"
+ },
+ "decisions": {
+  "path": "/home/lightprism/cdata_work/data/cdata/decisions.jsonl",
+  "rows": 241,
+  "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+ },
+ "output": {
+  "path": "/home/lightprism/c3data_work/data/c3data/translation_tasks.jsonl",
+  "rows": 35325,
+  "bytes": 44883199,
+  "sha256": "eb4fcf4bc82d19d6c0ec3a774b70989cc4a79533ce99c22706b53fde68de94d4",
+  "source_counts": {
+   "t1357_synth_short": 17662,
+   "t1488_compositional_short": 17663
+  },
+  "family_count": 24,
+  "family_counts": {
+   "三数最大值": 1472,
+   "三数求和": 1472,
+   "倍数判断": 1472,
+   "倒数累计双倍序列": 1472,
+   "函数两参数相加再乘2": 1472,
+   "函数多参数算术复用": 1472,
+   "列表倒序求和加总和": 1472,
+   "列表最大与首次下标": 1472,
+   "列表最小与最大": 1472,
+   "列表求和与最大差": 1472,
+   "区间累加与校验函数": 1472,
+   "取中间元素": 1472,
+   "取首元素": 1472,
+   "字符串函数重复连接": 1472,
+   "字符串循环累加与加倍": 1472,
+   "字符串拼接": 1472,
+   "字符串重复": 1472,
+   "平行列表姓名年龄": 1472,
+   "循环计数": 1472,
+   "数值相加": 1472,
+   "步长递增": 1472,
+   "比较大小": 1471,
+   "求平方": 1471,
+   "评级分档条件函数": 1471
+  },
+  "unique_sample_ids": 7920,
+  "reuse_distribution": {
+   "4": 4275,
+   "5": 3645
+  },
+  "changed_rows": 5887,
+  "unchanged_rows": 29438,
+  "changed_family_rows": {
+   "列表倒序求和加总和": 1472,
+   "列表求和与最大差": 1472,
+   "区间累加与校验函数": 1472,
+   "评级分档条件函数": 1471
+  },
+  "decisions_copied": 241,
+  "decisions_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+ },
+ "repaired_families": {
+  "F01": {
+   "family": "列表求和与最大差",
+   "eval_group": "L1-01",
+   "unique_samples": 330,
+   "rows": 1472,
+   "sample_id_range": [
+    "T1706-F01-001",
+    "T1706-F01-330"
+   ],
+   "verify_pass": 330,
+   "verify_attempted": 330,
+   "skeleton_counts": {
+    "F01-A": 83,
+    "F01-B": 83,
+    "F01-C": 82,
+    "F01-D": 82
+   },
+   "skeleton_variants": 4,
+   "min_skeleton_count": 82,
+   "name_profiles": 1,
+   "operand_alignment_ok": 330,
+   "operand_alignment_rate": 1.0,
+   "max_eval_overlap": 0.0,
+   "tokens": {
+    "min": 114,
+    "p50": 211,
+    "max": 274
+   },
+   "reuse_min": 4,
+   "reuse_max": 5,
+   "sample_tasks": [
+    "对列表 [66, 28, 50, 33, 79] 写求和与求最大两个函数，依次输出总和、最大值、总和减最大值",
+    "对列表 [22, 7, 68, 67, 62, 36, 7] 写求和与求最大两个函数，依次输出总和、最大值、总和减最大值"
+   ],
+   "sample_expected_stdout": [
+    "256\n79\n177\n",
+    "269\n68\n201\n"
+   ],
+   "synth": {
+    "attempts": 330,
+    "rejected": {},
+    "count": 330,
+    "skeleton_counts": {
+     "F01-A": 83,
+     "F01-B": 83,
+     "F01-C": 82,
+     "F01-D": 82
+    },
+    "skeleton_variants": 4,
+    "name_profiles": 1,
+    "operand_alignment_ok": 330,
+    "operand_alignment_rate": 1.0
+   }
+  },
+  "F07": {
+   "family": "评级分档条件函数",
+   "eval_group": "L1-05",
+   "unique_samples": 330,
+   "rows": 1471,
+   "sample_id_range": [
+    "T1706-F07-001",
+    "T1706-F07-330"
+   ],
+   "verify_pass": 330,
+   "verify_attempted": 330,
+   "skeleton_counts": {
+    "F07-A": 83,
+    "F07-B": 83,
+    "F07-C": 82,
+    "F07-D": 82
+   },
+   "skeleton_variants": 4,
+   "min_skeleton_count": 82,
+   "name_profiles": 1,
+   "operand_alignment_ok": 330,
+   "operand_alignment_rate": 1.0,
+   "max_eval_overlap": 0.0,
+   "tokens": {
+    "min": 202,
+    "p50": 215,
+    "max": 240
+   },
+   "reuse_min": 4,
+   "reuse_max": 5,
+   "sample_tasks": [
+    "实现分档函数：90 分及以上优秀、60 分及以上及格、其余不及格；对 22、2、16 逐项输出等级，再输出及格人数",
+    "实现分档函数：90 分及以上优秀、60 分及以上及格、其余不及格；对 61、85、94 逐项输出等级，再输出及格人数"
+   ],
+   "sample_expected_stdout": [
+    "不及格\n不及格\n不及格\n0\n",
+    "及格\n及格\n优秀\n3\n"
+   ],
+   "synth": {
+    "attempts": 330,
+    "rejected": {},
+    "count": 330,
+    "skeleton_counts": {
+     "F07-A": 83,
+     "F07-B": 83,
+     "F07-C": 82,
+     "F07-D": 82
+    },
+    "skeleton_variants": 4,
+    "name_profiles": 1,
+    "operand_alignment_ok": 330,
+    "operand_alignment_rate": 1.0
+   }
+  },
+  "F04": {
+   "family": "列表倒序求和加总和",
+   "eval_group": "L1-09",
+   "unique_samples": 330,
+   "rows": 1472,
+   "sample_id_range": [
+    "T1706-F04-001",
+    "T1706-F04-330"
+   ],
+   "verify_pass": 330,
+   "verify_attempted": 330,
+   "skeleton_counts": {
+    "F04-A": 83,
+    "F04-B": 83,
+    "F04-C": 82,
+    "F04-D": 82
+   },
+   "skeleton_variants": 4,
+   "min_skeleton_count": 82,
+   "name_profiles": 1,
+   "operand_alignment_ok": 330,
+   "operand_alignment_rate": 1.0,
+   "max_eval_overlap": 0.0,
+   "tokens": {
+    "min": 175,
+    "p50": 210,
+    "max": 270
+   },
+   "reuse_min": 4,
+   "reuse_max": 5,
+   "sample_tasks": [
+    "对列表 [33, 73, 78, 64, 67] 先把元素倒序逐行打印，再用遍历求总和并输出总和，然后把每项加总和逐行打印，最后输出首项",
+    "把 [32, 72, 55, 70, 71, 72] 倒序逐行输出后求总和并打印，再把每项与总和相加逐行输出，末尾输出第一个元素"
+   ],
+   "sample_expected_stdout": [
+    "67\n64\n78\n73\n33\n315\n348\n388\n393\n379\n382\n33\n",
+    "72\n71\n70\n55\n72\n32\n372\n404\n444\n427\n442\n443\n444\n32\n"
+   ],
+   "synth": {
+    "attempts": 330,
+    "rejected": {},
+    "count": 330,
+    "skeleton_counts": {
+     "F04-A": 83,
+     "F04-B": 83,
+     "F04-C": 82,
+     "F04-D": 82
+    },
+    "skeleton_variants": 4,
+    "name_profiles": 1,
+    "operand_alignment_ok": 330,
+    "operand_alignment_rate": 1.0
+   }
+  },
+  "F11": {
+   "family": "区间累加与校验函数",
+   "eval_group": "L1-10",
+   "unique_samples": 330,
+   "rows": 1472,
+   "sample_id_range": [
+    "T1706-F11-001",
+    "T1706-F11-330"
+   ],
+   "verify_pass": 330,
+   "verify_attempted": 330,
+   "skeleton_counts": {
+    "F11-A": 45,
+    "F11-B": 35,
+    "F11-C": 43,
+    "F11-D": 46,
+    "F11-E": 50,
+    "F11-F": 27,
+    "F11-G": 42,
+    "F11-H": 42
+   },
+   "skeleton_variants": 8,
+   "min_skeleton_count": 27,
+   "name_profiles": 1,
+   "operand_alignment_ok": 330,
+   "operand_alignment_rate": 1.0,
+   "max_eval_overlap": 0.0,
+   "tokens": {
+    "min": 171,
+    "p50": 194,
+    "max": 264
+   },
+   "reuse_min": 4,
+   "reuse_max": 5,
+   "sample_tasks": [
+    "计算从 1 到 40 的逐个累加总和与循环次数，调用校验函数核对「和 = 次数乘次数加次数」，最后打印两倍值",
+    "求整数区间 1 到 59 的累加和与遍历次数，通过函数核对「和 = 次数乘次数加次数」，然后输出两倍值"
+   ],
+   "sample_expected_stdout": [
+    "820\n40\n0\n1640\n80\n",
+    "1770\n59\n0\n3540\n118\n"
+   ],
+   "synth": {
+    "attempts": 709,
+    "rejected": {
+     "dup_task": 215,
+     "dup_code": 164
+    },
+    "count": 330,
+    "skeleton_counts": {
+     "F11-A": 45,
+     "F11-B": 35,
+     "F11-C": 43,
+     "F11-D": 46,
+     "F11-E": 50,
+     "F11-F": 27,
+     "F11-G": 42,
+     "F11-H": 42
+    },
+    "skeleton_variants": 8,
+    "name_profiles": 1,
+    "operand_alignment_ok": 330,
+    "operand_alignment_rate": 1.0
+   }
+  }
+ },
+ "fingerprint": {
+  "eval_items": 220,
+  "ast_hit_samples": 0,
+  "5gram_hit_samples": 0,
+  "l1_prompt_exact_hits": 0
+ },
+ "gates": {
+  "baseline_rows_35325": {
+   "target": 35325,
+   "actual": 35325,
+   "pass": true
+  },
+  "output_rows_35325": {
+   "target": 35325,
+   "actual": 35325,
+   "pass": true
+  },
+  "simple_rows_17662_unchanged": {
+   "target": 17662,
+   "actual": 17662,
+   "pass": true
+  },
+  "multi_rows_17663_unchanged": {
+   "target": 17663,
+   "actual": 17663,
+   "pass": true
+  },
+  "unique_pool_7920": {
+   "target": 7920,
+   "actual": 7920,
+   "pass": true
+  },
+  "reuse_distribution_unchanged": {
+   "target": {
+    "4": 4275,
+    "5": 3645
+   },
+   "actual": {
+    "4": 4275,
+    "5": 3645
+   },
+   "pass": true
+  },
+  "family_count_24_unchanged": {
+   "target": 24,
+   "actual": 24,
+   "pass": true
+  },
+  "family_counts_range_1471_1472": {
+   "target": [
+    1471,
+    1472
+   ],
+   "actual": [
+    1471,
+    1472
+   ],
+   "pass": true
+  },
+  "only_four_families_changed": {
+   "target": 4,
+   "actual": 4,
+   "pass": true
+  },
+  "changed_plus_unchanged_35325": {
+   "target": 35325,
+   "actual": 35325,
+   "pass": true
+  },
+  "untouched_rows_byte_identical": {
+   "target": 29438,
+   "actual": 29438,
+   "pass": true
+  },
+  "repaired_unique_330_each": {
+   "target": 330,
+   "actual": {
+    "列表求和与最大差": 330,
+    "评级分档条件函数": 330,
+    "列表倒序求和加总和": 330,
+    "区间累加与校验函数": 330
+   },
+   "pass": true
+  },
+  "repaired_verify_1320_pass": {
+   "target": 1320,
+   "actual": 1320,
+   "pass": true
+  },
+  "skeleton_variants_ge_4_each": {
+   "target": 4,
+   "actual": {
+    "列表求和与最大差": 4,
+    "评级分档条件函数": 4,
+    "列表倒序求和加总和": 4,
+    "区间累加与校验函数": 8
+   },
+   "pass": true
+  },
+  "min_skeleton_count_ge_20": {
+   "target": 20,
+   "actual": {
+    "列表求和与最大差": 82,
+    "评级分档条件函数": 82,
+    "列表倒序求和加总和": 82,
+    "区间累加与校验函数": 27
+   },
+   "pass": true
+  },
+  "name_profiles_low_entropy_single": {
+   "target": 1,
+   "actual": {
+    "列表求和与最大差": 1,
+    "评级分档条件函数": 1,
+    "列表倒序求和加总和": 1,
+    "区间累加与校验函数": 1
+   },
+   "pass": true
+  },
+  "operand_alignment_1320": {
+   "target": 1320,
+   "actual": 1320,
+   "pass": true
+  },
+  "eval_ast_hit_zero": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "eval_5gram_hit_zero": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "l1_prompt_exact_zero": {
+   "target": 0,
+   "actual": 0,
+   "pass": true
+  },
+  "decisions_241_sha_unchanged": {
+   "target": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+   "actual": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+   "pass": true
+  }
+ },
+ "notes": {
+  "single_variable_c3": "相对 C 数据唯一变量：仅四个目标训练族（列表求和与最大差、评级分档条件函数、列表倒序求和加总和、区间累加与校验函数）改为多骨架/多变量名/操作数严格对齐样本；其余 20 族、行数、复用、decisions 逐字节不变。",
+  "skeleton_and_names": "每族低命名熵：固定 1 组函数/核心变量名，保留 4 套（F11 8 套）不同代码骨架 + 随机操作数，操作数与题面逐项一致；不复制 L1 题面/expect/reference。",
+  "redlines": "不改题面/expect/checker/守卫/G2 阈值；不注入 eval 题面；零训练。"
+ }
+}
