@@ -1,0 +1,356 @@
+{
+  "card": "T-1600",
+  "title": "LightPrism L1 题面→期望可确定性审计与训练族对齐（零训练）",
+  "source_eval": "reports/t1358_steps612_g2_eval_2026-12.json",
+  "source_summary": "reports/compositional_short_solutions_summary_2026-12.json",
+  "n_groups": 12,
+  "n_tasks": 60,
+  "spec_status_counts_groups": {
+    "fully_specified": 4,
+    "missing_operand": 3,
+    "underspecified_output_or_label": 5
+  },
+  "spec_status_counts_tasks": {
+    "fully_specified": 20,
+    "missing_operand": 15,
+    "underspecified_output_or_label": 25
+  },
+  "fully_specified_groups": [
+    "L1-01",
+    "L1-05",
+    "L1-09",
+    "L1-10"
+  ],
+  "underspecified_output_or_label_groups": [
+    "L1-03",
+    "L1-04",
+    "L1-07",
+    "L1-08",
+    "L1-11"
+  ],
+  "missing_operand_groups": [
+    "L1-02",
+    "L1-06",
+    "L1-12"
+  ],
+  "strict_prompt_upper_bound_tasks": 20,
+  "family_matched_groups": [
+    "L1-01",
+    "L1-10",
+    "L1-11"
+  ],
+  "family_matched_upper_bound_tasks": 15,
+  "g2_threshold_tasks": 15,
+  "g2_candidate_groups_from_family_stdout": [
+    "L1-01",
+    "L1-10",
+    "L1-11"
+  ],
+  "g2_reachable_from_strict_prompt_groups": [
+    "L1-01",
+    "L1-10",
+    "L1-11"
+  ],
+  "baseline_t1546_l1_semantic_ok": null,
+  "groups": [
+    {
+      "group": "L1-01",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-01-01",
+        "L1-01-02",
+        "L1-01-03",
+        "L1-01-04",
+        "L1-01-05"
+      ],
+      "spec_status": "fully_specified",
+      "reasons": [
+        "prompt 给出列表 [6,15,24,3,17] 与三项输出（总和、最大值、总和减最大值），输出语义与顺序明确",
+        "expect 65/24/41 与 prompt 可唯一推导结果一致"
+      ],
+      "prompt_sample": "对列表 [6, 15, 24, 3, 17] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值",
+      "expect_sample": "65\n24\n41\n",
+      "reference_sample": "设 数据 为 [6, 15, 24, 3, 17]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 总 为 求和(数据)\n设 高 为 求大(数据)\n打印 总\n打印 高\n打印 总 减 高\n",
+      "train_family": {
+        "family": "列表求和与最大差",
+        "alignment": "match_stdout",
+        "detail": "训练输出累计和/峰值/二者差 3 行，与 L1 expect 语义一致；仅 prompt 措辞（遍历循环 vs 两个函数）不同，stdout 判据不要求函数结构",
+        "sample_task": "给定数字序列 [65, 27, 49, 32]，用一个遍历循环算出累计和与峰值，再依次输出累计和、峰值、累计和减峰值",
+        "sample_expected_stdout": "173\n65\n108\n"
+      }
+    },
+    {
+      "group": "L1-02",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-02-01",
+        "L1-02-02",
+        "L1-02-03",
+        "L1-02-04",
+        "L1-02-05"
+      ],
+      "spec_status": "missing_operand",
+      "reasons": [
+        "prompt 仅说“三行数据分别求和”，未给出三行具体数字，无法推出 19/21/24/64"
+      ],
+      "prompt_sample": "三行数据分别求和，再输出三行之和",
+      "expect_sample": "19\n21\n24\n64\n",
+      "reference_sample": "设 行一 为 [6, 5, 8]\n设 行二 为 [9, 7, 5]\n设 行三 为 [7, 8, 9]\n段落 求和(表)：\n  设 和 为 0\n  遍历 项 在 表：\n    和 为 和 加 项\n  返回 和\n设 甲 为 求和(行一)\n设 乙 为 求和(行二)\n设 丙 为 求和(行三)\n打印 甲\n打印 乙\n打印 丙\n打印 甲 加 乙 加 丙\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-03",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-03-01",
+        "L1-03-02",
+        "L1-03-03",
+        "L1-03-04",
+        "L1-03-05"
+      ],
+      "spec_status": "underspecified_output_or_label",
+      "reasons": [
+        "prompt 未要求输出“总和×2=42”",
+        "prompt 未指定结束字面量“结束”；训练族固定用“还剩/完成”，与 L1 期望“剩余/结束”不一致"
+      ],
+      "prompt_sample": "从 6 倒数到 1（每次先输出「剩余」再输出当前数），累计所有数后输出总和，再从 1 增到 6 输出两倍数",
+      "expect_sample": "剩余\n6\n剩余\n5\n剩余\n4\n剩余\n3\n剩余\n2\n剩余\n1\n21\n2\n4\n6\n8\n10\n12\n42\n结束\n",
+      "reference_sample": "设 起 为 6\n设 计 为 起\n设 和 为 0\n当 计 大于 0：\n  打印 \"剩余\"\n  打印 计\n  和 为 和 加 计\n  计 为 计 减 1\n打印 和\n设 上 为 1\n当 上 小于 起 加 1：\n  打印 上 乘 2\n  上 为 上 加 1\n打印 和 乘 2\n打印 \"结束\"\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-04",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-04-01",
+        "L1-04-02",
+        "L1-04-03",
+        "L1-04-04",
+        "L1-04-05"
+      ],
+      "spec_status": "underspecified_output_or_label",
+      "reasons": [
+        "prompt 要求最大值与首次下标并统计大于最大值减 1 的个数，但 expect 第 4 行 30 是“最大值+下标”，题面未要求输出该项"
+      ],
+      "prompt_sample": "在 [20, 23, 28, 21, 4, 3] 中找最大值与首次出现的下标，并统计有多少个元素大于「最大值减 1」",
+      "expect_sample": "28\n2\n1\n30\n",
+      "reference_sample": "设 表 为 [20, 23, 28, 21, 4, 3]\n设 大 为 表[0]\n设 位 为 0\n设 计 为 0\n遍历 项 在 表：\n  如果 项 大于 大 那么：\n    大 为 项\n    位 为 计\n  计 为 计 加 1\n打印 大\n打印 位\n段落 计数(表, 界)：\n  设 数 为 0\n  遍历 项 在 表：\n    如果 项 大于 界 那么：\n      数 为 数 加 1\n  返回 数\n设 界 为 大 减 1\n打印 计数(表, 界)\n打印 大 加 位\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-05",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-05-01",
+        "L1-05-02",
+        "L1-05-03",
+        "L1-05-04",
+        "L1-05-05"
+      ],
+      "spec_status": "fully_specified",
+      "reasons": [
+        "prompt 给出评级阈值（90/60）、标签（优秀/及格/不及格）、三个分数 30/10/0 及输出及格人数",
+        "expect 不及格/不及格/不及格/0 可由题面唯一推出（范围判断/输出每项评级属常规语义）"
+      ],
+      "prompt_sample": "写一个评级函数（90 以上优秀、60 以上及格、其余不及格），分别对 30、10、0 评级，最后输出及格人数",
+      "expect_sample": "不及格\n不及格\n不及格\n0\n",
+      "reference_sample": "段落 评级(分)：\n  设 级 为 \"不及格\"\n  如果 分 大于等于 90 那么：\n    级 为 \"优秀\"\n  否则：\n    如果 分 大于等于 60 那么：\n      级 为 \"及格\"\n  返回 级\n设 甲 为 30\n设 乙 为 10\n设 丙 为 0\n打印 评级(甲)\n打印 评级(乙)\n打印 评级(丙)\n设 数 为 0\n如果 甲 大于等于 60 那么：\n  数 为 数 加 1\n如果 乙 大于等于 60 那么：\n  数 为 数 加 1\n如果 丙 大于等于 60 那么：\n  数 为 数 加 1\n打印 数\n",
+      "train_family": {
+        "family": "评级分档条件函数",
+        "alignment": "label_mismatch",
+        "detail": "阈值 90/60 相同，但训练固定输出甲档/乙档/丙档，L1 期望优秀/及格/不及格；训练池没有任何优秀/及格/不及格标签样本",
+        "sample_task": "写一个分档函数（90 分及以上为甲档、60 分及以上为乙档、其余为丙档），对分数 70、22、45 逐项分档输出，并统计达标（≥60）人数",
+        "sample_expected_stdout": "乙档\n丙档\n丙档\n1\n"
+      }
+    },
+    {
+      "group": "L1-06",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-06-01",
+        "L1-06-02",
+        "L1-06-03",
+        "L1-06-04",
+        "L1-06-05"
+      ],
+      "spec_status": "missing_operand",
+      "reasons": [
+        "prompt 未给出两个等长列表的具体元素，无法推出 36/72/27/2/137/18769",
+        "prompt 也未要求输出平方(甲[0])/平方(乙[0]) 即 16/81 两行"
+      ],
+      "prompt_sample": "两个等长列表逐项相乘：每行输出一个积，再输出所有积之和与其平方",
+      "expect_sample": "36\n72\n27\n2\n137\n18769\n16\n81\n",
+      "reference_sample": "设 甲 为 [4, 9, 9, 1]\n设 乙 为 [9, 8, 3, 2]\n设 计 为 0\n设 和 为 0\n当 计 小于 4：\n  设 积 为 甲[计] 乘 乙[计]\n  打印 积\n  和 为 和 加 积\n  计 为 计 加 1\n打印 和\n段落 平方(数)：\n  返回 数 乘 数\n打印 平方(和)\n打印 平方(甲[0])\n打印 平方(乙[0])\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-07",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-07-01",
+        "L1-07-02",
+        "L1-07-03",
+        "L1-07-04",
+        "L1-07-05"
+      ],
+      "spec_status": "underspecified_output_or_label",
+      "reasons": [
+        "prompt 说最后输出 3 项（整串、加倍后的串、再接一次的串），reference/expect 末尾实际输出 4 项：再接一次的串连续重复 2 次",
+        "因此 expect 有 10 行，仅按 prompt 可推导为 9 行"
+      ],
+      "prompt_sample": "用循环把「记录」逐次累加并每轮输出，共 6 轮；最后输出整串、加倍后的串与再接一次的串",
+      "expect_sample": "记录\n记录记录\n记录记录记录\n记录记录记录记录\n记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录\n记录记录记录记录记录记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n记录记录记录记录记录记录记录\n",
+      "reference_sample": "设 词 为 \"记录\"\n设 果 为 \"\"\n设 计 为 0\n当 计 小于 6：\n  果 为 果 加 词\n  打印 果\n  计 为 计 加 1\n打印 果\n段落 加倍(段)：\n  返回 段 加 段\n打印 加倍(果)\n打印 果 加 词\n设 计二 为 0\n当 计二 小于 2：\n  打印 果 加 词\n  计二 为 计二 加 1\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-08",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-08-01",
+        "L1-08-02",
+        "L1-08-03",
+        "L1-08-04",
+        "L1-08-05"
+      ],
+      "spec_status": "underspecified_output_or_label",
+      "reasons": [
+        "prompt 未指定比较词“后大”（训练族固定输出“前者大/后者大”），expect 使用“后大”",
+        "prompt 未给出“其他几个数”的具体值，expect 额外两次调用 168/336 不可从题面推出"
+      ],
+      "prompt_sample": "定义函数「两参数相加再乘 2」，用 30、12 以及其他几个数调用，并比较结果大小",
+      "expect_sample": "84\n84\n0\n后大\n168\n336\n",
+      "reference_sample": "段落 算(甲, 乙)：\n  设 和 为 甲 加 乙\n  返回 和 乘 2\n设 一 为 算(30, 12)\n设 二 为 算(12, 30)\n打印 一\n打印 二\n设 差 为 一 减 二\n打印 差\n如果 一 大于 二 那么：\n  打印 \"前大\"\n否则：\n  打印 \"后大\"\n打印 一 加 二\n打印 算(一, 二)\n",
+      "train_family": null
+    },
+    {
+      "group": "L1-09",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-09-01",
+        "L1-09-02",
+        "L1-09-03",
+        "L1-09-04",
+        "L1-09-05"
+      ],
+      "spec_status": "fully_specified",
+      "reasons": [
+        "prompt 给出列表 [9,38,9,31,16] 与输出顺序：倒序逐行→总和→每项加总和逐行→首元素",
+        "expect 16/31/9/38/9/103/112/141/112/134/119/9 与题面可唯一推导结果一致"
+      ],
+      "prompt_sample": "把 [9, 38, 9, 31, 16] 倒序逐行输出，再求总和，然后把每个元素加总和逐行输出，最后输出首元素",
+      "expect_sample": "16\n31\n9\n38\n9\n103\n112\n141\n112\n134\n119\n9\n",
+      "reference_sample": "设 表 为 [9, 38, 9, 31, 16]\n设 计 为 4\n当 计 大于等于 0：\n  打印 表[计]\n  计 为 计 减 1\n设 和 为 0\n遍历 项 在 表：\n  和 为 和 加 项\n打印 和\n设 计二 为 0\n当 计二 小于 5：\n  打印 表[计二] 加 和\n  计二 为 计二 加 1\n段落 首项(表)：\n  返回 表[0]\n打印 首项(表)\n",
+      "train_family": {
+        "family": "列表倒序求和加总和",
+        "alignment": "order_mismatch",
+        "detail": "训练先输出总和再倒序逐行输出；L1 期望先倒序逐行输出再输出总和，输出顺序不同",
+        "sample_task": "对列表 [24, 19, 34, 44, 44] 先用遍历算总和，再把列表倒序逐行打印，然后把每项加总和逐行打印，最后输出首项",
+        "sample_expected_stdout": "165\n44\n44\n34\n19\n24\n189\n184\n199\n209\n209\n24\n"
+      }
+    },
+    {
+      "group": "L1-10",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-10-01",
+        "L1-10-02",
+        "L1-10-03",
+        "L1-10-04",
+        "L1-10-05"
+      ],
+      "spec_status": "fully_specified",
+      "reasons": [
+        "prompt 给出范围 1..13、校验等式“和=次数乘次数加次数”、最后输出两倍值",
+        "expect 91/13/0/182/26 可由题面唯一推出（两倍值指总和与次数的两倍）"
+      ],
+      "prompt_sample": "求 1 到 13 的累加和与循环次数，再用校验函数确认「和 = 次数乘次数加次数」，最后输出两倍值",
+      "expect_sample": "91\n13\n0\n182\n26\n",
+      "reference_sample": "设 和 为 0\n设 计 为 1\n设 次 为 0\n当 计 小于 14：\n  和 为 和 加 计\n  计 为 计 加 1\n  次 为 次 加 1\n打印 和\n打印 次\n段落 校验(值, 数)：\n  设 期 为 数 乘 数 加 数\n  如果 值 等于 期 那么：\n    返回 1\n  返回 0\n打印 校验(和, 次)\n打印 和 乘 2\n打印 次 乘 2\n",
+      "train_family": {
+        "family": "区间累加与校验函数",
+        "alignment": "match_stdout",
+        "detail": "训练随机区间（样例 6..16），L1 为 1..13；两边均为总和/个数/校验 0/总和×2/个数×2 5 行，语义与顺序一致",
+        "sample_task": "把从 6 到 16 的整数逐个累加，输出总和与个数，再用函数核对「总和 = 个数乘个数加个数加 0」并输出核对值，最后输出总和与个数的两倍",
+        "sample_expected_stdout": "121\n11\n0\n242\n22\n"
+      }
+    },
+    {
+      "group": "L1-11",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-11-01",
+        "L1-11-02",
+        "L1-11-03",
+        "L1-11-04",
+        "L1-11-05"
+      ],
+      "spec_status": "underspecified_output_or_label",
+      "reasons": [
+        "prompt 说求最小值与最大值并输出它们的差与乘积；expect 还额外输出 min=7、max=53 本身（4 行）"
+      ],
+      "prompt_sample": "用两个函数求 [46, 35, 7, 33, 19, 53] 的最小值和最大值，并输出它们的差与乘积",
+      "expect_sample": "7\n53\n46\n371\n",
+      "reference_sample": "段落 求小(表)：\n  设 小 为 表[0]\n  遍历 项 在 表：\n    如果 项 小于 小 那么：\n      小 为 项\n  返回 小\n段落 求大(表)：\n  设 大 为 表[0]\n  遍历 项 在 表：\n    如果 项 大于 大 那么：\n      大 为 项\n  返回 大\n设 表 为 [46, 35, 7, 33, 19, 53]\n设 低 为 求小(表)\n设 高 为 求大(表)\n打印 低\n打印 高\n打印 高 减 低\n打印 高 乘 低\n",
+      "train_family": {
+        "family": "列表最小与最大",
+        "alignment": "match_expect_prompt_underspecified",
+        "detail": "训练输出低值/高值/差/积 4 行，与 L1 expect 完全同构；但 L1 prompt 本身未要求输出 min/max，属 prompt 欠定而训练族恰好覆盖",
+        "sample_task": "对数列 [68, 58, 48, 8] 用一次遍历同时找出低值与高值，随后输出低值、高值、高值减低值、高值乘低值",
+        "sample_expected_stdout": "8\n68\n60\n544\n"
+      }
+    },
+    {
+      "group": "L1-12",
+      "n_tasks": 5,
+      "task_ids": [
+        "L1-12-01",
+        "L1-12-02",
+        "L1-12-03",
+        "L1-12-04",
+        "L1-12-05"
+      ],
+      "spec_status": "missing_operand",
+      "reasons": [
+        "prompt 未给出姓名表与年龄表的具体内容，expect 姓名（清单/索引/归档）与年龄（42/32/23）无来源",
+        "prompt 只要求姓名、年龄两倍与年龄合计，expect 还额外输出 97/194/97/0 四行"
+      ],
+      "prompt_sample": "姓名表与年龄表平行：逐人输出姓名一行、年龄两倍一行，最后输出年龄合计",
+      "expect_sample": "清单\n84\n索引\n64\n归档\n46\n97\n194\n97\n0\n",
+      "reference_sample": "设 名表 为 [\"清单\", \"索引\", \"归档\"]\n设 龄表 为 [42, 32, 23]\n段落 折算(龄)：\n  返回 龄 乘 2\n设 计 为 0\n设 和 为 0\n当 计 小于 3：\n  打印 名表[计]\n  打印 折算(龄表[计])\n  和 为 和 加 龄表[计]\n  计 为 计 加 1\n打印 和\n打印 和 乘 2\n段落 求和(表)：\n  设 总 为 0\n  遍历 项 在 表：\n    总 为 总 加 项\n  返回 总\n打印 求和(龄表)\n打印 求和(龄表) 减 和\n",
+      "train_family": null
+    }
+  ],
+  "train_alignment_table": [
+    {
+      "group": "L1-01",
+      "family": "列表求和与最大差",
+      "alignment": "match_stdout",
+      "detail": "训练输出累计和/峰值/二者差 3 行，与 L1 expect 语义一致；仅 prompt 措辞（遍历循环 vs 两个函数）不同，stdout 判据不要求函数结构"
+    },
+    {
+      "group": "L1-05",
+      "family": "评级分档条件函数",
+      "alignment": "label_mismatch",
+      "detail": "阈值 90/60 相同，但训练固定输出甲档/乙档/丙档，L1 期望优秀/及格/不及格；训练池没有任何优秀/及格/不及格标签样本"
+    },
+    {
+      "group": "L1-09",
+      "family": "列表倒序求和加总和",
+      "alignment": "order_mismatch",
+      "detail": "训练先输出总和再倒序逐行输出；L1 期望先倒序逐行输出再输出总和，输出顺序不同"
+    },
+    {
+      "group": "L1-10",
+      "family": "区间累加与校验函数",
+      "alignment": "match_stdout",
+      "detail": "训练随机区间（样例 6..16），L1 为 1..13；两边均为总和/个数/校验 0/总和×2/个数×2 5 行，语义与顺序一致"
+    },
+    {
+      "group": "L1-11",
+      "family": "列表最小与最大",
+      "alignment": "match_expect_prompt_underspecified",
+      "detail": "训练输出低值/高值/差/积 4 行，与 L1 expect 完全同构；但 L1 prompt 本身未要求输出 min/max，属 prompt 欠定而训练族恰好覆盖"
+    }
+  ]
+}
