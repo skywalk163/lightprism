@@ -1,0 +1,447 @@
+{
+ "schema_version": 1,
+ "task": "T-1545",
+ "source_task": "T-1544",
+ "source_eval": {
+  "path": "reports/t1358_promptloss_g2_eval_2026-12.json",
+  "sha256": "f8422abcfb8f00f2de2c55138b9fd3b7777efccfd789b45d8f47037b391fff48"
+ },
+ "model_sha256": "e47c7bba817fc50ecc7fc9bb73554caba72db2967b0ef8021897a88f4d465059",
+ "data_sha256": "cbfb853acd9c44e36112c77f0ec8f043c4cd893fef0e921b461477daab3d1620",
+ "g2": {
+  "L0_min": 51,
+  "L1_min": 15,
+  "L0_counts_toward": 57,
+  "L1_semantic_ok": 0,
+  "L0_pass": true,
+  "L1_pass": false,
+  "pass": false
+ },
+ "categories": {
+  "check_pass_template_constant": {
+   "n": 45,
+   "ids": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-03",
+    "L1-01-04",
+    "L1-01-05",
+    "L1-02-01",
+    "L1-02-02",
+    "L1-02-03",
+    "L1-02-04",
+    "L1-02-05",
+    "L1-03-01",
+    "L1-03-02",
+    "L1-03-03",
+    "L1-03-04",
+    "L1-03-05",
+    "L1-04-02",
+    "L1-04-03",
+    "L1-04-04",
+    "L1-04-05",
+    "L1-06-01",
+    "L1-06-02",
+    "L1-06-03",
+    "L1-06-04",
+    "L1-06-05",
+    "L1-08-01",
+    "L1-08-02",
+    "L1-08-03",
+    "L1-08-04",
+    "L1-08-05",
+    "L1-09-01",
+    "L1-09-02",
+    "L1-09-03",
+    "L1-09-04",
+    "L1-09-05",
+    "L1-10-01",
+    "L1-10-02",
+    "L1-10-03",
+    "L1-10-04",
+    "L1-10-05",
+    "L1-11-02",
+    "L1-12-01",
+    "L1-12-02",
+    "L1-12-03",
+    "L1-12-04",
+    "L1-12-05"
+   ],
+   "groups": [
+    "L1-01",
+    "L1-02",
+    "L1-03",
+    "L1-04",
+    "L1-06",
+    "L1-08",
+    "L1-09",
+    "L1-10",
+    "L1-11",
+    "L1-12"
+   ]
+  },
+  "name_error": {
+   "n": 9,
+   "ids": [
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05",
+    "L1-07-01",
+    "L1-07-02",
+    "L1-07-03",
+    "L1-07-04",
+    "L1-07-05"
+   ],
+   "groups": [
+    "L1-05",
+    "L1-07"
+   ]
+  },
+  "type_error": {
+   "n": 4,
+   "ids": [
+    "L1-11-01",
+    "L1-11-03",
+    "L1-11-04",
+    "L1-11-05"
+   ],
+   "groups": [
+    "L1-11"
+   ]
+  },
+  "parse_error": {
+   "n": 1,
+   "ids": [
+    "L1-04-01"
+   ],
+   "groups": [
+    "L1-04"
+   ]
+  },
+  "checker_timeout": {
+   "n": 1,
+   "ids": [
+    "L1-05-01"
+   ],
+   "groups": [
+    "L1-05"
+   ]
+  },
+  "other": {
+   "n": 0,
+   "ids": [],
+   "groups": []
+  }
+ },
+ "attribution_totals": {
+  "check_pass_template_constant": 45,
+  "name_error": 9,
+  "type_error": 4,
+  "parse_error": 1,
+  "checker_timeout": 1,
+  "other": 0
+ },
+ "attribution_total": 60,
+ "L1_groups": {
+  "L1-01": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 3,
+   "error_types": {},
+   "code_lens": [
+    35,
+    115,
+    117
+   ],
+   "stdout_variants": [
+    "'297\\n79\\n218\\n'",
+    "'360\\n79\\n281\\n'",
+    "'34\\n34\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-02": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    57
+   ],
+   "stdout_variants": [
+    "'1\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-03": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    147
+   ],
+   "stdout_variants": [
+    "'计数\\n10\\n计数\\n9\\n计数\\n8\\n计数\\n7\\n计数\\n6\\n计数\\n5\\n计数\\n4\\n计数\\n3\\n计数\\n2\\n计数\\n1\\n55\\n3\\n6\\n9\\n12\\n1",
+    "'计数\\n12\\n计数\\n10\\n计数\\n8\\n计数\\n6\\n计数\\n4\\n计数\\n2\\n42\\n4\\n8\\n12\\n16\\n20\\n24\\n28\\n32\\n36\\n40\\n44\\",
+    "'计数\\n10\\n计数\\n9\\n计数\\n8\\n计数\\n7\\n计数\\n6\\n计数\\n5\\n计数\\n4\\n计数\\n3\\n计数\\n2\\n计数\\n1\\n55\\n2\\n4\\n6\\n8\\n10"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-04": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 4,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {
+    "ParseError": 1
+   },
+   "code_lens": [
+    107,
+    230
+   ],
+   "stdout_variants": [
+    "'76\\n6\\n1\\n82\\n'",
+    "'69\\n0\\n4\\n69\\n'"
+   ],
+   "sample_error": "ParseError: ",
+   "attribution": "parse_error"
+  },
+  "L1-05": {
+   "n": 5,
+   "category": "条件分支",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 3,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 4,
+    "_Timeout": 1
+   },
+   "code_lens": [
+    47,
+    110,
+    152
+   ],
+   "stdout_variants": [],
+   "sample_error": "_Timeout: checker exceeded 10s",
+   "attribution": "checker_timeout"
+  },
+  "L1-06": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    34
+   ],
+   "stdout_variants": [
+    "'144\\n132\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-07": {
+   "n": 5,
+   "category": "字符串",
+   "check_pass": 0,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    110,
+    111
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '词' is not defined",
+   "attribution": "name_error"
+  },
+  "L1-08": {
+   "n": 5,
+   "category": "函数",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    159
+   ],
+   "stdout_variants": [
+    "'92\\n92\\n0\\n后者大\\n184\\n368\\n'",
+    "'96\\n92\\n4\\n前者大\\n188\\n376\\n'",
+    "'160\\n160\\n0\\n后者大\\n320\\n640\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-09": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    181,
+    182,
+    183
+   ],
+   "stdout_variants": [
+    "'216\\n40\\n40\\n4\\n4\\n4\\n64\\n280\\n220\\n220\\n220\\n256\\n256\\n64\\n'",
+    "'265\\n40\\n49\\n44\\n4\\n4\\n64\\n329\\n269\\n269\\n309\\n314\\n305\\n64\\n'",
+    "'180\\n40\\n4\\n4\\n4\\n4\\n64\\n244\\n184\\n184\\n184\\n184\\n220\\n64\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-10": {
+   "n": 5,
+   "category": "循环",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {},
+   "code_lens": [
+    226
+   ],
+   "stdout_variants": [
+    "'68\\n3\\n3\\n71\\n'",
+    "'78\\n3\\n1\\n81\\n'",
+    "'69\\n0\\n1\\n69\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  },
+  "L1-11": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 1,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "TypeError": 4
+   },
+   "code_lens": [
+    26,
+    54,
+    62
+   ],
+   "stdout_variants": [
+    "'30\\n'"
+   ],
+   "sample_error": "TypeError: 'int' object is not subscriptable",
+   "attribution": "type_error"
+  },
+  "L1-12": {
+   "n": 5,
+   "category": "列表遍历",
+   "check_pass": 5,
+   "truncated": 0,
+   "semantic_ok": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    152
+   ],
+   "stdout_variants": [
+    "'阿\\n118\\n阿\\n110\\n阿\\n52\\n140\\n'"
+   ],
+   "sample_error": "",
+   "attribution": "check_pass_template_constant"
+  }
+ },
+ "keyword_counts": {
+  "L0_paragraph": 5,
+  "L0_traverse": 0,
+  "L1_paragraph": 13,
+  "L1_traverse": 18
+ },
+ "L0_detail": {
+  "n": 60,
+  "counts_toward": 57,
+  "truncated": 3,
+  "truncated_ids": [
+   "L0-08-03",
+   "L0-08-04",
+   "L0-08-05"
+  ],
+  "loop_ge100_ids": [],
+  "empty_code": 0,
+  "blank_ratio_mean": 0.4235
+ },
+ "L1_detail": {
+  "n": 60,
+  "semantic_ok": 0,
+  "check_pass": 45,
+  "truncated": 0,
+  "check_timeout": 1,
+  "counts_toward": 60,
+  "blank_ratio_mean": 0.4328
+ },
+ "training_evidence": {
+  "measured_from": "reports/t1358_promptloss_train.log + C500 train_log.json (2026-12-30)",
+  "steps": 306,
+  "tokens": 20054016,
+  "loss_mask": false,
+  "flag": "--no-loss-mask",
+  "loss_step_3664": 3.34971,
+  "loss_step_3969": 0.21925,
+  "loss_mean": 0.58256,
+  "loss_min": 0.21752,
+  "loss_max": 3.34971,
+  "loss_last50_mean": 0.25037,
+  "loss_last_code": 0.19057,
+  "sample_counts": {
+   "sft": 363,
+   "light_only": 35325,
+   "decision": 241
+  },
+  "sample_tokens": 5394328,
+  "train_blocks": 5267,
+  "block_draws": 19584,
+  "approx_epochs": 3.72,
+  "unique_short_pool": 7920
+ },
+ "audit_cross_check": {
+  "audit_output_sha256": "cbfb853acd9c44e36112c77f0ec8f043c4cd893fef0e921b461477daab3d1620",
+  "audit_rows": 35325,
+  "audit_long_rows": 0
+ }
+}
