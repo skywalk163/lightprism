@@ -1631,29 +1631,134 @@ def _literal_token_mask(
     return ids, offsets, mask
 
 
+def _copy_literal_char_spans(text: str) -> List[Tuple[int, int]]:
+    """T-1701：返回 ``<CODE>`` 内“完整字面量文本出现在 ``<TASK>`` 题面中”的字符区间。
+
+    数字字面量取完整串（如 ``\\d+(?:\\.\\d+)?``），字符串字面量取引号内完整内容；
+    只有完整字面量串作为子串出现在任一 ``<TASK>…</TASK>`` 文本中才标记对应代码区间。
+    """
+    prompts: List[str] = []
+    pos = 0
+    while True:
+        a = text.find("<TASK>", pos)
+        if a < 0:
+            break
+        start = a + len("<TASK>")
+        close = text.find("</TASK>", start)
+        if close < 0:
+            prompts.append(text[start:])
+            break
+        prompts.append(text[start:close])
+        pos = close + len("</TASK>")
+    prompt_text = "\n".join(prompts)
+    if not prompt_text:
+        return []
+    spans: List[Tuple[int, int]] = []
+    pos = 0
+    while True:
+        open_at = text.find("<CODE>", pos)
+        if open_at < 0:
+            break
+        start = open_at + len("<CODE>")
+        close_at = text.find("</CODE>", start)
+        end = len(text) if close_at < 0 else close_at
+        code = text[start:end]
+        # 数字字面量：完整数字串以独立数字边界出现在题面中才标记（避免 16 命中 6）
+        for m in re.finditer(r"\d+(?:\.\d+)?", code):
+            lit = m.group(0)
+            if lit and re.search(r"(?<![0-9.])" + re.escape(lit) + r"(?![0-9.])", prompt_text):
+                spans.append((start + m.start(), start + m.end()))
+        # 引号字符串：引号内完整内容出现在题面中才标记
+        i = 0
+        n = len(code)
+        while i < n:
+            ch = code[i]
+            if ch in ("'", '"'):
+                j = i + 1
+                while j < n:
+                    if code[j] == "\\":
+                        j += 2
+                        continue
+                    if code[j] == ch or code[j] == "\n":
+                        break
+                    j += 1
+                closed = j < n and code[j] == ch
+                stop = j + 1 if closed else min(j, n)
+                content = code[i + 1:j]
+                if content and content in prompt_text and stop > i:
+                    spans.append((start + i, start + stop))
+                i = stop if stop > i else i + 1
+                continue
+            i += 1
+        if close_at < 0:
+            break
+        pos = close_at + len("</CODE>")
+    if not spans:
+        return []
+    spans.sort()
+    merged: List[Tuple[int, int]] = []
+    for a, b in spans:
+        if b <= a:
+            continue
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    return merged
+
+
+def _copy_token_mask(
+    vocab: DemoVocab, text: str
+) -> Tuple[List[int], List[int], List[bool]]:
+    """编码文本并标出与题面内完整字面量重叠的文本 token。"""
+    ids, offsets = vocab.encode_with_offsets(text)
+    spans = _copy_literal_char_spans(text)
+    mask: List[bool] = []
+    for tid, off in zip(ids, offsets):
+        if tid in vocab.control_ids:
+            mask.append(False)
+            continue
+        piece = vocab.tokens[tid] if 0 <= tid < vocab.size else ""
+        tlen = len(piece) if piece else 1
+        mask.append(any(off < b and off + tlen > a for a, b in spans))
+    return ids, offsets, mask
+
+
 def encode_with_weights(
     vocab: DemoVocab, text: str, control_weight: float = 0.35,
     literal_loss_weight: float = 1.0,
+    copy_loss_weight: float = 1.0,
 ) -> Tuple[List[int], List[float]]:
     """编码一条序列，控制 token（结构/决策/验证）按 ``control_weight`` 加权。
 
     T-0576：默认从 3.0 降到 0.35；结构 token 的常规权重见
     :func:`encode_with_mask`（默认 :data:`DEFAULT_STRUCTURE_WEIGHT`）。
     T-1602：``literal_loss_weight``（默认 1.0 不改变旧行为）>1 时，``<CODE>``
-    内数字/引号字符串字面量对应的文本 token 再按该权重加权；控制 token 仍按
-    ``control_weight``，其余文本 token 保持 1.0。
+    内数字/引号字符串字面量对应的文本 token 再按该权重加权。
+    T-1701：``copy_loss_weight``（默认 1.0）>1 时，仅对完整字面量文本确实出现在
+    ``<TASK>`` 题面中的代码 token 加权；优先于 ``literal_loss_weight``。
     """
-    if float(literal_loss_weight) == 1.0:
+    lit_w = float(literal_loss_weight)
+    copy_w = float(copy_loss_weight)
+    if lit_w == 1.0 and copy_w == 1.0:
         ids = vocab.encode(text)
         weights = [control_weight if i in vocab.control_ids else 1.0 for i in ids]
         return ids, weights
-    ids, _offsets, lit_mask = _literal_token_mask(vocab, text)
+    ids = vocab.encode_with_offsets(text)[0]
+    lit_mask: Optional[List[bool]] = None
+    copy_mask: Optional[List[bool]] = None
+    if lit_w != 1.0:
+        lit_mask = _literal_token_mask(vocab, text)[2]
+    if copy_w != 1.0:
+        copy_mask = _copy_token_mask(vocab, text)[2]
     weights: List[float] = []
-    for tid, is_lit in zip(ids, lit_mask):
+    for idx, tid in enumerate(ids):
         if tid in vocab.control_ids:
             weights.append(control_weight)
-        elif is_lit:
-            weights.append(float(literal_loss_weight))
+        elif copy_mask is not None and copy_mask[idx]:
+            weights.append(copy_w)
+        elif lit_mask is not None and lit_mask[idx]:
+            weights.append(lit_w)
         else:
             weights.append(1.0)
     return ids, weights
@@ -1733,6 +1838,7 @@ def encode_with_mask(
     structure_weight: float = DEFAULT_STRUCTURE_WEIGHT,
     mask_prompt: bool = True,
     literal_loss_weight: float = 1.0,
+    copy_loss_weight: float = 1.0,
 ) -> Tuple[List[int], List[float], List[int]]:
     """编码并给出 ``(ids, loss_weights, type_ids)``。
 
@@ -1751,8 +1857,11 @@ def encode_with_mask(
     ids, offsets = vocab.encode_with_offsets(text)
     spans = prompt_spans(text) if mask_prompt else []
     lit_mask: Optional[List[bool]] = None
+    copy_mask: Optional[List[bool]] = None
     if float(literal_loss_weight) != 1.0:
         lit_mask = _literal_token_mask(vocab, text)[2]
+    if float(copy_loss_weight) != 1.0:
+        copy_mask = _copy_token_mask(vocab, text)[2]
     weights: List[float] = []
     types: List[int] = []
     for idx, (tid, off) in enumerate(zip(ids, offsets)):
@@ -1770,6 +1879,9 @@ def encode_with_mask(
         elif kind == TOKEN_VALIDATION:
             weights.append(1.0)
             types.append(token_type_id(TOKEN_VALIDATION))
+        elif copy_mask is not None and copy_mask[idx]:
+            weights.append(float(copy_loss_weight))
+            types.append(token_type_id(TOKEN_CODE))
         elif lit_mask is not None and lit_mask[idx]:
             weights.append(float(literal_loss_weight))
             types.append(token_type_id(TOKEN_CODE))
@@ -1853,6 +1965,8 @@ class DemoTrainConfig:
     structure_weight: float = DEFAULT_STRUCTURE_WEIGHT
     #: T-1602：<CODE> 内数字/字符串字面量 token 的 loss 权重（默认 1.0=旧行为）
     literal_loss_weight: float = 1.0
+    #: T-1701：仅题面内完整字面量（copy-aligned）token 的 loss 权重（默认 1.0=旧行为）
+    copy_loss_weight: float = 1.0
     #: T-0612：``format`` 保留 ``<FORMAT>light</FORMAT>`` 前缀（旧口径）；
     #: ``task`` 从 ``<TASK>`` 开始，与评测 prompt 同构。
     prompt_style: str = "format"
@@ -1995,12 +2109,14 @@ class DemoTrainer:
             if cfg.loss_mask:
                 ids, weights, types = encode_with_mask(
                     self.vocab, text, cfg.structure_weight, mask_prompt=True,
-                    literal_loss_weight=cfg.literal_loss_weight)
+                    literal_loss_weight=cfg.literal_loss_weight,
+                    copy_loss_weight=cfg.copy_loss_weight)
                 masked_prompt_tokens += sum(1 for t in types if t == token_type_id(TOKEN_PROMPT))
             else:
                 ids, weights = encode_with_weights(
                     self.vocab, text, cfg.control_weight,
-                    literal_loss_weight=cfg.literal_loss_weight)
+                    literal_loss_weight=cfg.literal_loss_weight,
+                    copy_loss_weight=cfg.copy_loss_weight)
                 types = [token_type_id(TOKEN_CODE)] * len(ids)
             if not ids:
                 continue
@@ -2024,7 +2140,7 @@ class DemoTrainer:
         kind_counts: Dict[str, int] = {}
         token_stats = {"tokens": 0, "control": 0, "decision": 0,
                        "validation": 0, "unk": 0, "literal_tokens": 0,
-                       "repeats": {}}
+                       "copy_literal_tokens": 0, "repeats": {}}
         for kind, ids, weights, types in encoded:
             rep = reps.get(kind, 1)
             if rep <= 0:
@@ -2046,6 +2162,10 @@ class DemoTrainer:
                         and tid not in self.vocab.control_ids
                         and abs(float(w) - float(cfg.literal_loss_weight)) < 1e-9):
                     token_stats["literal_tokens"] += rep
+                if (float(cfg.copy_loss_weight) != 1.0
+                        and tid not in self.vocab.control_ids
+                        and abs(float(w) - float(cfg.copy_loss_weight)) < 1e-9):
+                    token_stats["copy_literal_tokens"] += rep
             weighted.extend([(ids, weights, types)] * rep)
 
         # 语料缺失时用非语料序列的尾部做验证，避免 val_blocks=0 导致 val loss 恒 0。
@@ -2094,6 +2214,9 @@ class DemoTrainer:
             "literal_loss_weight": cfg.literal_loss_weight,
             "literal_tokens": token_stats["literal_tokens"],
             "literal_token_ratio": round(token_stats["literal_tokens"] / total, 6),
+            "copy_loss_weight": cfg.copy_loss_weight,
+            "copy_literal_tokens": token_stats["copy_literal_tokens"],
+            "copy_literal_token_ratio": round(token_stats["copy_literal_tokens"] / total, 6),
             "prompt_style": cfg.prompt_style,
             "masked_prompt_tokens": masked_prompt_tokens,
             "keep_last": max(0, cfg.keep_last),
@@ -2541,6 +2664,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="结构 token 的 loss 权重（只作用于结构位置，默认 0.3）")
     p.add_argument("--literal-loss-weight", type=float, default=1.0,
                    help="T-1602：<CODE> 内数字/引号字符串字面量 token 的 loss 权重（默认 1.0=旧行为）")
+    p.add_argument("--copy-loss-weight", type=float, default=1.0,
+                   help="T-1701：仅题面内完整字面量（copy-aligned）代码 token 的 loss 权重（默认 1.0=旧行为）")
     p.add_argument("--prompt-style", choices=("format", "task"), default="format",
                    help="T-0612：format（默认，带 <FORMAT> 前缀）/ task（从 <TASK> 开始，与评测同构）")
     p.add_argument("--resume", default="",
@@ -2596,6 +2721,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         loss_mask=not args.no_loss_mask,
         structure_weight=args.structure_weight,
         literal_loss_weight=args.literal_loss_weight,
+        copy_loss_weight=args.copy_loss_weight,
         prompt_style=args.prompt_style,
         resume=args.resume,
         activation_checkpointing=args.activation_checkpointing,

@@ -1,0 +1,967 @@
+{
+ "schema_version": 1,
+ "task": "T-1701",
+ "source_eval": {
+  "path": "reports/t1358_copyloss_g2_eval_2026-12.json",
+  "sha256": "04639e6e5c4057974cf71c9bca73696adeece8a247503f7506b52c4681b4bf62"
+ },
+ "model_sha256": "621dd35909e822d9a30fe575a205753368a0d1d6d7d8a3b5884ae8dcf1fd766e",
+ "data_sha256": "b33d779ec88fc7a3d83d50f292bb5d6d0ea2139ec1a6018b6f42bcf3cc45f9ef",
+ "g2": {
+  "L0_min": 51,
+  "L1_min": 15,
+  "L0_counts_toward": 58,
+  "L1_semantic_ok": 0,
+  "L0_pass": true,
+  "L1_pass": false,
+  "pass": false
+ },
+ "categories": {
+  "semantic_ok": {
+   "n": 0,
+   "ids": [],
+   "groups": []
+  },
+  "check_pass_template_constant": {
+   "n": 42,
+   "ids": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-03",
+    "L1-01-04",
+    "L1-02-01",
+    "L1-02-02",
+    "L1-02-03",
+    "L1-02-04",
+    "L1-02-05",
+    "L1-03-01",
+    "L1-03-02",
+    "L1-03-03",
+    "L1-03-04",
+    "L1-05-01",
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05",
+    "L1-06-01",
+    "L1-06-02",
+    "L1-06-03",
+    "L1-06-04",
+    "L1-06-05",
+    "L1-08-01",
+    "L1-08-02",
+    "L1-08-03",
+    "L1-08-04",
+    "L1-08-05",
+    "L1-09-02",
+    "L1-09-03",
+    "L1-09-04",
+    "L1-09-05",
+    "L1-10-03",
+    "L1-11-02",
+    "L1-11-03",
+    "L1-11-04",
+    "L1-11-05",
+    "L1-12-01",
+    "L1-12-02",
+    "L1-12-03",
+    "L1-12-04",
+    "L1-12-05"
+   ],
+   "groups": [
+    "L1-01",
+    "L1-02",
+    "L1-03",
+    "L1-05",
+    "L1-06",
+    "L1-08",
+    "L1-09",
+    "L1-10",
+    "L1-11",
+    "L1-12"
+   ]
+  },
+  "name_error": {
+   "n": 12,
+   "ids": [
+    "L1-03-05",
+    "L1-04-01",
+    "L1-04-02",
+    "L1-04-03",
+    "L1-04-04",
+    "L1-04-05",
+    "L1-07-01",
+    "L1-07-02",
+    "L1-07-03",
+    "L1-07-04",
+    "L1-07-05",
+    "L1-11-01"
+   ],
+   "groups": [
+    "L1-03",
+    "L1-04",
+    "L1-07",
+    "L1-11"
+   ]
+  },
+  "type_error": {
+   "n": 4,
+   "ids": [
+    "L1-10-01",
+    "L1-10-02",
+    "L1-10-04",
+    "L1-10-05"
+   ],
+   "groups": [
+    "L1-10"
+   ]
+  },
+  "parse_error": {
+   "n": 1,
+   "ids": [
+    "L1-01-05"
+   ],
+   "groups": [
+    "L1-01"
+   ]
+  },
+  "checker_timeout": {
+   "n": 0,
+   "ids": [],
+   "groups": []
+  },
+  "other": {
+   "n": 1,
+   "ids": [
+    "L1-09-01"
+   ],
+   "groups": [
+    "L1-09"
+   ]
+  }
+ },
+ "attribution_totals": {
+  "semantic_ok": 0,
+  "check_pass_template_constant": 42,
+  "name_error": 12,
+  "type_error": 4,
+  "parse_error": 1,
+  "checker_timeout": 0,
+  "other": 1
+ },
+ "attribution_total": 60,
+ "L1_groups": {
+  "L1-01": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "fully_specified",
+   "train_family": "列表求和与最大差",
+   "train_alignment": "match_stdout",
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "ParseError": 1
+   },
+   "code_lens": [
+    54,
+    57,
+    66
+   ],
+   "stdout_variants": [
+    "'10\\n'",
+    "'20\\n'",
+    "'25\\n'"
+   ],
+   "sample_error": "ParseError: ",
+   "prompt_number_hit_rows": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-03",
+    "L1-01-04"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-01-01",
+     "prompt_numbers": [
+      "6",
+      "15",
+      "24",
+      "3",
+      "17"
+     ],
+     "code_numbers_hit": [
+      "3"
+     ]
+    },
+    {
+     "id": "L1-01-02",
+     "prompt_numbers": [
+      "2",
+      "34",
+      "19",
+      "48",
+      "20"
+     ],
+     "code_numbers_hit": [
+      "2",
+      "20"
+     ]
+    },
+    {
+     "id": "L1-01-03",
+     "prompt_numbers": [
+      "23",
+      "25",
+      "10",
+      "17",
+      "43"
+     ],
+     "code_numbers_hit": [
+      "23"
+     ]
+    }
+   ]
+  },
+  "L1-02": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "missing_operand",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    37
+   ],
+   "stdout_variants": [
+    "'码头码头\\n2\\n'"
+   ],
+   "sample_error": "",
+   "prompt_number_hit_rows": [],
+   "prompt_number_hit_examples": []
+  },
+  "L1-03": {
+   "n": 5,
+   "category": "循环",
+   "spec_status": "underspecified_output_or_label",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 1
+   },
+   "code_lens": [
+    55,
+    62,
+    119
+   ],
+   "stdout_variants": [
+    "'0\\n'"
+   ],
+   "sample_error": "NameError: name '起' is not defined",
+   "prompt_number_hit_rows": [
+    "L1-03-01",
+    "L1-03-02",
+    "L1-03-03",
+    "L1-03-04",
+    "L1-03-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-03-01",
+     "prompt_numbers": [
+      "6",
+      "1",
+      "1",
+      "6"
+     ],
+     "code_numbers_hit": [
+      "6",
+      "1"
+     ]
+    },
+    {
+     "id": "L1-03-02",
+     "prompt_numbers": [
+      "4",
+      "1",
+      "1",
+      "4"
+     ],
+     "code_numbers_hit": [
+      "4",
+      "1"
+     ]
+    },
+    {
+     "id": "L1-03-03",
+     "prompt_numbers": [
+      "7",
+      "1",
+      "1",
+      "7"
+     ],
+     "code_numbers_hit": [
+      "7",
+      "1"
+     ]
+    }
+   ]
+  },
+  "L1-04": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "underspecified_output_or_label",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 0,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    181,
+    226
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '数列' is not defined",
+   "prompt_number_hit_rows": [
+    "L1-04-01",
+    "L1-04-02",
+    "L1-04-03",
+    "L1-04-04",
+    "L1-04-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-04-01",
+     "prompt_numbers": [
+      "20",
+      "23",
+      "28",
+      "21",
+      "4",
+      "3",
+      "1"
+     ],
+     "code_numbers_hit": [
+      "20",
+      "28",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "id": "L1-04-02",
+     "prompt_numbers": [
+      "17",
+      "23",
+      "28",
+      "6",
+      "23",
+      "4",
+      "1"
+     ],
+     "code_numbers_hit": [
+      "6",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "id": "L1-04-03",
+     "prompt_numbers": [
+      "27",
+      "38",
+      "36",
+      "36",
+      "28",
+      "27",
+      "1"
+     ],
+     "code_numbers_hit": [
+      "38",
+      "36",
+      "28",
+      "1"
+     ]
+    }
+   ]
+  },
+  "L1-05": {
+   "n": 5,
+   "category": "条件分支",
+   "spec_status": "fully_specified",
+   "train_family": "评级分档条件函数",
+   "train_alignment": "label_mismatch",
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "truncated": 0,
+   "paragraph": 3,
+   "traverse": 3,
+   "error_types": {},
+   "code_lens": [
+    37,
+    91,
+    217
+   ],
+   "stdout_variants": [
+    "'240\\n'",
+    "'优秀\\n不及格\\n及格\\n2\\n'",
+    "'不及格\\n不及格\\n及格\\n1\\n'"
+   ],
+   "sample_error": "",
+   "prompt_number_hit_rows": [
+    "L1-05-01",
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-05-01",
+     "prompt_numbers": [
+      "90",
+      "60",
+      "30",
+      "10",
+      "0"
+     ],
+     "code_numbers_hit": [
+      "60",
+      "0"
+     ]
+    },
+    {
+     "id": "L1-05-02",
+     "prompt_numbers": [
+      "90",
+      "60",
+      "95",
+      "75",
+      "45"
+     ],
+     "code_numbers_hit": [
+      "90",
+      "60"
+     ]
+    },
+    {
+     "id": "L1-05-03",
+     "prompt_numbers": [
+      "90",
+      "60",
+      "55",
+      "35",
+      "5"
+     ],
+     "code_numbers_hit": [
+      "90",
+      "60",
+      "5"
+     ]
+    }
+   ]
+  },
+  "L1-06": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "missing_operand",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "truncated": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    152
+   ],
+   "stdout_variants": [
+    "'宁\\n112\\n佳\\n110\\n佳\\n56\\n139\\n'"
+   ],
+   "sample_error": "",
+   "prompt_number_hit_rows": [],
+   "prompt_number_hit_examples": []
+  },
+  "L1-07": {
+   "n": 5,
+   "category": "字符串",
+   "spec_status": "underspecified_output_or_label",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 0,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 5
+   },
+   "code_lens": [
+    110,
+    111
+   ],
+   "stdout_variants": [],
+   "sample_error": "NameError: name '词' is not defined",
+   "prompt_number_hit_rows": [
+    "L1-07-04"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-07-04",
+     "prompt_numbers": [
+      "4"
+     ],
+     "code_numbers_hit": [
+      "4"
+     ]
+    }
+   ]
+  },
+  "L1-08": {
+   "n": 5,
+   "category": "函数",
+   "spec_status": "underspecified_output_or_label",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "truncated": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    76,
+    157,
+    159
+   ],
+   "stdout_variants": [
+    "'76\\n76\\n0\\n后者大\\n152\\n304\\n'",
+    "'60\\n61\\n'",
+    "'62\\n64\\n-2\\n后者大\\n126\\n252\\n'"
+   ],
+   "sample_error": "",
+   "prompt_number_hit_rows": [
+    "L1-08-01",
+    "L1-08-02",
+    "L1-08-03",
+    "L1-08-04",
+    "L1-08-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-08-01",
+     "prompt_numbers": [
+      "2",
+      "30",
+      "12"
+     ],
+     "code_numbers_hit": [
+      "2"
+     ]
+    },
+    {
+     "id": "L1-08-02",
+     "prompt_numbers": [
+      "2",
+      "14",
+      "17"
+     ],
+     "code_numbers_hit": [
+      "2",
+      "14"
+     ]
+    },
+    {
+     "id": "L1-08-03",
+     "prompt_numbers": [
+      "2",
+      "7",
+      "33"
+     ],
+     "code_numbers_hit": [
+      "2",
+      "7"
+     ]
+    }
+   ]
+  },
+  "L1-09": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "fully_specified",
+   "train_family": "列表倒序求和加总和",
+   "train_alignment": "order_mismatch",
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 5,
+   "error_types": {
+    "IndexError": 1
+   },
+   "code_lens": [
+    181
+   ],
+   "stdout_variants": [
+    "'48\\n38\\n48\\n39\\n16\\n56\\n245\\n301\\n261\\n284\\n293\\n283\\n293\\n56\\n'",
+    "'48\\n68\\n28\\n28\\n26\\n26\\n224\\n250\\n250\\n252\\n252\\n292\\n272\\n26\\n'",
+    "'28\\n12\\n18\\n39\\n16\\n26\\n139\\n165\\n155\\n178\\n157\\n151\\n167\\n26\\n'"
+   ],
+   "sample_error": "IndexError: list index out of range",
+   "prompt_number_hit_rows": [
+    "L1-09-01",
+    "L1-09-02",
+    "L1-09-04",
+    "L1-09-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-09-01",
+     "prompt_numbers": [
+      "9",
+      "38",
+      "9",
+      "31",
+      "16"
+     ],
+     "code_numbers_hit": [
+      "16"
+     ]
+    },
+    {
+     "id": "L1-09-02",
+     "prompt_numbers": [
+      "1",
+      "46",
+      "48",
+      "10",
+      "50"
+     ],
+     "code_numbers_hit": [
+      "1",
+      "48"
+     ]
+    },
+    {
+     "id": "L1-09-04",
+     "prompt_numbers": [
+      "27",
+      "43",
+      "12",
+      "14",
+      "18"
+     ],
+     "code_numbers_hit": [
+      "12",
+      "18"
+     ]
+    }
+   ]
+  },
+  "L1-10": {
+   "n": 5,
+   "category": "循环",
+   "spec_status": "fully_specified",
+   "train_family": "区间累加与校验函数",
+   "train_alignment": "match_stdout",
+   "semantic_ok": 0,
+   "check_pass": 1,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "TypeError": 4
+   },
+   "code_lens": [
+    59,
+    60
+   ],
+   "stdout_variants": [
+    "'5\\n'"
+   ],
+   "sample_error": "TypeError: '<' not supported between instances of 'str' and 'int'",
+   "prompt_number_hit_rows": [
+    "L1-10-01",
+    "L1-10-02",
+    "L1-10-03",
+    "L1-10-04",
+    "L1-10-05"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-10-01",
+     "prompt_numbers": [
+      "1",
+      "13"
+     ],
+     "code_numbers_hit": [
+      "1"
+     ]
+    },
+    {
+     "id": "L1-10-02",
+     "prompt_numbers": [
+      "1",
+      "12"
+     ],
+     "code_numbers_hit": [
+      "1",
+      "12"
+     ]
+    },
+    {
+     "id": "L1-10-03",
+     "prompt_numbers": [
+      "1",
+      "5"
+     ],
+     "code_numbers_hit": [
+      "1",
+      "5"
+     ]
+    }
+   ]
+  },
+  "L1-11": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "underspecified_output_or_label",
+   "train_family": "列表最小与最大",
+   "train_alignment": "match_expect_prompt_underspecified",
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "truncated": 0,
+   "paragraph": 0,
+   "traverse": 0,
+   "error_types": {
+    "NameError": 1
+   },
+   "code_lens": [
+    26,
+    38,
+    42,
+    50,
+    90
+   ],
+   "stdout_variants": [
+    "'48\\n48\\n'",
+    "'49\\n'",
+    "'12\\n'"
+   ],
+   "sample_error": "NameError: name '起' is not defined",
+   "prompt_number_hit_rows": [
+    "L1-11-02",
+    "L1-11-04"
+   ],
+   "prompt_number_hit_examples": [
+    {
+     "id": "L1-11-02",
+     "prompt_numbers": [
+      "53",
+      "8",
+      "31",
+      "48",
+      "29",
+      "49"
+     ],
+     "code_numbers_hit": [
+      "8",
+      "48"
+     ]
+    },
+    {
+     "id": "L1-11-04",
+     "prompt_numbers": [
+      "50",
+      "43",
+      "14",
+      "52",
+      "43",
+      "19"
+     ],
+     "code_numbers_hit": [
+      "50"
+     ]
+    }
+   ]
+  },
+  "L1-12": {
+   "n": 5,
+   "category": "列表遍历",
+   "spec_status": "missing_operand",
+   "train_family": null,
+   "train_alignment": null,
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "truncated": 0,
+   "paragraph": 5,
+   "traverse": 0,
+   "error_types": {},
+   "code_lens": [
+    153
+   ],
+   "stdout_variants": [
+    "'阿宁\\n116\\n宁\\n108\\n佳\\n56\\n140\\n'"
+   ],
+   "sample_error": "",
+   "prompt_number_hit_rows": [],
+   "prompt_number_hit_examples": []
+  }
+ },
+ "target_groups": {
+  "L1-01": {
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "spec_status": "fully_specified",
+   "train_alignment": "match_stdout",
+   "prompt_number_hit_rows": [
+    "L1-01-01",
+    "L1-01-02",
+    "L1-01-03",
+    "L1-01-04"
+   ]
+  },
+  "L1-05": {
+   "semantic_ok": 0,
+   "check_pass": 5,
+   "spec_status": "fully_specified",
+   "train_alignment": "label_mismatch",
+   "prompt_number_hit_rows": [
+    "L1-05-01",
+    "L1-05-02",
+    "L1-05-03",
+    "L1-05-04",
+    "L1-05-05"
+   ]
+  },
+  "L1-09": {
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "spec_status": "fully_specified",
+   "train_alignment": "order_mismatch",
+   "prompt_number_hit_rows": [
+    "L1-09-01",
+    "L1-09-02",
+    "L1-09-04",
+    "L1-09-05"
+   ]
+  },
+  "L1-10": {
+   "semantic_ok": 0,
+   "check_pass": 1,
+   "spec_status": "fully_specified",
+   "train_alignment": "match_stdout",
+   "prompt_number_hit_rows": [
+    "L1-10-01",
+    "L1-10-02",
+    "L1-10-03",
+    "L1-10-04",
+    "L1-10-05"
+   ]
+  },
+  "L1-11": {
+   "semantic_ok": 0,
+   "check_pass": 4,
+   "spec_status": "underspecified_output_or_label",
+   "train_alignment": "match_expect_prompt_underspecified",
+   "prompt_number_hit_rows": [
+    "L1-11-02",
+    "L1-11-04"
+   ]
+  }
+ },
+ "audit_cross_check": {
+  "audit_path": "reports/t1358_l1_spec_audit_2026-12.json",
+  "strict_prompt_upper_bound_tasks": 20,
+  "family_matched_groups": [
+   "L1-01",
+   "L1-10",
+   "L1-11"
+  ],
+  "fully_specified_groups": [
+   "L1-01",
+   "L1-05",
+   "L1-09",
+   "L1-10"
+  ],
+  "underspecified_output_or_label_groups": [
+   "L1-03",
+   "L1-04",
+   "L1-07",
+   "L1-08",
+   "L1-11"
+  ],
+  "missing_operand_groups": [
+   "L1-02",
+   "L1-06",
+   "L1-12"
+  ]
+ },
+ "cdata_cross_check": {
+  "path": "reports/cdata_family_repair_audit_2026-12.json",
+  "verdict": "pass",
+  "sha256": "b33d779ec88fc7a3d83d50f292bb5d6d0ea2139ec1a6018b6f42bcf3cc45f9ef",
+  "changed_rows": 2943,
+  "repaired_families": {
+   "F04": {
+    "family": "列表倒序求和加总和",
+    "eval_group": "L1-09",
+    "verify_pass": 330
+   },
+   "F07": {
+    "family": "评级分档条件函数",
+    "eval_group": "L1-05",
+    "verify_pass": 330
+   }
+  }
+ },
+ "L0_detail": {
+  "n": 60,
+  "counts_toward": 58,
+  "truncated": 2,
+  "truncated_ids": [
+   "L0-08-04",
+   "L0-08-05"
+  ],
+  "loop_ge100_ids": [],
+  "empty_code": 0,
+  "blank_ratio_mean": 0.4141
+ },
+ "L1_detail": {
+  "n": 60,
+  "semantic_ok": 0,
+  "check_pass": 42,
+  "truncated": 0,
+  "check_timeout": 0,
+  "counts_toward": 60,
+  "blank_ratio_mean": 0.4296
+ },
+ "training_log_evidence": {
+  "exists": true,
+  "bytes": 10850,
+  "has_literal_flag": true,
+  "has_no_loss_mask": true,
+  "last_step": 3950,
+  "last_loss": 0.19297,
+  "min_loss": 0.19297,
+  "max_loss": 2.37335
+ }
+}
