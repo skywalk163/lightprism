@@ -39,6 +39,9 @@ class GenConfig:
     #: 骨架阶段用来产出「结构完整但可能没写完」的样例，探针实验需要它。
     stop_at: str = ""
     forbid_control_inside_code: bool = True
+    #: T-1775：PRISM 块选择插件配置（默认 None＝关闭，行为与旧实现逐 token 一致）。
+    #: 可传 None/False/bool/dict/BlockSelectorConfig/BlockSelector；仅推理生效。
+    block_selection: Any = None
 
 
 @dataclass
@@ -69,6 +72,10 @@ class PrismGenerator:
         self.structure = self.layout.structure
         self.validation_ids = sorted(self.layout.validations.values())
         self.all_control_ids = list(self.layout.id_range)
+        # T-1775：块选择插件（默认 None＝关闭；关闭时不向模型多传任何关键字）
+        from .plugins.block_selection import resolve_block_selector
+
+        self.block_selector = resolve_block_selector(self.cfg.block_selection)
 
     # ---- 生成 ---------------------------------------------------------
     def _torch_device(self):
@@ -149,8 +156,10 @@ class PrismGenerator:
         if use_cache:
             window = torch.tensor([ids[-self.model.cfg.max_seq:]], dtype=torch.long,
                                   device=device)
+            cache_kwargs = ({"block_selector": self.block_selector}
+                            if self.block_selector is not None else {})
             with torch.no_grad():
-                logits, past_kv = self.model.incremental_forward(window)
+                logits, past_kv = self.model.incremental_forward(window, **cache_kwargs)
             last = logits[0, -1, :]
         else:
             last = None
@@ -179,7 +188,8 @@ class PrismGenerator:
             if use_cache:
                 step = torch.tensor([[next_id]], dtype=torch.long, device=device)
                 with torch.no_grad():
-                    logits, past_kv = self.model.incremental_forward(step, past_kv)
+                    logits, past_kv = self.model.incremental_forward(
+                        step, past_kv, **cache_kwargs)
                 last = logits[0, -1, :]
                 # 缓存长度顶到上限就丢弃缓存，下一步退回全量重算，避免越界
                 if len(ids) >= self.model.cfg.max_seq:
