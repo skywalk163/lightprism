@@ -56,6 +56,14 @@ import torch
 blob = torch.load(RESUME, map_location="cpu", weights_only=False)
 step = int(blob.get("step") or 0)
 assert step == args.base_step, f"base step {step} != {args.base_step}"
+TRAIN_INIT = RESUME
+if args.init:
+    # 换验证集/数据继续训练时，清掉继承的 best_val/best_step，否则新 val 永远打不破旧 best，best.pt 不落盘
+    blob["best_val"] = None
+    blob["best_step"] = 0
+    TRAIN_INIT = OUT / f"{args.name}_init_reset.pt"
+    torch.save(blob, TRAIN_INIT)
+    print(f"[{args.name}-train] sanitized init -> {TRAIN_INIT} (best_val/best_step cleared)", flush=True)
 del blob
 data_rows = sum(1 for _ in open(DATA, encoding="utf-8"))
 assert data_rows == args.data_rows, f"data rows {data_rows} != {args.data_rows}"
@@ -68,13 +76,13 @@ meta = {
     "decisions_sha256": decisions_sha, "data_rows": data_rows, "decisions_rows": dec_rows, "eval_every": args.eval_every,
     "trainer_sha256": trainer_sha, "literal_loss_weight": 1.0, "copy_loss_weight": 1.0,
     "loss_mask": False, "data_path": str(DATA), "data_dir": str(DATA_DIR),
-    "resume": str(RESUME), "out_dir": str(OUTDIR),
+    "resume": str(TRAIN_INIT), "out_dir": str(OUTDIR),
 }
 cmd = ["/opt/conda/bin/python", "-m", "lightprism.demo.train_demo",
        "--config", "configs/300m.json", "--steps", str(args.steps),
        "--seq-len", "1024", "--batch-size", "4", "--grad-accum", "16",
        "--data-dir", str(DATA_DIR), "--out-dir", str(OUTDIR),
-       "--resume", str(RESUME), "--prompt-style", "task", "--structure-weight", "0.3",
+       "--resume", str(TRAIN_INIT), "--prompt-style", "task", "--structure-weight", "0.3",
        "--no-loss-mask", "--literal-loss-weight", "1.0", "--copy-loss-weight", "1.0",
        "--device", "cuda", "--amp", "auto", "--activation-checkpointing",
        "--lr", str(args.lr), "--warmup", "0", "--seed", "20261112",

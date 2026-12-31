@@ -1,0 +1,57 @@
+{
+ "task": "T-1745",
+ "title": "MIX3 边界复制重配比实验（未超过 MIX2；修复续训 best_val 继承 bug）",
+ "data": {
+  "rows": 99311,
+  "train_rows": 99279,
+  "val_rows": 32,
+  "sha256": "848b6c0a1f7502c21bdb4b9213655c5ec37c1febe29d55f9b7f874d3dfc3961a",
+  "composition": {
+   "c3_train": 35291,
+   "copy_curriculum": 12000,
+   "repair_copy": 19988,
+   "repair_copy2": 11988,
+   "repair_copy3": 20000,
+   "val": 32
+  }
+ },
+ "init": "MIX2 best.pt step 4900 (reset best_val/best_step for new val set)",
+ "MIX3_FIRST_RUN": {
+  "note": "init 携带 MIX2 best_val=0.17617；新 val 未低于它，best.pt 未落盘；last model.pt eval L0 60, sem 14, cp46 FAIL"
+ },
+ "MIX3FIX": {
+  "loss": {
+   "steps": 306,
+   "first": 0.21114,
+   "last": 0.19462,
+   "mean": 0.20573,
+   "min": 0.1897,
+   "max": 0.23655,
+   "last50_mean": 0.20105,
+   "trainer_elapsed_s": 2722.35
+  },
+  "val": {
+   "n": 12,
+   "best_step": 5025,
+   "best_val_loss": 0.17696
+  },
+  "eval_best": {
+   "L0": 60,
+   "L1_semantic": 15,
+   "L1_check_pass": 56,
+   "g2_pass": true,
+   "model_sha256": "19fb6a35ccba874f14881c690cb18d0e0403b7da3d96161517c8b2e952544300",
+   "groups": {
+    "L1-01": "0/5",
+    "L1-04": "3/5",
+    "L1-05": "4/5",
+    "L1-09": "3/5",
+    "L1-10": "5/5",
+    "L1-11": "0/5"
+   }
+  }
+ },
+ "best_remaining": "MIX2 best (T-1744): L0 60/60, L1 sem 22/60, cp 59/60, model sha f0acb520…",
+ "fix": "scripts/mixed_train.py 增加 init sanitize：加载 --init checkpoint 后清空 best_val/best_step 再存 init_reset.pt 用于 --resume，防止换数据/验证集后续训时 best.pt 永不落盘。",
+ "conclusion": "MIX3 加重边界复制（repair_copy3 +20k）使 L1-05 升到 4/5，但稀释 C3/其他分布，L1-01 0/5、L1-04 3/5，总体 sem 15/60（best）/14/60（last），未超过 MIX2 22/60；保留 MIX2 为当前最佳，记录早停续训修复。"
+}
