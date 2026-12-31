@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task": "T-1774",
+  "name": "PAIRCAUSAL",
+  "status": "blocked",
+  "model_path": "/home/lightprism/exp_work/out/PAIRCAUSAL/best.pt",
+  "model_sha256": null,
+  "data": {
+    "mix2_sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+    "pair_train_sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+    "rows": 79311,
+    "pair_rows": 4500
+  },
+  "eval_config": {
+    "levels": [
+      "L0",
+      "L1"
+    ],
+    "n_per_level": 60,
+    "budget": 480,
+    "decoding": "greedy",
+    "constrain_structure": true,
+    "max_same_token_run": 0
+  },
+  "counts": {
+    "L0_counts_toward": null,
+    "L1_semantic_ok": null,
+    "L1_check_pass": null,
+    "L0_truncated": null,
+    "L1_timeout": null
+  },
+  "g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": null,
+    "L1_pass": null,
+    "pass": null
+  },
+  "verdict": "blocked",
+  "blocked_reason": "无 C500 GPU 与 MIX2 best.pt，未执行 PAIRCAUSAL 训练，故无 G2 评测行/计数；不伪造 PASS。",
+  "elapsed_s": null
+}

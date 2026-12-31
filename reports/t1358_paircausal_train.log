@@ -1,0 +1,7 @@
+[T-1774 PAIRCAUSAL preflight] 2026-12-31T20:50:00+08:00
+[preflight] prereg: reports/下一单变量训练预注册_PAIRCAUSAL_2026-12.md
+[preflight] init checkpoint: /home/lightprism/exp_work/out/MIX2/best.pt expected_sha256=f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7
+[preflight] init checkpoint exists: False
+[preflight] C500/CUDA GPU available in this runtime: False (local CPU-only; C500 OpenI notebook not reachable)
+[preflight] BLOCKED: 未启动训练——缺少 MIX2 best.pt（sha 校验无法完成）与 C500 GPU 环境；未伪造训练日志/loss/checkpoint。
+[status] BLOCKED (training_executed=false, steps_completed=0, verdict=blocked)
