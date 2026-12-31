@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "task": "T-1772",
+  "seed": 20261231,
+  "platform": "Linux CPU x86_64",
+  "command": "python scripts/build_repair_pairs.py --causal-build --light-root /home/skywalk/dswork/light --train-out /home/workbuddy/dswork/repair_pairs_causal/translation_pairs_train.jsonl --eval-out /home/workbuddy/dswork/repair_pairs_causal/eval_pairs.jsonl --seed 20261231 --workers 4",
+  "light_root": "/home/skywalk/dswork/light",
+  "data_dir": "/home/workbuddy/dswork/repair_pairs_causal",
+  "files": {
+    "train": {
+      "path": "/home/workbuddy/dswork/repair_pairs_causal/translation_pairs_train.jsonl",
+      "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+      "rows": 4500,
+      "family_counts": {
+        "L1-01": 900,
+        "L1-05": 900,
+        "L1-09": 900,
+        "L1-10": 900,
+        "RUNTIME-INDEX": 900
+      }
+    },
+    "eval": {
+      "path": "/home/workbuddy/dswork/repair_pairs_causal/eval_pairs.jsonl",
+      "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+      "rows": 500,
+      "family_counts": {
+        "L1-01": 100,
+        "L1-05": 100,
+        "L1-09": 100,
+        "L1-10": 100,
+        "RUNTIME-INDEX": 100
+      }
+    }
+  },
+  "totals": {
+    "rows": 5000,
+    "train_rows": 4500,
+    "eval_rows": 500,
+    "by_family": {
+      "L1-01": 1000,
+      "L1-05": 1000,
+      "L1-09": 1000,
+      "L1-10": 1000,
+      "RUNTIME-INDEX": 1000
+    },
+    "train_template_families": 20,
+    "eval_template_families": 5,
+    "smoke_rows_excluded": 60
+  },
+  "gates": {
+    "pre_failure_and_mapping_100pct": {
+      "passed": true,
+      "pre_fail": 5000,
+      "pre_mapping": 5000,
+      "n": 5000
+    },
+    "post_pass_and_stdout_100pct": {
+      "passed": true,
+      "post_pass": 5000,
+      "post_stdout_match": 5000,
+      "n": 5000
+    },
+    "evidence_complete_100pct": {
+      "passed": true,
+      "complete": 5000,
+      "n": 5000,
+      "missing_examples": []
+    },
+    "eval_leakage_zero": {
+      "method": "prompt exact / code skeleton exact (digits->N, whitespace stripped) / character 5-gram containment >=50% vs same eval item prompt/reference",
+      "eval_items_checked": 60,
+      "prompt_exact_hits": 0,
+      "code_skeleton_hits": 0,
+      "code_5gram_hits": 0,
+      "total_hits": 0,
+      "leakage_zero": true,
+      "examples": [],
+      "passed": true
+    },
+    "template_family_isolation": {
+      "passed": true,
+      "train_template_families": [
+        "L1-01_c0",
+        "L1-01_c1",
+        "L1-01_c2",
+        "L1-01_c3",
+        "L1-05_c0",
+        "L1-05_c1",
+        "L1-05_c2",
+        "L1-05_c3",
+        "L1-09_c0",
+        "L1-09_c1",
+        "L1-09_c2",
+        "L1-09_c3",
+        "L1-10_c0",
+        "L1-10_c1",
+        "L1-10_c2",
+        "L1-10_c3",
+        "RUNTIME-INDEX_c0",
+        "RUNTIME-INDEX_c1",
+        "RUNTIME-INDEX_c2",
+        "RUNTIME-INDEX_c3"
+      ],
+      "eval_template_families": [
+        "L1-01_c4",
+        "L1-05_c4",
+        "L1-09_c4",
+        "L1-10_c4",
+        "RUNTIME-INDEX_c4"
+      ],
+      "train_eval_template_intersection": [],
+      "smoke_train_task_overlap": 0,
+      "smoke_train_template_overlap": 0,
+      "sample_id_unique": true,
+      "triple_unique": true,
+      "same_template_duplicate_count": 0,
+      "template_family_counts": {
+        "L1-01_c0": 225,
+        "L1-01_c1": 225,
+        "L1-01_c2": 225,
+        "L1-01_c3": 225,
+        "L1-01_c4": 100,
+        "L1-05_c0": 225,
+        "L1-05_c1": 225,
+        "L1-05_c2": 225,
+        "L1-05_c3": 225,
+        "L1-05_c4": 100,
+        "L1-09_c0": 225,
+        "L1-09_c1": 225,
+        "L1-09_c2": 225,
+        "L1-09_c3": 225,
+        "L1-09_c4": 100,
+        "L1-10_c0": 225,
+        "L1-10_c1": 225,
+        "L1-10_c2": 225,
+        "L1-10_c3": 225,
+        "L1-10_c4": 100,
+        "RUNTIME-INDEX_c0": 225,
+        "RUNTIME-INDEX_c1": 225,
+        "RUNTIME-INDEX_c2": 225,
+        "RUNTIME-INDEX_c3": 225,
+        "RUNTIME-INDEX_c4": 100
+      }
+    },
+    "token_ratio_le_15pct": {
+      "method": "vocab_4096.json greedy longest-match subword, control tokens count 1; MIX2 reference 79311 rows / 10380000 tokens",
+      "vocab_available": true,
+      "train_pair_tokens_est": 1731972,
+      "train_pair_chars": 2226726,
+      "mix2_ref_tokens": 10380000,
+      "ratio_to_mix2": 0.166857,
+      "share_of_total_after_append": 0.142997,
+      "ratio_definition": "token 占比 = 追加配对训练 token /(MIX2 10.38M + 追加 token)；同时给出相对 MIX2 的倍数 ratio_to_mix2",
+      "limit": 0.15,
+      "within_limit": true,
+      "passed": true
+    },
+    "pre_validation_distribution": {
+      "passed": true,
+      "counts": {
+        "ERR=CHECKER_FAIL": 4000,
+        "ERR=RUNTIME": 1000
+      }
+    }
+  },
+  "all_gates_passed": true,
+  "error_count": 0
+}
