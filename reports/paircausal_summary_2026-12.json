@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "task": "T-1774",
+  "name": "PAIRCAUSAL",
+  "status": "blocked",
+  "verdict": "blocked",
+  "training_executed": false,
+  "steps_completed": 0,
+  "blocked_reason": "本运行环境无 C500 GPU 且 /home/lightprism/exp_work/out/MIX2/best.pt 不存在（sha f0acb520… 无法校验），按诚实边界未启动训练、未伪造 loss/checkpoint/PASS。",
+  "started_at": null,
+  "finished_at": null,
+  "elapsed_s": null,
+  "platform": "Linux CPU x86_64（无 CUDA GPU；无 C500/OpenI 访问）",
+  "preregistration": {
+    "report": "reports/下一单变量训练预注册_PAIRCAUSAL_2026-12.md",
+    "init_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+    "data_sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+    "steps": 306,
+    "seq_len": 1024,
+    "batch_size": 4,
+    "grad_accum": 16,
+    "lr": "3e-4",
+    "warmup": 0,
+    "seed": 20261112,
+    "no_loss_mask": true,
+    "literal_loss_weight": 1.0,
+    "copy_loss_weight": 1.0,
+    "structure_weight": 0.3,
+    "prompt_style": "task",
+    "device": "cuda",
+    "amp": "auto",
+    "activation_checkpointing": true,
+    "eval_every": 25,
+    "keep_best": 1,
+    "keep_last": 1,
+    "init_step": 4900,
+    "reset_best_val_best_step": true
+  },
+  "thresholds": {
+    "safety_gate": {
+      "L0_counts_toward_min": 51,
+      "L1_semantic_min": 15,
+      "L0_total": 60,
+      "L1_total": 60
+    },
+    "pass": {
+      "L1_semantic_min": 25,
+      "L1_check_pass_min": 52,
+      "edit_f1_improvement_pp_min": 5.0,
+      "ece_worsen_max": 0.02
+    },
+    "partial": {
+      "L1_semantic_range": [
+        20,
+        24
+      ]
+    },
+    "fail": {
+      "L1_semantic_lt": 20
+    }
+  },
+  "data": {
+    "mix2_sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+    "mix2_rows": 79311,
+    "pair_train_sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+    "pair_train_rows": 4500,
+    "pair_eval_sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+    "pair_eval_rows": 500,
+    "pair_train_token_ratio_share": 0.142997,
+    "pair_train_tokens_est": 1731972
+  },
+  "checkpoint": {
+    "best_path": null,
+    "best_exists": false,
+    "best_sha256": null,
+    "last_path": null,
+    "last_exists": false,
+    "last_sha256": null
+  },
+  "training": {
+    "loss_first": null,
+    "loss_last": null,
+    "loss_min": null,
+    "loss_mean": null,
+    "val_loss_best": null,
+    "best_step": null,
+    "trainer_elapsed_s": null
+  },
+  "g2": {
+    "status": "blocked",
+    "L0_counts_toward": null,
+    "L0_truncated": null,
+    "L1_semantic_ok": null,
+    "L1_check_pass": null,
+    "L1_timeout": null,
+    "g2_pass": null,
+    "eval_json": "reports/t1358_paircausal_g2_eval_2026-12.json"
+  },
+  "panels": {
+    "1a": "unavailable",
+    "1b": "unavailable",
+    "2": "unavailable",
+    "3": "unavailable"
+  },
+  "paired_eval": {
+    "n": 0,
+    "edit_f1_micro": null,
+    "edit_f1_macro": null,
+    "note": "未训练，无留出 500 条配对评测结果"
+  },
+  "comparison_mix2_baseline_reference": {
+    "source": "reports/mix2_summary_2026-12.json（仅已有基线引用，不是 PAIRCAUSAL 结果）",
+    "L0_counts_toward": 60,
+    "L1_semantic_ok": 22,
+    "L1_check_pass": 59,
+    "model_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7"
+  },
+  "unlock_950m": false,
+  "rollback": "keep_mix2_best",
+  "eval_unchanged": true,
+  "checker_unchanged": true,
+  "g2_thresholds_unchanged": true,
+  "honesty_notes": [
+    "未加载 checkpoint、未执行 306 步训练、未生成 PAIRCAUSAL 权重或评测数字；blocked 不等于 fail/pass。",
+    "T-1774 卡面要求真训；本环境缺 C500 GPU 与 MIX2 best.pt（sha f0acb520…），只能在具备条件环境重跑。",
+    "不自动解锁 950M；不追加第二变量；MIX2 仍为基线。"
+  ]
+}
