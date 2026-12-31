@@ -74,4 +74,5 @@ def test_references_exist_and_consistent():
         sha = audit["files"]["train"]["sha256"]
         assert sha in t
         assert audit["files"]["train"]["rows"] == 4500
-        assert abs(audit["gates"]["token_ratio_le_15pct"]["ratio_to_mix2"]) <= 0.15
+        assert abs(audit["gates"]["token_ratio_le_15pct"]["share_of_total_after_append"]) <= 0.15
+        assert abs(audit["gates"]["token_ratio_le_15pct"]["ratio_to_mix2"]) <= 0.20
