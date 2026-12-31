@@ -1,0 +1,113 @@
+{
+ "schema_version": 1,
+ "task": "T-1776",
+ "name": "enlighten_lowrank_sparse_offline_probe",
+ "base_checkpoint": {
+  "found": false,
+  "path": null,
+  "sha256": null,
+  "expected_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "sha_match": false,
+  "tried": [
+   "/home/lightprism/exp_work/out/MIX2/best.pt",
+   "/home/lightprism/exp_work/out/MIX2/model.pt",
+   "G:/dswork/lightprism/exp_work/out/MIX2/best.pt"
+  ]
+ },
+ "platform": {
+  "os": "Windows-10-10.0.19045-SP0",
+  "system": "Windows",
+  "machine": "AMD64",
+  "python": "3.13.16",
+  "torch": null,
+  "cuda_available": false,
+  "device": "cpu",
+  "torch_import_error": "ModuleNotFoundError: No module named 'torch'"
+ },
+ "method": {
+  "compression": "low-rank SVD truncation + magnitude sparsity on attention/FFN linear weights",
+  "layer_suffixes": [
+   "attn.qkv.weight",
+   "attn.proj.weight",
+   "ffn.w1.weight",
+   "ffn.w2.weight",
+   "ffn.w3.weight"
+  ],
+  "rank_ratios": [
+   0.75,
+   0.5,
+   0.25
+  ],
+  "sparsities": [
+   0.0,
+   0.3,
+   0.5
+  ],
+  "checkpoint_policy": "不写回/不覆盖原 checkpoint；仅在临时副本上评估",
+  "training": "none (offline post-hoc probe; no QAT/retrain)"
+ },
+ "gates": {
+  "L0_counts_toward_min": 59,
+  "L1_semantic_ok_min": 21,
+  "val_loss_rel_increase_max": 0.05,
+  "param_or_memory_reduction_min": 0.3
+ },
+ "method_selftest": {
+  "status": "pass",
+  "deterministic": true,
+  "svd_rank2_diag_max_abs_err": 0.0,
+  "magnitude_sparsity_zero_count": 2,
+  "magnitude_sparsity_expected_zero_count": 2,
+  "compress_meta": {
+   "shape": [
+    3,
+    3
+   ],
+   "rank_ratio": 0.5,
+   "rank": 2,
+   "sparsity": 0.25,
+   "zero_fraction": 0.2222222222222222
+  },
+  "storage_lowrank_128_ratio025": {
+   "in_features": 128,
+   "out_features": 128,
+   "dense_params": 16384,
+   "rank": 32,
+   "stored_params": 8192,
+   "param_reduction": 0.5,
+   "dense_bytes_fp16": 32768.0,
+   "stored_bytes_fp16": 16384.0,
+   "memory_reduction": 0.5,
+   "dense_nnz_after_sparsity": 8192
+  },
+  "storage_dense_128": {
+   "in_features": 128,
+   "out_features": 128,
+   "dense_params": 16384,
+   "rank": null,
+   "stored_params": 16384,
+   "param_reduction": 0.0,
+   "dense_bytes_fp16": 32768.0,
+   "stored_bytes_fp16": 32768.0,
+   "memory_reduction": 0.0,
+   "dense_nnz_after_sparsity": 16384
+  },
+  "notes": "纯标准库小张量自检；不加载模型、不代表 MIX2 实测质量。"
+ },
+ "scan_results": [],
+ "evaluation": {
+  "status": "not_run",
+  "reason": "MIX2 best.pt (expected sha f0acb520…) 未在本机找到；无法测 val_loss/G2，按预注册门槛不满足 go 条件记 no-go（未测，不代表压缩失败）",
+  "val_loss_baseline": null,
+  "val_loss_compressed": null,
+  "val_loss_rel_increase": null,
+  "G2": {
+   "L0_counts_toward": null,
+   "L1_semantic_ok": null,
+   "L1_check_pass": null
+  },
+  "platform_note": "无 MIX2 best.pt 或 GPU 时如实 not_run，不编造数字"
+ },
+ "decision": "no-go",
+ "decision_reason": "no candidate measured against gates; cannot claim go"
+}
