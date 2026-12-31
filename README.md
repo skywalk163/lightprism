@@ -269,6 +269,36 @@ lightharness 只需把模型输出中的 `<D:…>` 解析成结构化动作、�
 | `light ai check` 错误类型 | `MISSING_TYPE` / `UNDEFINED_VAR` 等语义名 | 语义名保留，但映射源是**真实诊断码** `L1001`—`L5003` | `light/src/diagnostics/registry.py`（19 条规则）+ `light/cli/light.py` 的 `_ai_check_json` |
 | `<D:EDIT=NEW_FILE>` | 出现在 §2.1 示例 | **不在**首批 7 个决策点里，解析即报错 | §4.2 首批决策点表只有 `FR/RW/PATCH`；缺口需显式补进词表而非静默接受 |
 
+
+## lightprism-next 系列（2026-12：诊断 → 配对修复数据 → 插件探测 → 950M 门禁）
+
+本系列只做**诊断协议、数据构建、离线探测与预注册**，不训练 950M、不改默认行为：
+
+- **三面板诊断（T-1768/T-1770）**：`scripts/diag_l1_breakdown.py` 定义 teacher-forced 决策准确率、
+  自由生成决策密度/精确匹配率、验证 token 校准（ECE/Brier/盲 PASS）与修复 edit-level F1；
+  报告见 [`reports/DIAG协议_2026-12.md`](reports/DIAG协议_2026-12.md) 与
+  [`reports/diag_l1_breakdown_2026-12.md`](reports/diag_l1_breakdown_2026-12.md)。
+  用法：`python scripts/run_diag_l1_breakdown.py`（无 checkpoint 时只复用归档 MIX2 评测行，
+  未测面板记 `unavailable`，绝不写成 pass）。
+- **探针审计与均衡扩充（T-1769）**：`python scripts/audit_probe_power.py --write-balanced`。
+  结论 `probe_power_insufficient`；均衡文件 `data/runtime/decisions_probe_balanced.jsonl`（真实日志重采样，
+  零支撑项如实保留 low_power），见 [`reports/探针判别力审计_2026-12.md`](reports/探针判别力审计_2026-12.md)。
+- **配对 pre/post 修复数据（T-1771/T-1772）**：协议见
+  [`reports/配对修复数据协议_2026-12.md`](reports/配对修复数据协议_2026-12.md)；
+  生成 5,000 条（4,500 训练 + 500 留出，5 族 ×1,000）：
+  `python scripts/build_repair_pairs.py --causal-build --light-root <light 仓根>`；审计见
+  [`reports/配对修复数据_2026-12.md`](reports/配对修复数据_2026-12.md)。
+- **PAIRCAUSAL 单变量预注册与真训（T-1773/T-1774）**：预注册见
+  [`reports/下一单变量训练预注册_PAIRCAUSAL_2026-12.md`](reports/下一单变量训练预注册_PAIRCAUSAL_2026-12.md)；
+  真训结果见 [`reports/PAIRCAUSAL真训_2026-12.md`](reports/PAIRCAUSAL真训_2026-12.md)（当前环境无 C500/checkpoint 时如实记 blocked，不伪造 PASS）。
+- **可插拔优化（T-1775~T-1778）**：`src/lightprism/plugins/`（PRISM 块选择等）**默认全关**
+  （`enabled=False` / `GenConfig(block_selection=None)`），仅在显式传参时启用；ENLighten/HDQAtt
+  仅为离线探测，未接入默认推理。汇总接口文档路径为 `docs/可插拔优化接口_2026-12.md`（T-1778；若尚未产出则视为未完成项，不宣称可用）。
+- **950M 门禁（T-1779）**：`configs/1b.json` 参数校验 950,111,232（非嵌入 849,447,936）；
+  门槛复核见 [`reports/950M门槛复核_2026-12.md`](reports/950M门槛复核_2026-12.md)。
+  **当前门禁未全过，未启动任何 950M 训练**。
+- 系列一页式小结：[`reports/lightprism-next小结_2026-12.md`](reports/lightprism-next小结_2026-12.md)。
+
 ## 路线图
 
 - **阶段一 · 词表共存**（约 20% 训练量）：三类 token 随机交错，只做标准下一 token 预测；
@@ -289,6 +319,10 @@ lightharness 只需把模型输出中的 `<D:…>` 解析成结构化动作、�
 | [`docs/探针实验设计.md`](docs/探针实验设计.md) | 20% 训练成本回答「通不通」的实验设计 |
 | [`docs/方案一_统一决策Token词表_v0.1.md`](docs/方案一_统一决策Token词表_v0.1.md) | 原始技术方案（v0.1，2026-11-11） |
 | [`docs/训练与推理.md`](docs/训练与推理.md) | 训练/推理/探针五条命令、模块职责、放大前必补清单 |
+| [`reports/DIAG协议_2026-12.md`](reports/DIAG协议_2026-12.md) | 三面板诊断协议、预注册归因判定树与冻结 30 题探针 |
+| [`reports/配对修复数据协议_2026-12.md`](reports/配对修复数据协议_2026-12.md) | 配对 pre/post 修复样本 schema、五族设计与真实 checker 证据 |
+| [`reports/lightprism-next小结_2026-12.md`](reports/lightprism-next小结_2026-12.md) | lightprism-next 系列结果与诚实边界 |
+| `docs/可插拔优化接口_2026-12.md`（待 T-1778 产出） | 可插拔优化默认关闭开关、回退条件与阶段二接口 |
 | [`docs/SCNet适配.md`](docs/SCNet适配.md) | SCNet（曙光异算）资源组、DCU/HIP 后端、作业字段与故障排查 |
 | [`docs/样本导出.md`](docs/样本导出.md) | 从 `light ai check` 归档导出样本；**为什么导不出修复样本** |
 | [`docs/Demo开发计划.md`](docs/Demo开发计划.md) | 可跑通 demo 的开发计划：规模上限、验收标准、6 张任务卡 |
