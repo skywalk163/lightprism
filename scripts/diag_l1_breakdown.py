@@ -85,7 +85,7 @@ PROBE_PROMPT_TEMPLATE = "<TASK>{prompt}</TASK>"
 PROBE_SOURCE = "data/eval/ladder/L1.json#items[0:30]"
 PROBE_IDS: Tuple[str, ...] = tuple(f"L1-{i:02d}-{j:02d}" for i in range(1, 7) for j in range(1, 6))
 #: 冻结时（2026-12-31）算出的 sha256；``freeze_probe()`` 可原样复算。
-PROBE_SOURCE_SHA256 = "ea675ec7b74ed0c23f4ffc800e1a4052514c21665445593c74c7f617d9422d8d"
+PROBE_SOURCE_SHA256 = "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca"
 PROBE_SET_SHA256 = "fa6315a51e56eed873a7c6fc91e1828a02f1d375606a4dd9c13247b320ce431c"
 PROBE_CONFIG_SHA256 = "e4cc03b1925e714f00aac540700b1a36f103c53fe4e48aef04fdfd33df8f00fa"
 _PROBE_CANON_FIELDS = ("id", "level", "category", "family", "prompt", "expect", "reference")
@@ -107,11 +107,11 @@ def freeze_probe(tasks_dir: str | Path | None = None) -> Dict[str, Any]:
     逐题 sha256 = sha256(canonical_json({id, level, category, family, prompt,
     expect, reference})，``ensure_ascii=False, sort_keys=True, separators=(',', ':')``)；
     整集 sha256 = sha256(逐题 canonical_json 行按题集顺序以 ``\\n`` 连接 + 末尾 ``\\n``)；
-    源文件 sha256 = 原始 ``L1.json`` 字节。
+    源文件 sha256 = ``L1.json`` 字节按 CRLF→LF 归一化后的 sha256（跨平台检出稳定）。
     """
     root = Path(tasks_dir) if tasks_dir else REPO / "data" / "eval" / "ladder"
     l1 = root / "L1.json"
-    raw = l1.read_bytes()
+    raw = l1.read_bytes().replace(b"\r\n", b"\n")
     items = json.loads(raw.decode("utf-8"))[:PROBE_N]
     canon_lines: List[str] = []
     per_q: List[Dict[str, str]] = []
