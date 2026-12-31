@@ -1,0 +1,243 @@
+{
+ "schema_version": 1,
+ "task": "T-1775",
+ "generated_at": "2026-12-31 19:49:23",
+ "platform": {
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.15.0+cpu",
+  "cuda_available": false,
+  "cpu_threads": 6,
+  "python": "3.13.14",
+  "system": "Windows",
+  "machine": "AMD64",
+  "cpu": "Intel64 Family 6 Model 62 Stepping 4, GenuineIntel",
+  "fallback": true
+ },
+ "config": {
+  "seq_lens": [
+   2048,
+   4096
+  ],
+  "budgets": [
+   "dense",
+   "0.5",
+   "0.25"
+  ],
+  "block_size": 64,
+  "local_blocks": 1,
+  "dense_fallback_threshold": 128,
+  "repeats": 1,
+  "attention_layer": {
+   "dim": 1024,
+   "heads": 16,
+   "layers": 1,
+   "note": "300M 注意力量级（实际模型 dim=1024/heads=16）的单个 Attention 层"
+  },
+  "full_model": {
+   "dim": 128,
+   "layers": 2,
+   "heads": 4,
+   "vocab": 256,
+   "note": "CPU fallback 用的小配置随机权重模型；非 300M 检查点"
+  }
+ },
+ "attention_bench": [
+  {
+   "seq_len": 2048,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 1.322254,
+   "prefill_ms": 1322.25,
+   "prefill_tokens_per_s": 1548.87,
+   "decode_step_s": 0.013493,
+   "decode_step_ms": 13.493,
+   "decode_tokens_per_s": 74.11,
+   "peak_memory_mb": 331.6,
+   "repeats": 1
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 3.929247,
+   "prefill_ms": 3929.25,
+   "prefill_tokens_per_s": 521.22,
+   "decode_step_s": 0.021907,
+   "decode_step_ms": 21.907,
+   "decode_tokens_per_s": 45.65,
+   "peak_memory_mb": 368.84,
+   "repeats": 1
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 3.697327,
+   "prefill_ms": 3697.33,
+   "prefill_tokens_per_s": 553.91,
+   "decode_step_s": 0.068124,
+   "decode_step_ms": 68.124,
+   "decode_tokens_per_s": 14.68,
+   "peak_memory_mb": 368.84,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 3.044453,
+   "prefill_ms": 3044.45,
+   "prefill_tokens_per_s": 1345.4,
+   "decode_step_s": 0.032156,
+   "decode_step_ms": 32.156,
+   "decode_tokens_per_s": 31.1,
+   "peak_memory_mb": 485.68,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 13.467238,
+   "prefill_ms": 13467.24,
+   "prefill_tokens_per_s": 304.15,
+   "decode_step_s": 0.043733,
+   "decode_step_ms": 43.733,
+   "decode_tokens_per_s": 22.87,
+   "peak_memory_mb": 566.02,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 12.336864,
+   "prefill_ms": 12336.86,
+   "prefill_tokens_per_s": 332.01,
+   "decode_step_s": 0.209192,
+   "decode_step_ms": 209.192,
+   "decode_tokens_per_s": 4.78,
+   "peak_memory_mb": 566.02,
+   "repeats": 1
+  }
+ ],
+ "model_bench": [
+  {
+   "seq_len": 2048,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 0.589424,
+   "prefill_ms": 589.42,
+   "prefill_tokens_per_s": 3474.58,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 1.0,
+   "mean_ce": 5.592355,
+   "ppl": 268.3668,
+   "ppl_dense": 268.3668,
+   "ppl_delta_pct": 0.0,
+   "repeats": 1
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 5.715408,
+   "prefill_ms": 5715.41,
+   "prefill_tokens_per_s": 358.33,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 0.999512,
+   "mean_ce": 5.591878,
+   "ppl": 268.239,
+   "ppl_dense": 268.3668,
+   "ppl_delta_pct": -0.0476,
+   "repeats": 1
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 5.729253,
+   "prefill_ms": 5729.25,
+   "prefill_tokens_per_s": 357.46,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 0.997559,
+   "mean_ce": 5.590164,
+   "ppl": 267.7794,
+   "ppl_dense": 268.3668,
+   "ppl_delta_pct": -0.2189,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 1.620322,
+   "prefill_ms": 1620.32,
+   "prefill_tokens_per_s": 2527.89,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 1.0,
+   "mean_ce": 5.595435,
+   "ppl": 269.1946,
+   "ppl_dense": 269.1946,
+   "ppl_delta_pct": 0.0,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 19.850783,
+   "prefill_ms": 19850.78,
+   "prefill_tokens_per_s": 206.34,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 0.999756,
+   "mean_ce": 5.594155,
+   "ppl": 268.8505,
+   "ppl_dense": 269.1946,
+   "ppl_delta_pct": -0.1279,
+   "repeats": 1
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 14.583788,
+   "prefill_ms": 14583.79,
+   "prefill_tokens_per_s": 280.86,
+   "peak_memory_mb": 566.02,
+   "argmax_agreement_vs_dense": 0.998535,
+   "mean_ce": 5.593916,
+   "ppl": 268.7861,
+   "ppl_dense": 269.1946,
+   "ppl_delta_pct": -0.1518,
+   "repeats": 1
+  }
+ ],
+ "quality_eval": {
+  "status": "not_ready",
+  "reason": "本机无 CUDA GPU，CPU fallback 只跑随机权重基准；无 300M checkpoint（MIX2 best）；冻结 30 题探针（T-1768：L1 前 30，480/贪心/约束开/守卫 0）质量评测未跑",
+  "probe": "T-1768 freeze: data/eval/ladder/L1.json items[0:30], max_new_tokens=480, greedy, constrain_structure=True, max_same_token_run=0"
+ },
+ "readiness": "not_ready",
+ "readiness_reason": "质量门槛未验证：开启块选择不得让 L0 结构下降、L1 语义下降 ≤1 题；本机无 GPU/300M checkpoint，未跑冻结 30 题探针，故标 not_ready。",
+ "notes": [
+  "dense = 不传 block_selector（原实现路径）；0.5/0.25 = BlockSelectorConfig(enabled=True, budget=…)",
+  "attention_bench 为单层 Attention 前向耗时（prefill 整段 + KV cache 后单步 decode），非整网生成",
+  "peak_memory_mb 在 CPU 上为进程 PeakWorkingSetSize（Windows）/ru_maxrss（*nix）；CUDA 为 max_memory_allocated",
+  "model_bench 的 ppl 为随机权重小模型在随机 token 序列上的 next-token 困惑度，只用于衡量选块前后输出分布偏移，不代表真实语言质量",
+  "GPU（C500 CUDA）上应重跑本脚本并把 quality_eval 替换为真实 30 题探针 L0/L1 结果后再决定阶段二接入"
+ ]
+}

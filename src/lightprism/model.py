@@ -92,17 +92,23 @@ class Attention(nn.Module):
         self.k_norm = RMSNorm(cfg.head_dim) if cfg.qk_norm else nn.Identity()
         self.dropout = nn.Dropout(cfg.dropout)
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
-        out, _ = self.forward_with_cache(x, cos, sin, past_kv=None)
+    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor,
+                block_selector=None) -> torch.Tensor:
+        out, _ = self.forward_with_cache(x, cos, sin, past_kv=None,
+                                         block_selector=block_selector)
         return out
 
-    def forward_with_cache(self, x, cos, sin, past_kv=None):
+    def forward_with_cache(self, x, cos, sin, past_kv=None, *, block_selector=None):
         """前向并返回 ``(输出, 本层新 KV)``。
 
         ``past_kv`` 为 ``None``：整段序列一次性前向（训练 / prefill 用），因果掩码
         由 ``is_causal`` 给出。``past_kv`` 给定时把新 K/V 拼到缓存尾部：decode 步
         （``t=1``）对全部历史可见，不需要因果掩码；分块 prefill 则按绝对位置加显式
         因果掩码。
+
+        T-1775：``block_selector`` 为可选 PRISM 块选择插件入口（默认 ``None``＝
+        关闭，走下面原实现分支，输出与旧实现完全一致）。开启且处于 eval 时，
+        由插件给出因果 allow 掩码（[B,1,Tq,Tk] bool）；回退 dense 时返回 ``None``。
         """
         b, t, d = x.shape
         h, hd = self.cfg.n_heads, self.cfg.head_dim
@@ -121,13 +127,31 @@ class Attention(nn.Module):
         dropout_p = self.cfg.dropout if self.training else 0.0
         if past_kv is None:
             new_k, new_v = k, v
-            out = F.scaled_dot_product_attention(
-                q, k, v, dropout_p=dropout_p, is_causal=True,
-            )
+            q_offset = 0
         else:
             past_k, past_v = past_kv
             new_k = torch.cat([past_k, k], dim=2)
             new_v = torch.cat([past_v, v], dim=2)
+            q_offset = int(past_k.shape[2])
+
+        # T-1775：块选择钩子（仅 eval 生效；默认 None/关闭 → 不调用插件，走原分支）
+        sel_mask = None
+        if block_selector is not None and not self.training:
+            from .plugins.block_selection import resolve_block_selector
+
+            selector = resolve_block_selector(block_selector)
+            if selector is not None:
+                sel_mask = selector.select_mask(q, new_k, q_offset=q_offset)
+
+        if sel_mask is not None:
+            out = F.scaled_dot_product_attention(
+                q, new_k, new_v, attn_mask=sel_mask, dropout_p=dropout_p,
+            )
+        elif past_kv is None:
+            out = F.scaled_dot_product_attention(
+                q, k, v, dropout_p=dropout_p, is_causal=True,
+            )
+        else:
             if t == 1:
                 # decode 单步：唯一的 query 可以看到缓存里全部历史 + 当前位置
                 out = F.scaled_dot_product_attention(
@@ -172,13 +196,13 @@ class Block(nn.Module):
         self.norm2 = RMSNorm(cfg.dim)
         self.ffn = SwiGLU(cfg)
 
-    def forward(self, x, cos, sin):
-        x = x + self.attn(self.norm1(x), cos, sin)
+    def forward(self, x, cos, sin, block_selector=None):
+        x = x + self.attn(self.norm1(x), cos, sin, block_selector=block_selector)
         return x + self.ffn(self.norm2(x))
 
-    def forward_with_cache(self, x, cos, sin, past_kv=None):
+    def forward_with_cache(self, x, cos, sin, past_kv=None, block_selector=None):
         attn_out, new_kv = self.attn.forward_with_cache(
-            self.norm1(x), cos, sin, past_kv,
+            self.norm1(x), cos, sin, past_kv, block_selector=block_selector,
         )
         x = x + attn_out
         return x + self.ffn(self.norm2(x)), new_kv
@@ -235,16 +259,23 @@ class LightPrismModel(nn.Module):
         targets: Optional[torch.Tensor] = None,
         loss_weights: Optional[torch.Tensor] = None,
         reduction: str = "mean",
+        block_selector=None,
     ):
         b, t = input_ids.shape
         if t > self.cfg.max_seq:
             raise ValueError(f"序列长度 {t} 超过 max_seq={self.cfg.max_seq}")
 
+        resolve_selector = None
+        if block_selector is not None and not self.training:
+            from .plugins.block_selection import resolve_block_selector
+
+            resolve_selector = resolve_block_selector(block_selector)
+
         cos_full, sin_full = self._rope_tables()
         cos, sin = cos_full[:t], sin_full[:t]
         x = self.embed(input_ids)
         for block in self.blocks:
-            x = block(x, cos, sin)
+            x = block(x, cos, sin, block_selector=resolve_selector)
         hidden = self.norm_f(x)
         logits = self.lm_head(hidden)
 
@@ -268,6 +299,7 @@ class LightPrismModel(nn.Module):
         self,
         input_ids: torch.Tensor,
         past_kv: Optional[List[Optional[Tuple[torch.Tensor, torch.Tensor]]]] = None,
+        block_selector=None,
     ):
         """带 KV cache 的前向，返回 ``(logits, new_kv)``。
 
@@ -279,6 +311,9 @@ class LightPrismModel(nn.Module):
         ``past_kv`` 是长度 ``n_layers`` 的列表，每层为 ``(k, v)``，形状
         ``[B, H, T_cache, head_dim]``。RoPE 用**绝对位置**：新段的位置从
         ``缓存长度`` 开始编号，不从 0 重置。
+
+        T-1775：可选 ``block_selector``（默认 None＝关闭，输出与旧实现完全一致）；
+        开启时逐层按 PRISM 块选择掩码做稀疏注意力，仅 eval 生效。
 
         数值口径必须与 :meth:`forward` 全量重算一致，由
         ``tests/test_kv_cache.py::test_kv_cache_matches_full`` 兜住。
@@ -295,11 +330,17 @@ class LightPrismModel(nn.Module):
         cos_full, sin_full = self._rope_tables()
         cos = cos_full[cache_len:cache_len + t]
         sin = sin_full[cache_len:cache_len + t]
+        resolve_selector = None
+        if block_selector is not None and not self.training:
+            from .plugins.block_selection import resolve_block_selector
+
+            resolve_selector = resolve_block_selector(block_selector)
         x = self.embed(input_ids)
         new_kv: List[Optional[Tuple[torch.Tensor, torch.Tensor]]] = []
         for i, block in enumerate(self.blocks):
             past = past_kv[i] if past_kv is not None else None
-            x, kv = block.forward_with_cache(x, cos, sin, past)
+            x, kv = block.forward_with_cache(x, cos, sin, past,
+                                             block_selector=resolve_selector)
             new_kv.append(kv)
         hidden = self.norm_f(x)
         logits = self.lm_head(hidden)
