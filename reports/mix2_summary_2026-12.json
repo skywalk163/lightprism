@@ -1,0 +1,122 @@
+{
+ "task": "T-1744",
+ "title": "MIX2 加重修复复制的混合配比 + 验证早停（G2 PASS，L1 sem 22/60，check_pass 59/60）",
+ "data": {
+  "rows": 79311,
+  "train_rows": 79279,
+  "val_rows": 32,
+  "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+  "composition": {
+   "c3_train": 35291,
+   "copy_curriculum": 12000,
+   "repair_copy": 19988,
+   "repair_copy2": 12000,
+   "val": 32
+  }
+ },
+ "init": "MIX1 best.pt (step 4850, sha 3c0c48bd697a569c98f9d34de3eda882cfc92a9aebead4e81d77e3ddbc0b8c70)",
+ "loss": {
+  "steps": 306,
+  "first": 0.21202,
+  "last": 0.18981,
+  "mean": 0.19224,
+  "min": 0.17535,
+  "max": 0.2294,
+  "last50_mean": 0.18889,
+  "trainer_elapsed_s": 2640.74
+ },
+ "val_history": {
+  "n": 12,
+  "best_step": 4900,
+  "best_val_loss": 0.17617,
+  "last5": [
+   [
+    5050,
+    0.17899
+   ],
+   [
+    5075,
+    0.17793
+   ],
+   [
+    5100,
+    0.17755
+   ],
+   [
+    5125,
+    0.1778
+   ],
+   [
+    5150,
+    0.17721
+   ]
+  ],
+  "metric": "held-out 32 rows tail, val_blocks=4"
+ },
+ "eval_best": {
+  "L0_counts_toward": 60,
+  "L0_truncated": 0,
+  "L1_semantic_ok": 22,
+  "L1_check_pass": 59,
+  "L1_timeout": 0,
+  "g2": {
+   "L0_min": 51,
+   "L1_min": 15,
+   "L0_pass": true,
+   "L1_pass": true,
+   "pass": true
+  },
+  "model_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "groups": {
+   "L1-01": {
+    "semantic_ok": 4,
+    "check_pass": 5
+   },
+   "L1-02": {
+    "semantic_ok": 0,
+    "check_pass": 5
+   },
+   "L1-03": {
+    "semantic_ok": 0,
+    "check_pass": 5
+   },
+   "L1-04": {
+    "semantic_ok": 5,
+    "check_pass": 5
+   },
+   "L1-05": {
+    "semantic_ok": 3,
+    "check_pass": 5
+   },
+   "L1-06": {
+    "semantic_ok": 0,
+    "check_pass": 5
+   },
+   "L1-07": {
+    "semantic_ok": 0,
+    "check_pass": 4
+   },
+   "L1-08": {
+    "semantic_ok": 0,
+    "check_pass": 5
+   },
+   "L1-09": {
+    "semantic_ok": 4,
+    "check_pass": 5
+   },
+   "L1-10": {
+    "semantic_ok": 5,
+    "check_pass": 5
+   },
+   "L1-11": {
+    "semantic_ok": 1,
+    "check_pass": 5
+   },
+   "L1-12": {
+    "semantic_ok": 0,
+    "check_pass": 5
+   }
+  }
+ },
+ "conclusion": "MIX2 在 MIX1 配方上增加 repair_copy2（+12,000 倒序/三数复制）共 79,311 行，从 MIX1 best 微调 306 步；val 最优 step 4900；best.pt L0 60/60、L1 sem 22/60（36.7%）、check_pass 59/60、timeout 0，G2 PASS；目标组 L1-01 4/5、L1-05 3/5、L1-09 4/5，L1-04/10 5/5。"
+}
