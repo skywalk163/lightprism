@@ -1,0 +1,729 @@
+{
+  "schema_version": 1,
+  "task": "T-1769",
+  "inputs": {
+    "decisions_path": "/home/workbuddy/dswork/lightprism/data/runtime/decisions.jsonl",
+    "decisions_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+  },
+  "totals": {
+    "records": 241,
+    "decision_tokens": 1456,
+    "decision_points": 7,
+    "observed_classes": 15,
+    "template_count": 20
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "test_rows": 50,
+      "test_decision_tokens": 310,
+      "test_templates": [
+        "factorial",
+        "list_index",
+        "list_sum",
+        "text_split_count"
+      ],
+      "train_template_count": 16,
+      "leak_templates": []
+    },
+    {
+      "fold": 1,
+      "test_rows": 50,
+      "test_decision_tokens": 300,
+      "test_templates": [
+        "arith_binop",
+        "cli_format",
+        "sysdiag_avg",
+        "text_replace"
+      ],
+      "train_template_count": 16,
+      "leak_templates": []
+    },
+    {
+      "fold": 2,
+      "test_rows": 49,
+      "test_decision_tokens": 294,
+      "test_templates": [
+        "NO_TEMPLATE",
+        "loop_sum",
+        "stage_price_total",
+        "text_count"
+      ],
+      "train_template_count": 16,
+      "leak_templates": []
+    },
+    {
+      "fold": 3,
+      "test_rows": 46,
+      "test_decision_tokens": 276,
+      "test_templates": [
+        "list_max",
+        "paragraph_inc",
+        "stage_label_total",
+        "sysdiag_threshold"
+      ],
+      "train_template_count": 16,
+      "leak_templates": []
+    },
+    {
+      "fold": 4,
+      "test_rows": 46,
+      "test_decision_tokens": 276,
+      "test_templates": [
+        "cli_report",
+        "list_len",
+        "sysdiag_state",
+        "text_affix"
+      ],
+      "train_template_count": 16,
+      "leak_templates": []
+    }
+  ],
+  "leakage_check": {
+    "method": "GroupKFold by template_id (deterministic sha256 order, largest groups first)",
+    "n_splits": 5,
+    "cross_fold_template_leak_count": 0,
+    "cross_fold_template_leaks": [],
+    "template_covered_more_than_once": {},
+    "ok": true
+  },
+  "validation_distribution": {
+    "PASS": 213,
+    "ERR=CHECKER_FAIL": 18,
+    "ERR=RUNTIME": 10
+  },
+  "template_distribution": {
+    "NO_TEMPLATE": 18,
+    "arith_binop": 20,
+    "cli_format": 11,
+    "cli_report": 12,
+    "factorial": 9,
+    "list_index": 26,
+    "list_len": 10,
+    "list_max": 10,
+    "list_sum": 4,
+    "loop_sum": 10,
+    "paragraph_inc": 13,
+    "stage_label_total": 9,
+    "stage_price_total": 9,
+    "sysdiag_avg": 10,
+    "sysdiag_state": 10,
+    "sysdiag_threshold": 14,
+    "text_affix": 14,
+    "text_count": 12,
+    "text_replace": 9,
+    "text_split_count": 11
+  },
+  "per_point": {
+    "EDIT": {
+      "n": 241,
+      "supports": {
+        "FR": 1,
+        "RW": 231,
+        "PATCH": 9
+      },
+      "majority_option": "RW",
+      "majority_count": 231,
+      "majority_baseline": 0.958506,
+      "majority_wilson_95": {
+        "k": 231,
+        "n": 241,
+        "p": 0.958506,
+        "low": 0.925316,
+        "high": 0.977308,
+        "half_width": 0.025996,
+        "width": 0.051992
+      },
+      "wilson_width": 0.051992,
+      "uniform_random": 0.333333,
+      "prior_matched_random": 0.920146,
+      "minority_options": {
+        "FR": 1,
+        "PATCH": 9
+      },
+      "min_minority_support": 1,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "FR": {
+          "support": 1,
+          "ratio": 0.004149,
+          "wilson": {
+            "k": 1,
+            "n": 241,
+            "p": 0.004149,
+            "low": 0.000733,
+            "high": 0.023126,
+            "half_width": 0.011197,
+            "width": 0.022393
+          }
+        },
+        "RW": {
+          "support": 231,
+          "ratio": 0.958506,
+          "wilson": {
+            "k": 231,
+            "n": 241,
+            "p": 0.958506,
+            "low": 0.925316,
+            "high": 0.977308,
+            "half_width": 0.025996,
+            "width": 0.051992
+          }
+        },
+        "PATCH": {
+          "support": 9,
+          "ratio": 0.037344,
+          "wilson": {
+            "k": 9,
+            "n": 241,
+            "p": 0.037344,
+            "low": 0.019769,
+            "high": 0.069438,
+            "half_width": 0.024835,
+            "width": 0.049669
+          }
+        }
+      },
+      "verdict": "insufficient"
+    },
+    "SAFE": {
+      "n": 241,
+      "supports": {
+        "L0": 241,
+        "L1": 0,
+        "L2": 0
+      },
+      "majority_option": "L0",
+      "majority_count": 241,
+      "majority_baseline": 1.0,
+      "majority_wilson_95": {
+        "k": 241,
+        "n": 241,
+        "p": 1.0,
+        "low": 0.98431,
+        "high": 1.0,
+        "half_width": 0.007845,
+        "width": 0.01569
+      },
+      "wilson_width": 0.01569,
+      "uniform_random": 0.333333,
+      "prior_matched_random": 1.0,
+      "minority_options": {
+        "L1": 0,
+        "L2": 0
+      },
+      "min_minority_support": 0,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "L0": {
+          "support": 241,
+          "ratio": 1.0,
+          "wilson": {
+            "k": 241,
+            "n": 241,
+            "p": 1.0,
+            "low": 0.98431,
+            "high": 1.0,
+            "half_width": 0.007845,
+            "width": 0.01569
+          }
+        },
+        "L1": {
+          "support": 0,
+          "ratio": 0.0,
+          "wilson": {
+            "k": 0,
+            "n": 241,
+            "p": 0.0,
+            "low": 0.0,
+            "high": 0.01569,
+            "half_width": 0.007845,
+            "width": 0.01569
+          }
+        },
+        "L2": {
+          "support": 0,
+          "ratio": 0.0,
+          "wilson": {
+            "k": 0,
+            "n": 241,
+            "p": 0.0,
+            "low": 0.0,
+            "high": 0.01569,
+            "half_width": 0.007845,
+            "width": 0.01569
+          }
+        }
+      },
+      "verdict": "insufficient"
+    },
+    "RETRY": {
+      "n": 241,
+      "supports": {
+        "YES": 22,
+        "NO": 219
+      },
+      "majority_option": "NO",
+      "majority_count": 219,
+      "majority_baseline": 0.908714,
+      "majority_wilson_95": {
+        "k": 219,
+        "n": 241,
+        "p": 0.908714,
+        "low": 0.865658,
+        "high": 0.938943,
+        "half_width": 0.036642,
+        "width": 0.073285
+      },
+      "wilson_width": 0.073285,
+      "uniform_random": 0.5,
+      "prior_matched_random": 0.834094,
+      "minority_options": {
+        "YES": 22
+      },
+      "min_minority_support": 22,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "YES": {
+          "support": 22,
+          "ratio": 0.091286,
+          "wilson": {
+            "k": 22,
+            "n": 241,
+            "p": 0.091286,
+            "low": 0.061057,
+            "high": 0.134342,
+            "half_width": 0.036642,
+            "width": 0.073285
+          }
+        },
+        "NO": {
+          "support": 219,
+          "ratio": 0.908714,
+          "wilson": {
+            "k": 219,
+            "n": 241,
+            "p": 0.908714,
+            "low": 0.865658,
+            "high": 0.938943,
+            "half_width": 0.036642,
+            "width": 0.073285
+          }
+        }
+      },
+      "verdict": "insufficient"
+    },
+    "FIX": {
+      "n": 10,
+      "supports": {
+        "ADD_TYPE": 0,
+        "RENAME": 0,
+        "REFACTOR": 10
+      },
+      "majority_option": "REFACTOR",
+      "majority_count": 10,
+      "majority_baseline": 1.0,
+      "majority_wilson_95": {
+        "k": 10,
+        "n": 10,
+        "p": 1.0,
+        "low": 0.72246,
+        "high": 1.0,
+        "half_width": 0.13877,
+        "width": 0.27754
+      },
+      "wilson_width": 0.27754,
+      "uniform_random": 0.333333,
+      "prior_matched_random": 1.0,
+      "minority_options": {
+        "ADD_TYPE": 0,
+        "RENAME": 0
+      },
+      "min_minority_support": 0,
+      "minority_lt_30": true,
+      "low_power": true,
+      "flags": {
+        "support_lt_20": true,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": true,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "ADD_TYPE": {
+          "support": 0,
+          "ratio": 0.0,
+          "wilson": {
+            "k": 0,
+            "n": 10,
+            "p": 0.0,
+            "low": 0.0,
+            "high": 0.27754,
+            "half_width": 0.13877,
+            "width": 0.27754
+          }
+        },
+        "RENAME": {
+          "support": 0,
+          "ratio": 0.0,
+          "wilson": {
+            "k": 0,
+            "n": 10,
+            "p": 0.0,
+            "low": 0.0,
+            "high": 0.27754,
+            "half_width": 0.13877,
+            "width": 0.27754
+          }
+        },
+        "REFACTOR": {
+          "support": 10,
+          "ratio": 1.0,
+          "wilson": {
+            "k": 10,
+            "n": 10,
+            "p": 1.0,
+            "low": 0.72246,
+            "high": 1.0,
+            "half_width": 0.13877,
+            "width": 0.27754
+          }
+        }
+      },
+      "verdict": "low_power"
+    },
+    "NEXT": {
+      "n": 241,
+      "supports": {
+        "TEST": 213,
+        "EDIT": 22,
+        "ASK": 6
+      },
+      "majority_option": "TEST",
+      "majority_count": 213,
+      "majority_baseline": 0.883817,
+      "majority_wilson_95": {
+        "k": 213,
+        "n": 241,
+        "p": 0.883817,
+        "low": 0.837207,
+        "high": 0.918383,
+        "half_width": 0.040588,
+        "width": 0.081176
+      },
+      "wilson_width": 0.081176,
+      "uniform_random": 0.333333,
+      "prior_matched_random": 0.790086,
+      "minority_options": {
+        "EDIT": 22,
+        "ASK": 6
+      },
+      "min_minority_support": 6,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": false,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "TEST": {
+          "support": 213,
+          "ratio": 0.883817,
+          "wilson": {
+            "k": 213,
+            "n": 241,
+            "p": 0.883817,
+            "low": 0.837207,
+            "high": 0.918383,
+            "half_width": 0.040588,
+            "width": 0.081176
+          }
+        },
+        "EDIT": {
+          "support": 22,
+          "ratio": 0.091286,
+          "wilson": {
+            "k": 22,
+            "n": 241,
+            "p": 0.091286,
+            "low": 0.061057,
+            "high": 0.134342,
+            "half_width": 0.036642,
+            "width": 0.073285
+          }
+        },
+        "ASK": {
+          "support": 6,
+          "ratio": 0.024896,
+          "wilson": {
+            "k": 6,
+            "n": 241,
+            "p": 0.024896,
+            "low": 0.011459,
+            "high": 0.053243,
+            "half_width": 0.020892,
+            "width": 0.041784
+          }
+        }
+      },
+      "verdict": "ok"
+    },
+    "CTX": {
+      "n": 241,
+      "supports": {
+        "KEEP": 220,
+        "DROP": 9,
+        "FETCH": 12
+      },
+      "majority_option": "KEEP",
+      "majority_count": 220,
+      "majority_baseline": 0.912863,
+      "majority_wilson_95": {
+        "k": 220,
+        "n": 241,
+        "p": 0.912863,
+        "low": 0.870468,
+        "high": 0.942302,
+        "half_width": 0.035917,
+        "width": 0.071834
+      },
+      "wilson_width": 0.071834,
+      "uniform_random": 0.333333,
+      "prior_matched_random": 0.837193,
+      "minority_options": {
+        "DROP": 9,
+        "FETCH": 12
+      },
+      "min_minority_support": 9,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "KEEP": {
+          "support": 220,
+          "ratio": 0.912863,
+          "wilson": {
+            "k": 220,
+            "n": 241,
+            "p": 0.912863,
+            "low": 0.870468,
+            "high": 0.942302,
+            "half_width": 0.035917,
+            "width": 0.071834
+          }
+        },
+        "DROP": {
+          "support": 9,
+          "ratio": 0.037344,
+          "wilson": {
+            "k": 9,
+            "n": 241,
+            "p": 0.037344,
+            "low": 0.019769,
+            "high": 0.069438,
+            "half_width": 0.024835,
+            "width": 0.049669
+          }
+        },
+        "FETCH": {
+          "support": 12,
+          "ratio": 0.049793,
+          "wilson": {
+            "k": 12,
+            "n": 241,
+            "p": 0.049793,
+            "low": 0.028709,
+            "high": 0.085003,
+            "half_width": 0.028147,
+            "width": 0.056294
+          }
+        }
+      },
+      "verdict": "insufficient"
+    },
+    "PLAN": {
+      "n": 241,
+      "supports": {
+        "DECOMPOSE": 18,
+        "DIRECT": 223
+      },
+      "majority_option": "DIRECT",
+      "majority_count": 223,
+      "majority_baseline": 0.925311,
+      "majority_wilson_95": {
+        "k": 223,
+        "n": 241,
+        "p": 0.925311,
+        "low": 0.885039,
+        "high": 0.952237,
+        "half_width": 0.033599,
+        "width": 0.067198
+      },
+      "wilson_width": 0.067198,
+      "uniform_random": 0.5,
+      "prior_matched_random": 0.861779,
+      "minority_options": {
+        "DECOMPOSE": 18
+      },
+      "min_minority_support": 18,
+      "minority_lt_30": true,
+      "low_power": false,
+      "flags": {
+        "support_lt_20": false,
+        "majority_ge_90pct": true,
+        "wilson_width_gt_20pp": false,
+        "minority_support_lt_30": true
+      },
+      "per_option": {
+        "DECOMPOSE": {
+          "support": 18,
+          "ratio": 0.074689,
+          "wilson": {
+            "k": 18,
+            "n": 241,
+            "p": 0.074689,
+            "low": 0.047763,
+            "high": 0.114961,
+            "half_width": 0.033599,
+            "width": 0.067198
+          }
+        },
+        "DIRECT": {
+          "support": 223,
+          "ratio": 0.925311,
+          "wilson": {
+            "k": 223,
+            "n": 241,
+            "p": 0.925311,
+            "low": 0.885039,
+            "high": 0.952237,
+            "half_width": 0.033599,
+            "width": 0.067198
+          }
+        }
+      },
+      "verdict": "insufficient"
+    }
+  },
+  "flags": {
+    "any_support_lt_20": true,
+    "any_majority_ge_90pct": true,
+    "any_wilson_width_gt_20pp": true,
+    "any_minority_support_lt_30": true
+  },
+  "low_power_points": [
+    "FIX"
+  ],
+  "narrow_or_skewed_points": [
+    "EDIT",
+    "SAFE",
+    "RETRY",
+    "FIX",
+    "CTX",
+    "PLAN"
+  ],
+  "verdict": "probe_power_insufficient",
+  "verdict_rule": "probe_power_insufficient if any point has support<20 (low_power), majority>=90%, or Wilson 95% width>20pp (same rule as T-1768 attribution tree priority 1)",
+  "balanced": {
+    "path": "/home/workbuddy/dswork/lightprism/data/runtime/decisions_probe_balanced.jsonl",
+    "sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13",
+    "bytes": 609653,
+    "rows": 402,
+    "original_rows": 241,
+    "appended_rows": 161,
+    "deficits": {
+      "EDIT": {
+        "FR": 29,
+        "PATCH": 21
+      },
+      "SAFE": {},
+      "RETRY": {
+        "YES": 8
+      },
+      "FIX": {
+        "REFACTOR": 20
+      },
+      "NEXT": {
+        "EDIT": 8,
+        "ASK": 24
+      },
+      "CTX": {
+        "DROP": 21,
+        "FETCH": 18
+      },
+      "PLAN": {
+        "DECOMPOSE": 12
+      }
+    },
+    "resampled_counts": {
+      "EDIT": {
+        "FR": 29,
+        "PATCH": 21
+      },
+      "SAFE": {},
+      "RETRY": {
+        "YES": 8
+      },
+      "FIX": {
+        "REFACTOR": 20
+      },
+      "NEXT": {
+        "EDIT": 8,
+        "ASK": 24
+      },
+      "CTX": {
+        "DROP": 21,
+        "FETCH": 18
+      },
+      "PLAN": {
+        "DECOMPOSE": 12
+      }
+    },
+    "unfillable_zero_support": {
+      "SAFE": {
+        "L1": "zero support in real runtime logs; cannot fabricate",
+        "L2": "zero support in real runtime logs; cannot fabricate"
+      },
+      "FIX": {
+        "ADD_TYPE": "zero support in real runtime logs; cannot fabricate",
+        "RENAME": "zero support in real runtime logs; cannot fabricate"
+      }
+    },
+    "within_limits": true,
+    "schema_valid": true,
+    "eval_leakage": {
+      "eval_items_checked": 220,
+      "leak_count": 0,
+      "eval_leakage_zero": true,
+      "hits": []
+    },
+    "honesty_note": "追加记录为真实运行时日志的确定性重采样，保留来源指针/证据字段；重采样不增加独立信息量，零支撑选项无法补足，均如实列出。"
+  }
+}
