@@ -1,0 +1,191 @@
+{
+ "schema_version": 1,
+ "task": "T-1777",
+ "name": "hdqatt_hierarchical_precision_offline_probe",
+ "base_checkpoint": {
+  "found": false,
+  "path": null,
+  "sha256": null,
+  "expected_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "sha_match": false,
+  "tried": [
+   "/home/lightprism/exp_work/out/MIX2/best.pt",
+   "/home/lightprism/exp_work/out/MIX2/model.pt",
+   "G:/dswork/lightprism/exp_work/out/MIX2/best.pt"
+  ]
+ },
+ "platform": {
+  "os": "Windows-10-10.0.19045-SP0",
+  "system": "Windows",
+  "machine": "AMD64",
+  "python": "3.13.16",
+  "torch": null,
+  "cuda_available": false,
+  "device": "cpu",
+  "torch_import_error": "ModuleNotFoundError: No module named 'torch'"
+ },
+ "control_tokens": {
+  "source": "TokenSpace decision_tokens + validation_tokens (schema 0.1)",
+  "count": 28,
+  "decision_count": 19,
+  "validation_count": 9,
+  "sample": [
+   "<D:EDIT=FR>",
+   "<D:EDIT=RW>",
+   "<D:EDIT=PATCH>",
+   "<D:SAFE=L0>",
+   "<V:ERR=SYNTAX>",
+   "<V:WARN=NON_CANONICAL>",
+   "<V:ERR=CHECKER_FAIL>"
+  ]
+ },
+ "method": {
+  "high_precision": "control token embedding/lm_head rows + norms (fp16/bf16)",
+  "low_precision": "non-control token rows and optional block linear weights (weight-only int8 / 4-bit fake-quant)",
+  "plans": [
+   {
+    "name": "token_rows_int8_blocks_fp16",
+    "low_bits": 8,
+    "quantize_blocks": false
+   },
+   {
+    "name": "token_rows_int8_blocks_int8",
+    "low_bits": 8,
+    "quantize_blocks": true
+   },
+   {
+    "name": "token_rows_int4_blocks_int4",
+    "low_bits": 4,
+    "quantize_blocks": true
+   }
+  ],
+  "training": "none (inference-only fake-quant probe; no QAT/retrain)",
+  "checkpoint_policy": "不写回/不覆盖原 checkpoint；仅在临时副本上评估"
+ },
+ "gates": {
+  "L0_counts_toward_min": 59,
+  "L1_semantic_ok_min": 21,
+  "decision_acc_drop_max_pp": 1.0,
+  "ECE_worsen_max": 0.03,
+  "memory_reduction_min": 0.2
+ },
+ "method_selftest": {
+  "status": "pass",
+  "control_token_count": 28,
+  "decision_token_count": 19,
+  "validation_token_count": 9,
+  "control_sample": [
+   "<D:EDIT=FR>",
+   "<D:EDIT=RW>",
+   "<D:EDIT=PATCH>",
+   "<D:SAFE=L0>",
+   "<V:ERR=SYNTAX>",
+   "<V:WARN=NON_CANONICAL>",
+   "<V:ERR=CHECKER_FAIL>"
+  ],
+  "fake_quant_deterministic": true,
+  "fake_quant_int8_max_abs_err": 0.009842519685039353,
+  "fake_quant_int4_max_abs_err": 0.17857142857142855,
+  "fake_quant_zero_matrix_ok": true,
+  "config_breakdown": {
+   "config": "configs/300m.json",
+   "name": "light-prism-300m",
+   "vocab_size": 65536,
+   "dim": 1024,
+   "n_layers": 20,
+   "n_heads": 16,
+   "total_params": 320122368,
+   "embed_params": 67108864,
+   "non_embed_params": 253013504,
+   "baseline_bytes_fp16": 640244736
+  },
+  "memory_estimate_int8_blocks": {
+   "low_bits": 8,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 320192000.0,
+   "memory_reduction": 0.4998912415892163
+  },
+  "memory_estimate_int4_blocks": {
+   "low_bits": 4,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 160165632.0,
+   "memory_reduction": 0.7498368623838244
+  },
+  "memory_estimate_int8_rows_only": {
+   "low_bits": 8,
+   "quantize_blocks": false,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 0,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 573164544.0,
+   "memory_reduction": 0.10477273490617188
+  },
+  "notes": "纯标准库小张量/参数拆解自检；不加载模型、不代表 MIX2 实测质量。"
+ },
+ "memory_estimates": [
+  {
+   "low_bits": 8,
+   "quantize_blocks": false,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 0,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 573164544.0,
+   "memory_reduction": 0.10477273490617188
+  },
+  {
+   "low_bits": 8,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 320192000.0,
+   "memory_reduction": 0.4998912415892163
+  },
+  {
+   "low_bits": 4,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 160165632.0,
+   "memory_reduction": 0.7498368623838244
+  }
+ ],
+ "scan_results": [],
+ "evaluation": {
+  "status": "not_run",
+  "reason": "MIX2 best.pt (expected sha f0acb520…) 未在本机找到；无法测 G2/决策 acc/ECE，按预注册门槛不满足 go 条件记 no-go（未测，不代表量化失败）",
+  "val_loss_baseline": null,
+  "val_loss_quantized": null,
+  "G2": {
+   "L0_counts_toward": null,
+   "L1_semantic_ok": null,
+   "L1_check_pass": null
+  },
+  "decision_token_accuracy": null,
+  "decision_acc_drop_pp": null,
+  "validation_ECE": null,
+  "ECE_worsen": null,
+  "memory_reduction": null
+ },
+ "decision": "no-go",
+ "decision_reason": "no candidate measured against gates; cannot claim go"
+}
