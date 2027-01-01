@@ -1,0 +1,407 @@
+{
+ "schema_version": 1,
+ "task": "T-1808",
+ "name": "hdqatt_hierarchical_precision_offline_probe",
+ "base_checkpoint": {
+  "found": true,
+  "path": "/workspace/work/MIX2_best.pt",
+  "sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "expected_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "sha_match": true,
+  "tried": [
+   "/workspace/work/MIX2_best.pt"
+  ],
+  "slim_meta": {
+   "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+   "step": 4900,
+   "best_val": 0.17617,
+   "slim": true
+  },
+  "mode": "slim",
+  "provenance": "slim_source_sha_match",
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "step": 4900,
+  "slim": true,
+  "best_val": 0.17617
+ },
+ "platform": {
+  "os": "Linux-5.15.0-46-generic-x86_64-with-glibc2.35",
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.11",
+  "torch": "2.8.0+metax3.3.0.2",
+  "cuda_available": true,
+  "device": "cuda",
+  "gpu": "MetaX C500"
+ },
+ "baseline_reference": {
+  "source": "reports/diag_l1_breakdown_2027-01.json (T-1804, MIX2 slim step=4900)",
+  "decision_token_accuracy": 0.8667736757624398,
+  "validation_ECE": 0.6,
+  "probe": "data/runtime/decisions_probe_balanced.jsonl (402) + L1[0:30] 30题验证概率"
+ },
+ "evaluation_config": {
+  "device": "cuda",
+  "max_new_tokens": 480,
+  "decoding": "greedy",
+  "constrain_structure": true,
+  "max_same_token_run": 0,
+  "ladder_dir": "data/eval/ladder",
+  "light_root": "/workspace/light_root",
+  "decisions_path": "data/runtime/decisions_probe_balanced.jsonl",
+  "probe_tasks_path": "data/eval/ladder/L1.json",
+  "checkpoint_policy": "临时副本评估，不写回原 checkpoint"
+ },
+ "control_tokens": {
+  "source": "TokenSpace decision_tokens + validation_tokens (schema 0.1)",
+  "count": 28,
+  "decision_count": 19,
+  "validation_count": 9,
+  "sample": [
+   "<D:EDIT=FR>",
+   "<D:EDIT=RW>",
+   "<D:EDIT=PATCH>",
+   "<D:SAFE=L0>",
+   "<V:ERR=SYNTAX>",
+   "<V:WARN=NON_CANONICAL>",
+   "<V:ERR=CHECKER_FAIL>"
+  ]
+ },
+ "method": {
+  "high_precision": "control token embedding/lm_head rows + norms (fp16/bf16)",
+  "low_precision": "non-control token rows and optional block linear weights (weight-only int8 / 4-bit fake-quant)",
+  "plans": [
+   {
+    "name": "token_rows_int8_blocks_fp16",
+    "low_bits": 8,
+    "quantize_blocks": false
+   },
+   {
+    "name": "token_rows_int8_blocks_int8",
+    "low_bits": 8,
+    "quantize_blocks": true
+   },
+   {
+    "name": "token_rows_int4_blocks_int4",
+    "low_bits": 4,
+    "quantize_blocks": true
+   }
+  ],
+  "training": "none (inference-only fake-quant probe; no QAT/retrain)",
+  "checkpoint_policy": "不写回/不覆盖原 checkpoint；仅在临时副本上评估"
+ },
+ "gates": {
+  "L0_counts_toward_min": 59,
+  "L1_semantic_ok_min": 21,
+  "decision_acc_drop_max_pp": 1.0,
+  "ECE_worsen_max": 0.03,
+  "memory_reduction_min": 0.2
+ },
+ "method_selftest": {
+  "status": "pass",
+  "control_token_count": 28,
+  "decision_token_count": 19,
+  "validation_token_count": 9,
+  "control_sample": [
+   "<D:EDIT=FR>",
+   "<D:EDIT=RW>",
+   "<D:EDIT=PATCH>",
+   "<D:SAFE=L0>",
+   "<V:ERR=SYNTAX>",
+   "<V:WARN=NON_CANONICAL>",
+   "<V:ERR=CHECKER_FAIL>"
+  ],
+  "fake_quant_deterministic": true,
+  "fake_quant_int8_max_abs_err": 0.009842519685039353,
+  "fake_quant_int4_max_abs_err": 0.17857142857142855,
+  "fake_quant_zero_matrix_ok": true,
+  "config_breakdown": {
+   "config": "configs/300m.json",
+   "name": "light-prism-300m",
+   "vocab_size": 65536,
+   "dim": 1024,
+   "n_layers": 20,
+   "n_heads": 16,
+   "total_params": 320122368,
+   "embed_params": 67108864,
+   "non_embed_params": 253013504,
+   "baseline_bytes_fp16": 640244736
+  },
+  "memory_estimate_int8_blocks": {
+   "low_bits": 8,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 320192000.0,
+   "memory_reduction": 0.4998912415892163
+  },
+  "memory_estimate_int4_blocks": {
+   "low_bits": 4,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 160165632.0,
+   "memory_reduction": 0.7498368623838244
+  },
+  "memory_estimate_int8_rows_only": {
+   "low_bits": 8,
+   "quantize_blocks": false,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 0,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 573164544.0,
+   "memory_reduction": 0.10477273490617188
+  },
+  "notes": "纯标准库小张量/参数拆解自检；不加载模型、不代表 MIX2 实测质量。"
+ },
+ "memory_estimates": [
+  {
+   "low_bits": 8,
+   "quantize_blocks": false,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 0,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 573164544.0,
+   "memory_reduction": 0.10477273490617188
+  },
+  {
+   "low_bits": 8,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 320192000.0,
+   "memory_reduction": 0.4998912415892163
+  },
+  {
+   "low_bits": 4,
+   "quantize_blocks": true,
+   "control_token_count": 28,
+   "control_row_params_high_precision": 28672,
+   "low_precision_embed_params": 67080192,
+   "low_precision_block_params": 252972544,
+   "baseline_bytes_fp16": 640244736.0,
+   "estimated_bytes": 160165632.0,
+   "memory_reduction": 0.7498368623838244
+  }
+ ],
+ "scan_results": [
+  {
+   "plan": "token_rows_int8_blocks_fp16",
+   "low_bits": 8,
+   "quantize_blocks": false,
+   "control_row_ids_found": 0,
+   "val_loss": null,
+   "val_loss_rel_increase": null,
+   "G2": {
+    "L0_counts_toward": 60,
+    "L1_semantic_ok": 22,
+    "L1_check_pass": 59
+   },
+   "G2_summary": {
+    "L0": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4454,
+     "check_pass": 55,
+     "semantic_ok": 19,
+     "semantic_rate": 0.3167,
+     "check_timeout": 0
+    },
+    "L1": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4268,
+     "check_pass": 59,
+     "semantic_ok": 22,
+     "semantic_rate": 0.3667,
+     "check_timeout": 0
+    }
+   },
+   "G2_g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": true,
+    "pass": true
+   },
+   "decision_token_accuracy": 0.866774,
+   "decision_n": 2492,
+   "decision_acc_drop_pp": -0.0,
+   "validation_ECE": 0.6,
+   "validation_brier": 1.2,
+   "validation_n_with_probs": 30,
+   "ECE_worsen": 0.0,
+   "memory_reduction": 0.10477273490617188,
+   "peak_memory_mb": 1151.73,
+   "status": "evaluated",
+   "note": "C500 真机实测：临时副本 G2(L0+L1) + 402 条决策 teacher-forced + 30 题验证概率 ECE；",
+   "decision": "no-go"
+  },
+  {
+   "plan": "token_rows_int8_blocks_int8",
+   "low_bits": 8,
+   "quantize_blocks": true,
+   "control_row_ids_found": 0,
+   "val_loss": null,
+   "val_loss_rel_increase": null,
+   "G2": {
+    "L0_counts_toward": 60,
+    "L1_semantic_ok": 22,
+    "L1_check_pass": 59
+   },
+   "G2_summary": {
+    "L0": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4439,
+     "check_pass": 54,
+     "semantic_ok": 16,
+     "semantic_rate": 0.2667,
+     "check_timeout": 0
+    },
+    "L1": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4268,
+     "check_pass": 59,
+     "semantic_ok": 22,
+     "semantic_rate": 0.3667,
+     "check_timeout": 0
+    }
+   },
+   "G2_g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": true,
+    "pass": true
+   },
+   "decision_token_accuracy": 0.866774,
+   "decision_n": 2492,
+   "decision_acc_drop_pp": -0.0,
+   "validation_ECE": 0.6,
+   "validation_brier": 1.2,
+   "validation_n_with_probs": 30,
+   "ECE_worsen": 0.0,
+   "memory_reduction": 0.4998912415892163,
+   "peak_memory_mb": 1151.73,
+   "status": "evaluated",
+   "note": "C500 真机实测：临时副本 G2(L0+L1) + 402 条决策 teacher-forced + 30 题验证概率 ECE；",
+   "decision": "go"
+  },
+  {
+   "plan": "token_rows_int4_blocks_int4",
+   "low_bits": 4,
+   "quantize_blocks": true,
+   "control_row_ids_found": 0,
+   "val_loss": null,
+   "val_loss_rel_increase": null,
+   "G2": {
+    "L0_counts_toward": 60,
+    "L1_semantic_ok": 18,
+    "L1_check_pass": 48
+   },
+   "G2_summary": {
+    "L0": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4535,
+     "check_pass": 52,
+     "semantic_ok": 16,
+     "semantic_rate": 0.2667,
+     "check_timeout": 0
+    },
+    "L1": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4358,
+     "check_pass": 48,
+     "semantic_ok": 18,
+     "semantic_rate": 0.3,
+     "check_timeout": 0
+    }
+   },
+   "G2_g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": true,
+    "pass": true
+   },
+   "decision_token_accuracy": 0.866774,
+   "decision_n": 2492,
+   "decision_acc_drop_pp": -0.0,
+   "validation_ECE": 0.7333333333333333,
+   "validation_brier": 1.4666666666666666,
+   "validation_n_with_probs": 30,
+   "ECE_worsen": 0.1333,
+   "memory_reduction": 0.7498368623838244,
+   "peak_memory_mb": 1150.56,
+   "status": "evaluated",
+   "note": "C500 真机实测：临时副本 G2(L0+L1) + 402 条决策 teacher-forced + 30 题验证概率 ECE；",
+   "decision": "no-go"
+  }
+ ],
+ "evaluation": {
+  "status": "evaluated",
+  "reason": "C500 real eval on 3 plans (parallel detached jobs; baseline acc/ECE reused from T-1804 same checkpoint; G2 L0+L1 120 tasks/plan; decisions_probe_balanced 402 teacher-forced; 30-task validation probs ECE)",
+  "device": "cuda",
+  "gpu": "MetaX C500",
+  "split_runs_note": "3 plans evaluated in 3 separate processes (one plan per process) on the same C500 task; merged here without changing numbers",
+  "G2": null,
+  "decision_token_accuracy": 0.8667736757624398,
+  "validation_ECE": 0.6
+ },
+ "decision": "go",
+ "decision_reason": "token_rows_int8_blocks_int8 satisfied all pre-registered gates (L0=60>=59, L1 semantic=22>=21, decision acc drop=0pp<=1pp, ECE worsen=0<=0.03, weight memory reduction=0.4999>=0.20); other plans failed (int8+fp16 blocks: memory reduction 10.5% < 20%; int4: L1 semantic 18 < 21 and ECE worsen 0.1333 > 0.03). probe-only decision; plugin stays default disabled / no weights overwritten",
+ "baseline_measured": {
+  "G2": null,
+  "decision_token_accuracy": 0.8667736757624398,
+  "validation_ECE": 0.6,
+  "source": "T-1804 reports/diag_l1_breakdown_2027-01.json (same slim MIX2 weights & protocol)"
+ },
+ "checkpoint_unchanged": true,
+ "elapsed_s": 1143.353,
+ "notes": [
+  "权重降幅 memory_reduction 为 estimate_hdqatt_memory 的权重理论存储降幅（gate 允许『显存或权重降幅』）；peak_memory_mb 为 G2 生成阶段 CUDA max_memory_allocated 峰值（模型权重在 reset 前已加载，不计入），两者口径不同。",
+  "ECE 由 30 题验证码 <V:…> 位置 logits softmax 概率计算（diag_l1_breakdown.compute_panel2），基线 0.6 来自 T-1804 同权重实测。",
+  "三方案均不写回原 checkpoint（checkpoint_unchanged=true），无 QAT/重训；插件不自动启用，是否接入阶段二由后续预注册卡决定。"
+ ]
+}

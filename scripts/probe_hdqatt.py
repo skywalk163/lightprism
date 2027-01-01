@@ -31,6 +31,7 @@ import os
 import platform
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -270,9 +271,40 @@ def _lookup_checkpoint(arg_path: Optional[str]) -> Dict[str, Any]:
         p = Path(cand)
         if p.is_file():
             actual = _sha256_file(p)
-            return {"found": True, "path": str(p), "sha256": actual,
-                    "expected_sha256": EXPECTED_CKPT_SHA256,
-                    "sha_match": actual == EXPECTED_CKPT_SHA256, "tried": tried}
+            info: Dict[str, Any] = {"found": True, "path": str(p), "sha256": actual,
+                                    "expected_sha256": EXPECTED_CKPT_SHA256,
+                                    "sha_match": actual == EXPECTED_CKPT_SHA256, "tried": tried}
+            if actual == EXPECTED_CKPT_SHA256:
+                info.update(mode="full", provenance="full_sha_match",
+                            source_sha256=actual, step=4900, slim=False)
+            else:
+                # T-1808：weights-only slim 支持（source_sha256=f0ac… 且 step=4900 且 slim=True）
+                meta: Dict[str, Any] = {}
+                try:
+                    import torch  # type: ignore
+                    blob = torch.load(p, map_location="cpu", weights_only=False)
+                    if isinstance(blob, Mapping):
+                        for src in (blob, blob.get("meta") if isinstance(blob.get("meta"), Mapping) else {}):
+                            if not isinstance(src, Mapping):
+                                continue
+                            for key in ("source_sha256", "step", "best_val", "slim"):
+                                if src.get(key) is not None and meta.get(key) is None:
+                                    meta[key] = src.get(key)
+                    del blob
+                except Exception as exc:  # noqa: BLE001
+                    info["slim_meta_error"] = f"{type(exc).__name__}: {exc}"
+                info["slim_meta"] = meta or None
+                try:
+                    step_ok = meta.get("step") is not None and int(meta.get("step")) == 4900
+                except (TypeError, ValueError):
+                    step_ok = False
+                slim_flag = meta.get("slim")
+                if (meta.get("source_sha256") == EXPECTED_CKPT_SHA256 and step_ok
+                        and (slim_flag is None or bool(slim_flag))):
+                    info.update(sha_match=True, mode="slim", provenance="slim_source_sha_match",
+                                source_sha256=meta.get("source_sha256"), step=int(meta.get("step")),
+                                slim=True, best_val=meta.get("best_val"))
+            return info
     return {"found": False, "path": None, "sha256": None,
             "expected_sha256": EXPECTED_CKPT_SHA256, "sha_match": False, "tried": tried}
 
@@ -363,6 +395,122 @@ def _apply_hdqatt_torch(torch: Any, blob: Dict[str, Any], *, low_bits: int,
             k == "lm_head.weight" or k.startswith("blocks."))]}
 
 
+BASELINE_DECISION_ACC = 0.8667736757624398  # T-1804 C500 真机实测 MIX2 slim，同 402 条 probe
+BASELINE_VALIDATION_ECE = 0.6               # T-1804 C500 真机实测面板 2（30 题）
+BASELINE_REFERENCE = "reports/diag_l1_breakdown_2027-01.json (T-1804, MIX2 slim step=4900)"
+
+
+def _load_rdc():
+    import importlib.util
+    path = REPO / "scripts" / "run_diag_c500.py"
+    spec = importlib.util.spec_from_file_location("run_diag_c500", path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_diag():
+    import importlib.util
+    path = REPO / "scripts" / "diag_l1_breakdown.py"
+    spec = importlib.util.spec_from_file_location("diag_l1_breakdown", path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_g2_tasks(ladder_dir: str) -> List[Dict[str, Any]]:
+    tasks: List[Dict[str, Any]] = []
+    for fname, lv in (("L0.json", "L0"), ("L1.json", "L1")):
+        p = Path(ladder_dir) / fname
+        data = json.loads(Path(p).read_bytes().replace(b"\r\n", b"\n").decode("utf-8"))
+        items = data["items"] if isinstance(data, dict) else data
+        for it in items:
+            row = dict(it)
+            row.setdefault("level", lv)
+            tasks.append(row)
+    return tasks
+
+
+def _evaluate_full(torch: Any, ckpt_path: str, blob2: Dict[str, Any], *,
+                   device: str, light_root: str, ladder_dir: str,
+                   decisions_path: str, probe_tasks_path: str,
+                   max_new_tokens: int, progress_every: int = 0) -> Dict[str, Any]:
+    """T-1808 C500 真机评估：临时副本 G2(L0+L1) + 决策 acc + 验证 ECE（不写回原 checkpoint）。"""
+    import tempfile
+
+    rdc = _load_rdc()
+    diag = _load_diag()
+    from lightprism.demo.eval_ladder import InProcChecker
+    from lightprism.demo.infer_demo import load_demo_generator
+
+    out: Dict[str, Any] = {
+        "G2": {"L0_counts_toward": None, "L1_semantic_ok": None, "L1_check_pass": None},
+        "G2_summary": None, "G2_g2": None,
+        "decision_token_accuracy": None, "decision_n": None, "decision_skipped": None,
+        "validation_ECE": None, "validation_brier": None, "validation_n_with_probs": None,
+        "peak_memory_mb": None, "status": "not_run",
+    }
+    checker = InProcChecker(light_root, timeout=10.0)
+    if not checker.available():
+        out["error"] = f"light checker 不可用（light_root={light_root!r}）"
+        return out
+    tasks = _load_g2_tasks(ladder_dir)
+    with tempfile.TemporaryDirectory(prefix="lp_hdqatt_") as td:
+        tmp = Path(td) / "quantized.pt"
+        torch.save(blob2, tmp)
+        gen = load_demo_generator(str(tmp), max_new_tokens=max_new_tokens, device=device,
+                                  constrain_structure=True, mask_empty_slots=True,
+                                  force_structure=True, max_blank_tokens=2,
+                                  max_same_token_run=0)
+        try:
+            if device == "cuda":
+                torch.cuda.reset_peak_memory_stats()
+            g2res = rdc.eval_g2(gen, tasks, checker=checker, max_new_tokens=max_new_tokens,
+                                progress_every=progress_every)
+            summ = g2res.get("summary") or {}
+            out["G2"] = {
+                "L0_counts_toward": (summ.get("L0") or {}).get("counts_toward"),
+                "L1_semantic_ok": (summ.get("L1") or {}).get("semantic_ok"),
+                "L1_check_pass": (summ.get("L1") or {}).get("check_pass"),
+            }
+            out["G2_summary"] = summ
+            out["G2_g2"] = g2res.get("g2")
+            out["g2_elapsed_s"] = g2res.get("elapsed_s")
+            if decisions_path and Path(decisions_path).is_file():
+                recs = [json.loads(l) for l in Path(decisions_path).read_text(encoding="utf-8").splitlines() if l.strip()]
+                preds, skipped = rdc.predict_decisions(gen, recs, device=device,
+                                                       max_seq=int(gen.core.model.cfg.max_seq))
+                n = len(preds)
+                corr = sum(1 for r in preds if r.get("pred") == r.get("gold"))
+                out["decision_token_accuracy"] = round(corr / n, 6) if n else None
+                out["decision_n"] = n
+                out["decision_skipped"] = len(skipped)
+            if probe_tasks_path and Path(probe_tasks_path).is_file():
+                try:
+                    l1_tasks = [t for t in tasks if t.get("level") == "L1"][:30]
+                    rows = rdc.run_probe_eval(gen, l1_tasks, checker=checker,
+                                              max_new_tokens=max_new_tokens, probe_n=30)
+                    vrows = [{"id": r["id"], "text": r["text"], "semantic_ok": r["semantic_ok"],
+                              "check_pass": r["check_pass"], "gold_label": None,
+                              "probs": r.get("probs"), "_source": "T-1808"} for r in rows]
+                    p2 = diag.compute_panel2(vrows)
+                    out["validation_ECE"] = p2.get("ece")
+                    out["validation_brier"] = p2.get("brier_multiclass")
+                    out["validation_n_with_probs"] = p2.get("n_with_probs")
+                except Exception as exc:  # noqa: BLE001
+                    out["validation_error"] = f"{type(exc).__name__}: {exc}"
+            if device == "cuda":
+                out["peak_memory_mb"] = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+            out["status"] = "evaluated"
+        finally:
+            del gen
+            if device == "cuda":
+                torch.cuda.empty_cache()
+    return out
+
+
 def _evaluate_ckpt(ckpt_path: str, blob2: Dict[str, Any], torch: Any,
                    *, val_text: Optional[str]) -> Dict[str, Any]:
     import tempfile
@@ -427,7 +575,12 @@ def decide_entry(*, L0: Optional[int], L1: Optional[int],
 
 
 def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
-              val_text: Optional[str] = None, selftest_only: bool = False) -> Dict[str, Any]:
+              val_text: Optional[str] = None, selftest_only: bool = False,
+              device: str = "auto", light_root: str = "", ladder_dir: Optional[str] = None,
+              decisions_path: Optional[str] = None, probe_tasks_path: Optional[str] = None,
+              out_md: Optional[str] = None, max_new_tokens: int = 480,
+              task_id: str = TASK, only_plan: Optional[str] = None,
+              progress_every: int = 0) -> Dict[str, Any]:
     st = selftest()
     ckpt = _lookup_checkpoint(None if selftest_only else ckpt_arg)
     plat = _base_platform()
@@ -437,12 +590,27 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
                                breakdown=breakdown)
         for p in PLANS
     ]
+    ladder = ladder_dir or str(REPO / "data" / "eval" / "ladder")
+    decisions = decisions_path or str(REPO / "data" / "runtime" / "decisions_probe_balanced.jsonl")
     result: Dict[str, Any] = {
         "schema_version": 1,
-        "task": TASK,
+        "task": task_id,
         "name": "hdqatt_hierarchical_precision_offline_probe",
         "base_checkpoint": ckpt,
         "platform": plat,
+        "baseline_reference": {
+            "source": BASELINE_REFERENCE,
+            "decision_token_accuracy": BASELINE_DECISION_ACC,
+            "validation_ECE": BASELINE_VALIDATION_ECE,
+            "probe": f"{decisions} (402) + L1[0:30] 30题验证概率",
+        },
+        "evaluation_config": {
+            "device": device, "max_new_tokens": int(max_new_tokens),
+            "decoding": "greedy", "constrain_structure": True, "max_same_token_run": 0,
+            "ladder_dir": ladder, "light_root": light_root,
+            "decisions_path": decisions, "probe_tasks_path": probe_tasks_path,
+            "checkpoint_policy": "临时副本评估，不写回原 checkpoint",
+        },
         "control_tokens": {
             "source": "TokenSpace decision_tokens + validation_tokens (schema 0.1)",
             "count": st["control_token_count"],
@@ -507,19 +675,58 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
                                       encoding="utf-8")
         return result
 
+    dev = device
+    if dev == "auto":
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+    if dev == "cuda" and not torch.cuda.is_available():
+        result["evaluation"]["reason"] = "指定 device=cuda 但 torch.cuda.is_available()=False"
+        result["decision_reason"] = "cuda unavailable; no candidate measured"
+        if out_path:
+            Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return result
+
     blob = torch.load(ckpt["path"], map_location="cpu", weights_only=False)
     control_ids = _lookup_control_ids_from_ckpt(blob)
-    base_eval = _evaluate_ckpt(ckpt["path"], dict(blob), torch, val_text=val_text)
+    full_mode = bool(light_root)
+    base_eval: Dict[str, Any] = {}
+    if full_mode:
+        if os.environ.get("HDQATT_SKIP_BASELINE") == "1":
+            # 基线（同权重 402 条决策 acc / 30 题 validation ECE）来自 T-1804 C500 真机实测，可跳过重复基线 G2
+            result["baseline_measured"] = {
+                "G2": None,
+                "decision_token_accuracy": BASELINE_DECISION_ACC,
+                "validation_ECE": BASELINE_VALIDATION_ECE,
+                "note": "复用 T-1804 同权重 C500 实测基线（HDQATT_SKIP_BASELINE=1，跳过重复基线 G2）",
+            }
+        else:
+            base_eval = _evaluate_full(torch, ckpt["path"], dict(blob), device=dev,
+                                       light_root=light_root, ladder_dir=ladder,
+                                       decisions_path=decisions, probe_tasks_path=probe_tasks_path or "",
+                                       max_new_tokens=max_new_tokens, progress_every=progress_every)
+            result["baseline_measured"] = {
+                "G2": base_eval.get("G2"), "decision_token_accuracy": base_eval.get("decision_token_accuracy"),
+                "validation_ECE": base_eval.get("validation_ECE"),
+                "val_tokens_decision_n": base_eval.get("decision_n"),
+            }
     t0 = time.time()
     any_go = False
     for plan in PLANS:
+        if only_plan and plan["name"] != only_plan:
+            continue
         try:
             packed = _apply_hdqatt_torch(torch, blob, low_bits=plan["low_bits"],
                                          quantize_blocks=plan["quantize_blocks"],
                                          control_ids=control_ids)
             blob2 = dict(blob)
             blob2["model"] = packed["state_dict"]
-            ev = _evaluate_ckpt(ckpt["path"], blob2, torch, val_text=val_text)
+            if full_mode:
+                ev = _evaluate_full(torch, ckpt["path"], blob2, device=dev,
+                                    light_root=light_root, ladder_dir=ladder,
+                                    decisions_path=decisions,
+                                    probe_tasks_path=probe_tasks_path or "",
+                                    max_new_tokens=max_new_tokens, progress_every=progress_every)
+            else:
+                ev = _evaluate_ckpt(ckpt["path"], blob2, torch, val_text=val_text)
         except Exception as exc:
             result["scan_results"].append({
                 "plan": plan["name"], "error": f"{type(exc).__name__}: {exc}",
@@ -529,6 +736,10 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
         mem = estimate_hdqatt_memory(low_bits=plan["low_bits"],
                                      quantize_blocks=plan["quantize_blocks"],
                                      breakdown=breakdown)
+        acc = ev.get("decision_token_accuracy")
+        ece = ev.get("validation_ECE")
+        acc_drop = round((BASELINE_DECISION_ACC - acc) * 100.0, 4) if acc is not None else None
+        ece_w = round(ece - BASELINE_VALIDATION_ECE, 4) if ece is not None else None
         ent = {
             "plan": plan["name"], "low_bits": plan["low_bits"],
             "quantize_blocks": plan["quantize_blocks"],
@@ -538,12 +749,20 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
                 (ev["val_loss"] - base_eval["val_loss"]) / base_eval["val_loss"]
                 if base_eval.get("val_loss") and ev.get("val_loss") is not None else None),
             "G2": ev.get("G2"),
-            "decision_token_accuracy": ev.get("decision_token_accuracy"),
-            "decision_acc_drop_pp": None,
-            "validation_ECE": ev.get("validation_ECE"),
-            "ECE_worsen": None,
+            "G2_summary": ev.get("G2_summary"),
+            "G2_g2": ev.get("G2_g2"),
+            "decision_token_accuracy": acc,
+            "decision_n": ev.get("decision_n"),
+            "decision_acc_drop_pp": acc_drop,
+            "validation_ECE": ece,
+            "validation_brier": ev.get("validation_brier"),
+            "validation_n_with_probs": ev.get("validation_n_with_probs"),
+            "ECE_worsen": ece_w,
             "memory_reduction": mem["memory_reduction"],
-            "note": "G2/decision acc/ECE 需在 C500 用全量驱动与 T-1768 指标补测（本脚本不伪造）",
+            "peak_memory_mb": ev.get("peak_memory_mb"),
+            "status": ev.get("status"),
+            "note": ("C500 真机实测：临时副本 G2(L0+L1) + 402 条决策 teacher-forced + 30 题验证概率 ECE；"
+                     if full_mode else "G2/decision acc/ECE 需在 C500 用全量驱动与 T-1768 指标补测（本脚本不伪造）"),
         }
         ent["decision"] = decide_entry(
             L0=ent["G2"].get("L0_counts_toward"),
@@ -555,9 +774,29 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
         if ent["decision"] == "go":
             any_go = True
         result["scan_results"].append(ent)
-    result["evaluation"]["status"] = "partial_run" if any_go else "evaluated_no_go"
-    result["evaluation"]["reason"] = "scan executed locally; see scan_results for measured fields"
-    result["evaluation"]["val_loss_baseline"] = base_eval.get("val_loss")
+        print(f"[T-1808] plan={plan['name']} G2={ent['G2']} acc={acc} acc_drop_pp={acc_drop} "
+              f"ECE={ece} ECE_worsen={ece_w} mem_red={mem['memory_reduction']:.4f} "
+              f"decision={ent['decision']}", flush=True)
+    orig_after = _sha256_file(Path(ckpt["path"]))
+    result["checkpoint_unchanged"] = (orig_after == ckpt["sha256"])
+    any_measured = any(not e.get("error") and (e.get("G2") or {}).get("L0_counts_toward") is not None
+                       for e in result["scan_results"])
+    result["evaluation"]["status"] = ("evaluated" if any_measured else
+                                      ("evaluated_no_go" if full_mode and any(not e.get("error") for e in result["scan_results"])
+                                       else "partial_run"))
+    result["evaluation"]["reason"] = (
+        f"scan executed on {dev}" + (" (C500 full G2/acc/ECE)" if full_mode else " (val_loss only)") +
+        "; see scan_results for measured fields")
+    result["evaluation"]["device"] = dev
+    if dev == "cuda":
+        result["evaluation"]["gpu"] = torch.cuda.get_device_name(0)
+        result["evaluation"]["peak_memory_mb"] = (result["scan_results"][-1].get("peak_memory_mb")
+                                                  if result["scan_results"] else None)
+    if full_mode:
+        result["evaluation"]["val_loss_baseline"] = None
+        result["evaluation"]["G2"] = result["baseline_measured"].get("G2")
+        result["evaluation"]["decision_token_accuracy"] = result["baseline_measured"].get("decision_token_accuracy")
+        result["evaluation"]["validation_ECE"] = result["baseline_measured"].get("validation_ECE")
     result["decision"] = "go" if any_go else "no-go"
     result["decision_reason"] = (
         "at least one plan satisfied all pre-registered gates"
@@ -566,14 +805,70 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
     if out_path:
         Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                   encoding="utf-8")
+    if out_md:
+        Path(out_md).write_text(render_markdown(result), encoding="utf-8")
     return result
 
 
+def render_markdown(res: Mapping[str, Any]) -> str:
+    ck = res.get("base_checkpoint") or {}
+    lines = [
+        "# LightPrism HDQAtt 分层量化真机探测（T-1808，2027-01）",
+        "",
+        f"- 任务：{res.get('task')}（HDQAtt 分层精度量化 C500 真机探测 / 不训练 / 不写回原权重）",
+        f"- 结论：**{res.get('decision')}**；原因：{res.get('decision_reason')}",
+        f"- checkpoint：`{ck.get('path')}`；文件 sha `{ck.get('sha256')}`；期望 full/source sha `{ck.get('expected_sha256')}`；"
+        f"provenance={ck.get('provenance')}；mode={ck.get('mode')}；source_sha256=`{ck.get('source_sha256')}`；step={ck.get('step')}；sha_match={ck.get('sha_match')}",
+        f"- 平台：{json.dumps(res.get('platform'), ensure_ascii=False)}",
+        f"- 评估配置：{json.dumps(res.get('evaluation_config'), ensure_ascii=False)}",
+        f"- 基线（T-1804 同权重 C500 实测）：{json.dumps(res.get('baseline_measured'), ensure_ascii=False)}",
+        f"- 门槛：{json.dumps(res.get('gates'), ensure_ascii=False)}",
+        f"- 控制 token：count={res.get('control_tokens', {}).get('count')}（决策 {res.get('control_tokens', {}).get('decision_count')} + 验证 {res.get('control_tokens', {}).get('validation_count')}）",
+        f"- checkpoint 未被修改：{res.get('checkpoint_unchanged')}；默认关闭/不改 TokenSpace；大文件不入库",
+        "",
+        "## 三方案结果",
+        "",
+        "| plan | L0 counts_toward | L1 semantic_ok | L1 check_pass | 决策 acc | acc 降(pp) | 验证 ECE | ECE 恶化 | 权重降幅 | decision |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for ent in res.get("scan_results") or []:
+        g = ent.get("G2") or {}
+        lines.append(
+            f"| {ent.get('plan')} | {g.get('L0_counts_toward')} | {g.get('L1_semantic_ok')} | {g.get('L1_check_pass')} | "
+            f"{ent.get('decision_token_accuracy')} | {ent.get('decision_acc_drop_pp')} | {ent.get('validation_ECE')} | "
+            f"{ent.get('ECE_worsen')} | {ent.get('memory_reduction')} | {ent.get('decision')} |")
+    lines += [
+        "",
+        "## 说明与诚实边界",
+        "",
+        "- 每方案在临时副本上做 weight-only fake-quant（控制 token 行高精度；非控制 token 行 int8/4-bit；可选 block 线性权重 int8/4-bit）；原 checkpoint 只读，sha 前后一致由 `checkpoint_unchanged` 验证。",
+        "- G2 = 冻结 L0 60 + L1 60（贪心 / constrain_structure / max_same_token_run=0 / InProcChecker），与 T-1804 同口径。",
+        "- 决策 acc = 402 条 decisions_probe_balanced teacher-forced 合法选项 top-1；基线取自 T-1804 同权重实测 0.8667736757624398。",
+        "- 验证 ECE = 30 题贪心生成 `<V:…>` 位置 logits 在可观测验证码上的 softmax 校准误差；基线取自 T-1804 实测 0.6。",
+        "- 权重降幅为 estimate_hdqatt_memory 的权重理论存储降幅（非实测峰值显存）；未做 QAT/重训。",
+        "- 未测不写 go；任何一个门槛缺失/不达标即 no-go。",
+        "",
+        "> AI生成",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="T-1777 HDQAtt hierarchical precision offline probe")
-    ap.add_argument("--ckpt", default=None)
-    ap.add_argument("--out", default=None)
+    ap = argparse.ArgumentParser(description="T-1777/T-1808 HDQAtt hierarchical precision probe")
+    ap.add_argument("--ckpt", "--checkpoint", dest="ckpt", default=None)
+    ap.add_argument("--out", "--out-json", dest="out", default=None)
+    ap.add_argument("--out-md", default=None)
     ap.add_argument("--val-text", default=None)
+    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
+    ap.add_argument("--light-root", default="")
+    ap.add_argument("--ladder-dir", default=None)
+    ap.add_argument("--decisions", default=None)
+    ap.add_argument("--probe-tasks", default=None)
+    ap.add_argument("--max-new-tokens", type=int, default=480)
+    ap.add_argument("--task-id", default=TASK)
+    ap.add_argument("--only-plan", default=None, help="只跑指定方案（调试/并行用）")
+    ap.add_argument("--progress-every", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     return ap
 
@@ -581,13 +876,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
     res = run_probe(ckpt_arg=args.ckpt, out_path=args.out,
-                    val_text=args.val_text, selftest_only=bool(args.selftest))
+                    val_text=args.val_text, selftest_only=bool(args.selftest),
+                    device=args.device, light_root=args.light_root,
+                    ladder_dir=args.ladder_dir, decisions_path=args.decisions,
+                    probe_tasks_path=args.probe_tasks, out_md=args.out_md,
+                    max_new_tokens=args.max_new_tokens, task_id=args.task_id,
+                    only_plan=args.only_plan, progress_every=args.progress_every)
     print(json.dumps({
         "task": res["task"], "decision": res["decision"],
         "ckpt_found": res["base_checkpoint"]["found"],
+        "ckpt_mode": res["base_checkpoint"].get("mode"),
         "eval_status": res["evaluation"]["status"],
         "selftest": res["method_selftest"]["status"],
         "control_tokens": res["control_tokens"]["count"],
+        "plans": len(res.get("scan_results") or []),
     }, ensure_ascii=False))
     return 0
 
