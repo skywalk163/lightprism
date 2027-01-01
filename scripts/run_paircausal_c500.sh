@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# T-1805：LightPrism PAIRCAUSAL 306 步 C500 真训与全量评测（可重复执行入口）
+#
+# 严格按 T-1773 预注册（唯一变量：MIX2 79,311 行 + 仅追加 4,500 条配对修复训练）：
+#   校验 → 训练（mixed_train.py，306 步 / 单变量 / 不叠加第二变量）→ 全量 G2 → 三面板 → 留出 500 edit-F1。
+#
+# 任何输入缺失 / sha 不匹配都直接退出非零，不启动训练、不伪造数字。
+# 用法（C500）：bash scripts/run_paircausal_c500.sh
+set -uo pipefail
+
+REPO="${LP_REPO:-/workspace/lp}"
+WORK="${PAIRCAUSAL_WORK:-/workspace/work/paircausal}"
+DATA_DIR="${PAIRCAUSAL_DATA_DIR:-$WORK/data}"
+INIT_CKPT="${PAIRCAUSAL_INIT:-/workspace/work/MIX2_best.pt}"
+PY="${LP_PYTHON:-/opt/conda/bin/python}"
+
+MIX2_SHA="b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259"
+MIX2_ROWS=79311
+PAIR_SHA="ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2"
+PAIR_ROWS=4500
+MERGED_ROWS=$((MIX2_ROWS + PAIR_ROWS))
+DECISIONS_SHA="c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+INIT_SOURCE_SHA="f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7"
+INIT_STEP=4900
+
+blocked() { echo "PAIRCAUSAL_BLOCKED: $*" >&2; exit 3; }
+
+[ -d "$REPO" ] || blocked "repo missing: $REPO"
+DATA="$DATA_DIR/translation_tasks.jsonl"
+DEC="$DATA_DIR/decisions.jsonl"
+[ -f "$DATA" ] || blocked "merged training data missing: $DATA (MIX2 79,311 rows sha $MIX2_SHA + 4,500 pairs; 需先完成 T-1802 数据准备)"
+[ -f "$INIT_CKPT" ] || blocked "init checkpoint missing: $INIT_CKPT (weights-only slim MIX2_best.pt, file sha fcacc0cb…)"
+
+# ---- 1) 数据校验：合并文件 = MIX2 79,311 行 + 仅追加 4,500 配对训练 -----------
+ROWS=$(wc -l < "$DATA" | tr -d ' ')
+[ "$ROWS" = "$MERGED_ROWS" ] || blocked "merged rows=$ROWS != $MERGED_ROWS"
+HEAD_SHA=$(head -n "$MIX2_ROWS" "$DATA" | sha256sum | awk '{print $1}')
+TAIL_SHA=$(tail -n "+$((MIX2_ROWS + 1))" "$DATA" | sha256sum | awk '{print $1}')
+[ "$HEAD_SHA" = "$MIX2_SHA" ] || blocked "MIX2 前 79,311 行 sha=$HEAD_SHA != $MIX2_SHA"
+[ "$TAIL_SHA" = "$PAIR_SHA" ] || blocked "追加 4,500 行 sha=$TAIL_SHA != $PAIR_SHA"
+MERGED_SHA=$(sha256sum "$DATA" | awk '{print $1}')
+if [ -f "$DEC" ]; then
+  DSHA=$(sha256sum "$DEC" | awk '{print $1}')
+  [ "$DSHA" = "$DECISIONS_SHA" ] || blocked "decisions.jsonl sha=$DSHA != $DECISIONS_SHA"
+else
+  blocked "decisions.jsonl missing in $DATA_DIR (sha $DECISIONS_SHA)"
+fi
+
+# ---- 2) init checkpoint provenance：slim 文件 sha + source_sha256 / step 4900 --
+"$PY" - "$INIT_CKPT" "$INIT_SOURCE_SHA" "$INIT_STEP" <<'PYEOF' || blocked "init checkpoint provenance check failed"
+import hashlib, sys, torch
+p, src, step = sys.argv[1], sys.argv[2], int(sys.argv[3])
+h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+blob = torch.load(p, map_location="cpu", weights_only=False)
+meta = {}
+for m in (blob, blob.get("meta") or {}):
+    if isinstance(m, dict):
+        for k in ("source_sha256", "step", "slim"):
+            if m.get(k) is not None and k not in meta:
+                meta[k] = m.get(k)
+ok = (meta.get("source_sha256") == src and int(meta.get("step") or 0) == step
+      and (meta.get("slim") is None or bool(meta.get("slim"))))
+print(f"[paircausal] init file_sha={h} source_sha={meta.get('source_sha256')} step={meta.get('step')} slim={meta.get('slim')} ok={ok}")
+sys.exit(0 if ok else 4)
+PYEOF
+
+echo "[paircausal] data ok: merged_rows=$MERGED_ROWS merged_sha=$MERGED_SHA"
+
+# ---- 3) 训练：mixed_train.py（306 步；init 清空 best_val/best_step；超参写死预注册）---
+"$PY" "$REPO/scripts/mixed_train.py" \
+  --name PAIRCAUSAL --task T-1805 \
+  --data-dir "$DATA_DIR" --data-sha "$MERGED_SHA" --data-rows "$MERGED_ROWS" \
+  --steps 306 --lr 3e-4 --base-step "$INIT_STEP" --init "$INIT_CKPT" --eval-every 25 \
+  || blocked "mixed_train.py failed"
+OUTDIR="${PAIRCAUSAL_OUTDIR:-/workspace/lp/exp_work/out/PAIRCAUSAL}"
+
+# ---- 4) 全量 G2（L0 60 + L1 60；贪心 480 / constrain_structure / max_same_token_run=0）---
+"$PY" - "$REPO" "$OUTDIR/best.pt" "$REPO/reports/t1358_paircausal_g2_eval_2027-01.json" <<'PYEOF' || blocked "G2 eval failed"
+import json, sys, time, platform
+from pathlib import Path
+repo = Path(sys.argv[1]); ckpt = Path(sys.argv[2]); out = Path(sys.argv[3])
+sys.path.insert(0, str(repo / "src")); sys.path.insert(0, str(repo / "scripts"))
+from lightprism.demo.infer_demo import load_demo_generator, extract_code
+from lightprism.demo.eval_ladder import InProcChecker, _norm_stdout, load_tasks
+light_root = Path("/workspace/light_root")
+checker = InProcChecker(light_root, timeout=10.0)
+if not checker.available():
+    raise SystemExit("checker unavailable")
+tasks = [t for t in load_tasks(repo / "data/eval/ladder") if t["level"] in ("L0", "L1")]
+gen = load_demo_generator(str(ckpt), max_new_tokens=480, device="cuda",
+                          constrain_structure=True, max_same_token_run=0)
+rows = {"L0": [], "L1": []}
+t0 = time.time()
+for i, task in enumerate(tasks, 1):
+    o = gen.generate(task["prompt"], max_new_tokens=480)
+    text = o.get("text") or ""; ids = o.get("ids") or []
+    code = extract_code(text); ok = bool(o.get("structure_ok")) and not bool(o.get("truncated"))
+    chk = checker.check(code) if code else {"check_pass": False, "stdout": None, "error": "empty_code"}
+    cp = bool(chk.get("check_pass"))
+    sem = bool(cp and _norm_stdout(chk.get("stdout")) == _norm_stdout(task.get("expect")))
+    rows[task["level"]].append({"id": task["id"], "level": task["level"], "category": task.get("category", ""),
+        "structure_ok": bool(o.get("structure_ok")), "truncated": bool(o.get("truncated")),
+        "counts_toward": ok, "empty_code": not bool(code), "tokens": len(ids), "text": text, "code": code,
+        "check_pass": cp, "check_stdout": chk.get("stdout"), "expect": task.get("expect"),
+        "semantic_ok": sem, "reference": task.get("reference")})
+L0 = rows["L0"]; L1 = rows["L1"]
+doc = {"schema_version": 1, "task": "T-1805", "name": "PAIRCAUSAL",
+       "model": {"ckpt": str(ckpt), "sha256": None}, "eval_config": {"budget": 480, "decoding": "greedy",
+       "constrain_structure": True, "max_same_token_run": 0},
+       "summary": {"L0": {"n": len(L0), "counts_toward": sum(1 for r in L0 if r["counts_toward"]),
+                          "truncated": sum(1 for r in L0 if r["truncated"]), "empty_code": sum(1 for r in L0 if r["empty_code"])},
+                   "L1": {"n": len(L1), "counts_toward": sum(1 for r in L1 if r["counts_toward"]),
+                          "check_pass": sum(1 for r in L1 if r["check_pass"]), "semantic_ok": sum(1 for r in L1 if r["semantic_ok"]),
+                          "truncated": sum(1 for r in L1 if r["truncated"])}},
+       "L0_rows": L0, "L1_rows": L1, "elapsed_s": round(time.time() - t0, 1)}
+L0c = doc["summary"]["L0"]["counts_toward"]; L1s = doc["summary"]["L1"]["semantic_ok"]
+doc["g2"] = {"L0_min": 51, "L1_min": 15, "L0_pass": L0c >= 51, "L1_pass": L1s >= 15, "pass": L0c >= 51 and L1s >= 15}
+out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+print("G2", doc["summary"], doc["g2"])
+PYEOF
+
+# ---- 5) 三面板（在 PAIRCAUSAL best 上，T-1804 脚本）与留出 500 edit-F1 -----------
+"$PY" "$REPO/scripts/run_diag_c500.py" --checkpoint "$OUTDIR/best.pt" --device cuda \
+  --light-root /workspace/light_root --out-dir "$REPO/reports" --suffix 2027-01-paircausal \
+  || blocked "diag on PAIRCAUSAL best failed"
+
+echo "[paircausal] DONE outdir=$OUTDIR"
