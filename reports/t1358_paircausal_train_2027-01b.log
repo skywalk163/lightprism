@@ -1,0 +1,173 @@
+[T-1819 PAIRCAUSAL 2027-01b C500 REAL RUN]
+task=986609 spec=333 METAX C500 64GB torch=2.8.0+metax3.3.0.2 cuda=11.6
+merged_sha256=ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839 rows=83811 mix2_sha256=b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259 pair_train_sha256=ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2 pair_eval_sha256=15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b
+init_file_sha256=fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860 source_sha256=f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7 step=4900 slim=True
+steps_requested=306 base_step=4900 total_steps_target=5206 trainer_steps_history=306
+best_sha256=ed9cbdf067c2e75b82fa4d77775f4f1c2c3dacd79cd5cf0a37513195bf905535 best_step=5150 best_val_loss=0.17637
+last_sha256=d7a9b7e1dd7cb54edeced22e6dae4750ade2422a0da6c88d4300a6980e4e7c18 elapsed_s=2884.0
+verdict=fail G2_L0=60/60 L1_semantic=17/60 L1_check_pass=53/60
+panel1a_acc_micro=0.7195024077046549 panel1b_density=0.0 panel2_ece=0.7327756665746332 panel3_smoke_micro_f1=0.03406813627254509
+heldout500_paircausal_micro_f1=0.027588555858310625 mix2_micro_f1=0.0018154311649016639 delta_pp=2.5773
+--- mixed_train wrapper log ---
+
+--- trainer real log ---
+[runtime] 设备 cuda:0 · 后端 NVIDIA CUDA · MetaX C500 64GB cc=8.0 · AMP bf16
+[runtime] 激活重算：已包裹 20 层
+[resume] 从 /workspace/lp/exp_work/out/PAIRCAUSAL_init_reset.pt 恢复：step=4900 cursor={'epoch': 0, 'pos': 0} best_val=None
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:5991: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:725.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+/opt/conda/lib/python3.12/site-packages/torch/autograd/graph.py:829: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:183.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+{"step": 4925, "loss": 0.22584, "lr": 3.203e-05, "elapsed_s": 224.24, "grad_norm": 0.1203, "tok_per_s": 456.7, "token_loss": {"code": {"n": 4096, "loss": 0.44046}}, "val_loss": 0.18248}
+{"step": 4950, "loss": 0.18747, "lr": 3.169e-05, "elapsed_s": 450.02, "grad_norm": 0.1085, "tok_per_s": 455.1, "token_loss": {"code": {"n": 4096, "loss": 0.16463}}, "val_loss": 0.17811}
+{"step": 4975, "loss": 0.18559, "lr": 3.138e-05, "elapsed_s": 678.24, "grad_norm": 0.099, "tok_per_s": 452.9, "token_loss": {"code": {"n": 4096, "loss": 0.19404}}, "val_loss": 0.17751}
+{"step": 5000, "loss": 0.17177, "lr": 3.11e-05, "elapsed_s": 904.76, "grad_norm": 0.0876, "tok_per_s": 452.7, "token_loss": {"code": {"n": 4096, "loss": 0.13241}}, "val_loss": 0.17819}
+{"step": 5025, "loss": 0.18574, "lr": 3.085e-05, "elapsed_s": 1133.62, "grad_norm": 0.0974, "tok_per_s": 451.7, "token_loss": {"code": {"n": 4096, "loss": 0.19111}}, "val_loss": 0.18032}
+{"step": 5050, "loss": 0.17465, "lr": 3.063e-05, "elapsed_s": 1365.02, "grad_norm": 0.0726, "tok_per_s": 450.1, "token_loss": {"code": {"n": 4096, "loss": 0.19432}}, "val_loss": 0.17832}
+{"step": 5075, "loss": 0.17756, "lr": 3.045e-05, "elapsed_s": 1597.46, "grad_norm": 0.0791, "tok_per_s": 448.7, "token_loss": {"code": {"n": 4096, "loss": 0.12556}}, "val_loss": 0.17817}
+{"step": 5100, "loss": 0.16871, "lr": 3.029e-05, "elapsed_s": 1830.39, "grad_norm": 0.0749, "tok_per_s": 447.6, "token_loss": {"code": {"n": 4096, "loss": 0.18973}}, "val_loss": 0.17839}
+{"step": 5125, "loss": 0.1776, "lr": 3.017e-05, "elapsed_s": 2063.05, "grad_norm": 0.0761, "tok_per_s": 446.7, "token_loss": {"code": {"n": 4096, "loss": 0.17365}}, "val_loss": 0.17859}
+{"step": 5150, "loss": 0.17739, "lr": 3.008e-05, "elapsed_s": 2297.0, "grad_norm": 0.0752, "tok_per_s": 445.8, "token_loss": {"code": {"n": 4096, "loss": 0.17372}}, "val_loss": 0.17637}
+{"step": 5175, "loss": 0.16848, "lr": 3.003e-05, "elapsed_s": 2527.61, "grad_norm": 0.0705, "tok_per_s": 445.6, "token_loss": {"code": {"n": 4096, "loss": 0.20657}}, "val_loss": 0.17813}
+{"step": 5200, "loss": 0.18251, "lr": 3e-05, "elapsed_s": 2756.31, "grad_norm": 0.1422, "tok_per_s": 445.8, "token_loss": {"code": {"n": 4096, "loss": 0.20015}}, "val_loss": 0.17918}
+{
+  "summary": {
+    "steps": 5206,
+    "step_count": 5206,
+    "resumed_from": "/workspace/lp/exp_work/out/PAIRCAUSAL_init_reset.pt",
+    "final_loss": 0.17232,
+    "first_loss": 0.59309,
+    "best_val_loss": 0.17637,
+    "best_val_step": 5150,
+    "overfit_step": 5025,
+    "val_history": [
+      {
+        "step": 4925,
+        "val_loss": 0.18248
+      },
+      {
+        "step": 4950,
+        "val_loss": 0.17811
+      },
+      {
+        "step": 4975,
+        "val_loss": 0.17751
+      },
+      {
+        "step": 5000,
+        "val_loss": 0.17819
+      },
+      {
+        "step": 5025,
+        "val_loss": 0.18032
+      },
+      {
+        "step": 5050,
+        "val_loss": 0.17832
+      },
+      {
+        "step": 5075,
+        "val_loss": 0.17817
+      },
+      {
+        "step": 5100,
+        "val_loss": 0.17839
+      },
+      {
+        "step": 5125,
+        "val_loss": 0.17859
+      },
+      {
+        "step": 5150,
+        "val_loss": 0.17637
+      },
+      {
+        "step": 5175,
+        "val_loss": 0.17813
+      },
+      {
+        "step": 5200,
+        "val_loss": 0.17918
+      }
+    ],
+    "tokens_seen": 21323776,
+    "params": 257207808,
+    "params_non_embedding": 253013504,
+    "vocab_size": 4096,
+    "device": "cuda:0",
+    "amp": "bf16",
+    "world_size": 1,
+    "dist_backend": "",
+    "loss_mask": false,
+    "structure_weight": 0.3,
+    "peak_mem_mb": 5628.6,
+    "elapsed_s": 2813.91,
+    "dataset": {
+      "data_dir": "/workspace/work/paircausal/train_data",
+      "corpus_source": "light_root",
+      "corpus_files": 0,
+      "corpus_files_skipped": 392,
+      "skipped_paths": [
+        "antlrparser/modules/data_models.light",
+        "antlrparser/modules/math_utils.light",
+        "antlrparser/modules/string_utils.light",
+        "antlrparser/self_hosted/ast.light",
+        "antlrparser/self_hosted/bootstrap_test.light",
+        "antlrparser/self_hosted/interpreter.light",
+        "antlrparser/self_hosted/llvm_codegen.light",
+        "antlrparser/self_hosted/parser.light",
+        "antlrparser/self_hosted/simple_test.light",
+        "antlrparser/self_hosted/stdlib.light"
+      ],
+      "train_files": 0,
+      "val_files": 0,
+      "sample_counts": {
+        "sft": 363,
+        "light_only": 79311,
+        "pair": 4500
+      },
+      "sample_repeats": {
+        "sft": 363,
+        "light_only": 79311,
+        "pair": 4500
+      },
+      "corpus_tokens": 0,
+      "sample_tokens": 11432485,
+      "train_blocks": 11164,
+      "val_blocks": 4,
+      "train_tokens": 11431936,
+      "val_tokens": 4096,
+      "control_tokens": 452370,
+      "decision_tokens": 18000,
+      "validation_tokens": 88674,
+      "unk_tokens": 139439,
+      "control_ratio": 0.039569,
+      "decision_ratio": 0.001574,
+      "unk_ratio": 0.012197,
+      "control_weight": 0.35,
+      "loss_mask": false,
+      "structure_weight": 0.3,
+      "literal_loss_weight": 1.0,
+      "literal_tokens": 0,
+      "literal_token_ratio": 0.0,
+      "copy_loss_weight": 1.0,
+      "copy_literal_tokens": 0,
+      "copy_literal_token_ratio": 0.0,
+      "prompt_style": "task",
+      "masked_prompt_tokens": 0,
+      "keep_last": 1,
+      "keep_best": 1,
+      "raw_sample_tokens": 11436752,
+      "raw_total_tokens": 11436752,
+      "raw_control_tokens": 452370,
+      "raw_decision_tokens": 18000,
+      "raw_validation_tokens": 88674,
+      "raw_control_ratio": 0.039554,
+      "raw_decision_ratio": 0.001574,
+      "seq_len": 1024,
+      "val_ratio": 0.05,
+      "split_seed": 20261112
+    }
+  },
+  "checkpoint": "/workspace/lp/exp_work/out/PAIRCAUSAL/model.pt"
+}
