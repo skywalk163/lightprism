@@ -1,0 +1,412 @@
+{
+ "schema_version": 1,
+ "task": "T-1802",
+ "generated_at": "2027-01-01 09:24:26",
+ "openi": {
+  "spec_id": 333,
+  "compute_source": "METAX-GPGPU",
+  "acc_card_type": "C500",
+  "cards": 1,
+  "accelerator_memory_gib": 64,
+  "cpu_cores": 20,
+  "memory_gib": 50,
+  "unit_price_points_per_hour": 2,
+  "external_image_supported": true,
+  "image": "swr.cn-south-1.myhuaweicloud.com/grampus/metax:modelzoo.llm.vllm1.0.1-maca.ai3.3.0.104-torch2.8-py312",
+  "platform_image_alt": {
+   "image_id": "484bcc49067a4b9aa811daac1042041e",
+   "image_name": "torch2.8-metax3.7.1-py312-c500"
+  },
+  "account": "skywalk163",
+  "balance_at_0900_points": 1954.4,
+  "tasks": [
+   {
+    "role": "first_bootstrap",
+    "id": 986306,
+    "job_type": "DEBUG",
+    "spec_id": 333,
+    "created_unix": 1798763786,
+    "start_unix": 1798763797,
+    "wait_s": 11,
+    "phase_at_check": "RUNNING",
+    "stopped_deleted": true,
+    "evidence": "08:36:34 CENTER_PENDING -> 08:36:45 RUNNING; torch 2.8.0+metax3.3.0.2 cuda=True; /workspace writable; stopped & deleted 08:52 (no training run)"
+   },
+   {
+    "role": "mount_probe",
+    "id": 986332,
+    "job_type": "DEBUG",
+    "spec_id": 333,
+    "created_unix": 1798764826,
+    "start_unix": null,
+    "wait_s_before_stop": 400,
+    "phase_at_check": "CENTER_PENDING",
+    "stopped_deleted": true,
+    "models": [
+     "skywalk163/light-prism-300m-g2-c500-20261231"
+    ],
+    "datasets": [
+     "skywalk163/lp-paircausal-20270101"
+    ],
+    "evidence": "DATA_SCHEDULING -> CENTER_PENDING >=400s, never started; stopped & deleted; not started != pass"
+   },
+   {
+    "role": "main_series_task",
+    "id": 986357,
+    "job_type": "DEBUG",
+    "spec_id": 333,
+    "created_unix": 1798765293,
+    "start_unix": 1798765667,
+    "wait_s": 374,
+    "phase_at_check": "RUNNING",
+    "evidence": "ACCEPTED -> CENTER_PENDING (374s) -> RUNNING 09:07:52; 用于 T-1802 自检 + T-1804~T-1808 推理评测；完成即 stop+delete"
+   },
+   {
+    "role": "lowcost_probe",
+    "id": 986259,
+    "job_type": "DEBUG",
+    "spec_id": 333,
+    "created_unix": 1798761976,
+    "start_unix": 0,
+    "wait_s_before_stop": 40,
+    "phase_at_check": "CENTER_PENDING",
+    "stopped_deleted": true,
+    "evidence": "FailedScheduling: all nodes are unavailable; 25 node(s) resource fit failed; stopped & deleted"
+   }
+  ]
+ },
+ "env_check": {
+  "schema_version": 1,
+  "task": "T-1802",
+  "generated_at": "2027-01-01 09:24:01",
+  "platform": {
+   "system": "Linux",
+   "release": "5.15.0-46-generic",
+   "machine": "x86_64",
+   "python": "3.12.11",
+   "pid": 380
+  },
+  "torch": {
+   "torch_imported": true,
+   "torch_version": "2.8.0+metax3.3.0.2",
+   "cuda_available": true,
+   "device_count": 1,
+   "device_name": "MetaX C500",
+   "device_capability": [
+    8,
+    0
+   ],
+   "total_memory_gib": 63.62,
+   "free_memory_gib": 62.14,
+   "torch_import_error": null
+  },
+  "files": {
+   "data/runtime/decisions_probe_balanced.jsonl": {
+    "path": "/workspace/lp/data/runtime/decisions_probe_balanced.jsonl",
+    "exists": true,
+    "expected_sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13",
+    "crlf_normalize": false,
+    "actual_sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13",
+    "size_bytes": 609653,
+    "ok": true,
+    "role": "1a teacher-forced 探针（402 行）"
+   },
+   "data/runtime/decisions.jsonl": {
+    "path": "/workspace/lp/data/runtime/decisions.jsonl",
+    "exists": true,
+    "expected_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+    "crlf_normalize": true,
+    "actual_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+    "size_bytes": 784553,
+    "ok": true,
+    "role": "运行时决策日志（241 行；与训练口径一致）"
+   },
+   "data/eval/repair_pairs_smoke.jsonl": {
+    "path": "/workspace/lp/data/eval/repair_pairs_smoke.jsonl",
+    "exists": true,
+    "expected_sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277",
+    "crlf_normalize": true,
+    "actual_sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277",
+    "size_bytes": 206519,
+    "ok": true,
+    "role": "面板 3 冻结 smoke 配对（60 条）"
+   },
+   "data/eval/ladder/L1.json": {
+    "path": "/workspace/lp/data/eval/ladder/L1.json",
+    "exists": true,
+    "expected_sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+    "crlf_normalize": true,
+    "actual_sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+    "size_bytes": 126230,
+    "ok": true,
+    "role": "L1 60 题（冻结探针取前 30 题）"
+   },
+   "data/eval/ladder/L0.json": {
+    "path": "/workspace/lp/data/eval/ladder/L0.json",
+    "exists": true,
+    "expected_sha256": "626f7e2ae1d16a87843c63fccedf193d363970608646de5a7b011a26ee183be9",
+    "crlf_normalize": true,
+    "actual_sha256": "626f7e2ae1d16a87843c63fccedf193d363970608646de5a7b011a26ee183be9",
+    "size_bytes": 72037,
+    "ok": true,
+    "role": "L0 60 题（结构门）"
+   }
+  },
+  "checkpoint": {
+   "path": "/workspace/work/MIX2_best.pt",
+   "exists": true,
+   "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+   "expected_source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+   "expected_step": 4900,
+   "expected_slim_file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+   "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+   "step": 4900,
+   "best_val": 0.17617,
+   "slim": true,
+   "mode": "slim",
+   "provenance_ok": true,
+   "error": null,
+   "model_config": {
+    "vocab_size": 4096,
+    "dim": 1024,
+    "n_layers": 20,
+    "n_heads": 16,
+    "ffn_mult": 4.0,
+    "max_seq": 4096,
+    "dropout": 0.0,
+    "qk_norm": true,
+    "tie_embedding": true,
+    "rope_theta": 10000.0
+   }
+  },
+  "model_config": {
+   "path": "/workspace/lp/configs/300m.json",
+   "exists": true,
+   "ok": true,
+   "keys": [
+    "dim",
+    "ffn_mult",
+    "max_seq",
+    "n_heads",
+    "n_layers",
+    "name",
+    "note",
+    "qk_norm",
+    "tie_embedding",
+    "vocab_size"
+   ],
+   "dim": 1024,
+   "n_layers": 20,
+   "n_heads": 16,
+   "vocab_size": 65536
+  },
+  "forward_smoke": {
+   "ran": true,
+   "error": null,
+   "device": "cuda",
+   "load_s": 3.717,
+   "forward_s": 0.4459,
+   "input_tokens": 15,
+   "logits_shape": [
+    1,
+    15,
+    4096
+   ],
+   "peak_memory_mb": 1046.83,
+   "structure": {
+    "<TASK>": 2868,
+    "</TASK>": 2869,
+    "<CODE>": 2870,
+    "</CODE>": 2871,
+    "<PY>": 2900,
+    "<LIGHT>": 2901
+   }
+  },
+  "summary": {
+   "all_expected_files_ok": true,
+   "checkpoint_provenance_ok": true,
+   "torch_cuda_available": true,
+   "forward_smoke_ran": true
+  },
+  "elapsed_s": 11.513,
+  "notes": [
+   "只读自检；不加载训练器、不改任何权重/训练/评测代码。",
+   "torch 缺失或 CUDA 不可用时如实记录，不伪造 cuda_available。",
+   "数据文件 sha 与卡面口径一致（文本类按 CRLF→LF 归一后计算）。"
+  ]
+ },
+ "checkpoint": {
+  "path_on_c500": "/workspace/work/MIX2_best.pt",
+  "local_reference": "G:\\t\\judge1_weights\\slim\\MIX2_best.pt",
+  "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "file_bytes": 522904267,
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "step": 4900,
+  "best_val": 0.17617,
+  "slim": true,
+  "mode": "slim",
+  "provenance_ok": true,
+  "provenance_note": "weights-only slim 文件；不伪造 full sha（full sha 为 source_sha256=f0acb520…，文件实际 sha=fcacc0cb…）",
+  "c500_transfer": "27 chunks x 19MiB via openi task remote files upload -> cat wp.000..wp.026 -> sha256sum verified",
+  "openi_model": "skywalk163/light-prism-300m-g2-c500-20261231"
+ },
+ "smoke": {
+  "ran": true,
+  "error": null,
+  "device": "cuda",
+  "load_s": 3.717,
+  "forward_s": 0.4459,
+  "input_tokens": 15,
+  "logits_shape": [
+   1,
+   15,
+   4096
+  ],
+  "peak_memory_mb": 1046.83,
+  "structure": {
+   "<TASK>": 2868,
+   "</TASK>": 2869,
+   "<CODE>": 2870,
+   "</CODE>": 2871,
+   "<PY>": 2900,
+   "<LIGHT>": 2901
+  }
+ },
+ "data_preparation": {
+  "status": "blocked_missing_sources",
+  "detail": "预注册合并训练文件 83,811 行 = MIX2 79,311 行 + 追加 4,500 配对训练；MIX2 冻结数据不可得，配对训练已复现且 sha 一致；合并文件未创建（不替代数据）。",
+  "expected": {
+   "mix2_translation_tasks": {
+    "rows": 79311,
+    "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259"
+   },
+   "pair_train": {
+    "rows": 4500,
+    "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2"
+   },
+   "merged_translation_tasks": {
+    "rows": 83811,
+    "sha256": null
+   },
+   "eval_holdout_pairs": {
+    "rows": 500,
+    "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b"
+   }
+  },
+  "sources_checked": [
+   {
+    "source": "fb98 /home/workbuddy/dswork/repair_pairs_causal/translation_pairs_train.jsonl",
+    "result": "missing (path does not exist; /home/workbuddy/dswork absent)"
+   },
+   {
+    "source": "fb98 /home/skywalk/dswork/lightprism mirror",
+    "result": "no exp_data/ (no MIX2 data)"
+   },
+   {
+    "source": "local repo G:\\dswork\\lightprism data/",
+    "result": "largest file 2.4MB; MIX2 data not in git"
+   },
+   {
+    "source": "OpenI datasets owned by skywalk163 (10 datasets)",
+    "result": "no MIX2 dataset; only lp-t1358-short25-data2 etc."
+   },
+   {
+    "source": "new C500 container /workspace/work & /home",
+    "result": "/home/lightprism absent; fresh container; old C500 container (982396) destroyed"
+   }
+  ],
+  "pair_train_rebuilt": {
+   "rebuilt": true,
+   "rows": 4500,
+   "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+   "sha_match": true,
+   "command": "python scripts/build_repair_pairs.py --causal-build --light-root <light-merge> --train-out <work>/translation_pairs_train.jsonl --eval-out <work>/eval_pairs.jsonl --seed 20261231 --workers 1",
+   "gates_passed": true,
+   "uploaded_dataset": "skywalk163/lp-paircausal-20270101:data/repair_pairs_causal/translation_pairs_train.jsonl"
+  },
+  "eval_holdout_rebuilt": {
+   "rebuilt": true,
+   "rows": 500,
+   "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+   "sha_match": true,
+   "uploaded_dataset": "skywalk163/lp-paircausal-20270101:data/repair_pairs_causal/eval_pairs.jsonl"
+  },
+  "mix2_data": {
+   "available": false,
+   "rows": null,
+   "sha256": null,
+   "reason": "不可得（旧 C500 容器销毁前未转存；fb98/本机/OpenI 数据集/新容器均无）"
+  },
+  "merged_83811": {
+   "status": "not_created",
+   "rows": null,
+   "sha256": null,
+   "reason": "requires MIX2 79,311 rows (unavailable) + 4,500 pairs (available)"
+  }
+ },
+ "dataset": {
+  "name": "skywalk163/lp-paircausal-20270101",
+  "id": "35a142a1-2613-4afb-8c05-52d15114a6b2",
+  "alias": "LightPrism-PAIRCAUSAL-C500-20270101",
+  "files": [
+   {
+    "path": "data/runtime/decisions_probe_balanced.jsonl",
+    "bytes": 609653,
+    "sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13"
+   },
+   {
+    "path": "data/runtime/decisions.jsonl",
+    "bytes": 784553,
+    "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+   },
+   {
+    "path": "data/runtime/tasks.jsonl",
+    "bytes": 32415,
+    "sha256": "16fdb138f9eaa723…(LF normalized)"
+   },
+   {
+    "path": "data/eval/repair_pairs_smoke.jsonl",
+    "bytes": 206519,
+    "sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277"
+   },
+   {
+    "path": "data/eval/ladder/L0.json",
+    "bytes": 72037,
+    "sha256": "626f7e2ae1d16a87843c63fccedf193d363970608646de5a7b011a26ee183be9"
+   },
+   {
+    "path": "data/eval/ladder/L1.json",
+    "bytes": 126230,
+    "sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca"
+   },
+   {
+    "path": "code/lightprism_src.tar.gz",
+    "bytes": 5417147,
+    "sha256": "bafec9abc0ff3bcd…"
+   },
+   {
+    "path": "code/light_src.tar.gz",
+    "bytes": 14675698,
+    "sha256": "52945ad1de91a86d…"
+   },
+   {
+    "path": "data/repair_pairs_causal/translation_pairs_train.jsonl",
+    "bytes": 14594848,
+    "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2"
+   },
+   {
+    "path": "data/repair_pairs_causal/eval_pairs.jsonl",
+    "bytes": 1632691,
+    "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b"
+   }
+  ]
+ },
+ "manual": "docs/OpenI_C500运行手册_2027-01.md",
+ "tests_untouched": {
+  "g2_thresholds_changed": false,
+  "token_space_changed": false,
+  "eval_ladder_changed": false,
+  "training_code_changed": false
+ },
+ "no_large_files_in_git": true
+}
