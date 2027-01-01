@@ -1,10 +1,76 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Target-only / focused training driver on C500 (same fixed hyperparams as T-1358)."""
-import argparse, datetime, hashlib, json, os, subprocess, time
+import argparse, datetime, hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import pairfix_mask as _pairfix_mask
+
 REPO = Path(os.environ.get("LP_REPO", "/workspace/lp"))
+MASKDEC_ENABLED = _pairfix_mask.maskdec_enabled()
+MASKDEC_EXPECTED = {
+    "pair_rows_seen": 4500,
+    "masked_decision_tokens": 18000,
+    "masked_validation_tokens": 9000,
+    "masked_total": 27000,
+}
+MASKDEC_SHIM_TEMPLATE = '''
+# ---- T-1838 PAIRCAUSAL_MASKDEC runtime shim (enabled only when PAIRCAUSAL_MASKDEC=1) ----
+import atexit as _maskdec_atexit
+_MASKDEC_SCRIPTS = __SCRIPTS_DIR__
+if _MASKDEC_SCRIPTS not in sys.path:
+    sys.path.insert(0, _MASKDEC_SCRIPTS)
+import pairfix_mask as _pairfix_mask
+_MASKDEC_STATS_PATH = __STATS_PATH__
+_MASKDEC_STATS = {
+    "enabled": True,
+    "pair_rows_seen": 0,
+    "masked_decision_tokens": 0,
+    "masked_validation_tokens": 0,
+    "masked_total": 0,
+    "masked_rows": 0,
+    "texts_seen": 0,
+    "rule": "is_pair_repair_sequence",
+}
+_orig_encode_with_weights = td.encode_with_weights
+
+
+def encode_with_weights(vocab, text, control_weight=0.35,
+                        literal_loss_weight=1.0, copy_loss_weight=1.0):
+    ids, weights = _orig_encode_with_weights(
+        vocab, text, control_weight,
+        literal_loss_weight=literal_loss_weight,
+        copy_loss_weight=copy_loss_weight)
+    _MASKDEC_STATS["texts_seen"] += 1
+    if not _pairfix_mask.is_pair_repair_sequence(text):
+        return ids, weights
+    _MASKDEC_STATS["pair_rows_seen"] += 1
+    new_weights, counts = _pairfix_mask.apply_maskdec_weights(vocab, ids, weights)
+    dec = int(counts.get("decision", 0))
+    val = int(counts.get("validation", 0))
+    if dec or val:
+        _MASKDEC_STATS["masked_decision_tokens"] += dec
+        _MASKDEC_STATS["masked_validation_tokens"] += val
+        _MASKDEC_STATS["masked_total"] += int(counts.get("total", dec + val))
+        _MASKDEC_STATS["masked_rows"] += 1
+        return ids, new_weights
+    return ids, weights
+
+
+td.encode_with_weights = encode_with_weights
+
+
+def _maskdec_dump_stats():
+    Path(_MASKDEC_STATS_PATH).write_text(
+        json.dumps(_MASKDEC_STATS, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_maskdec_atexit.register(_maskdec_dump_stats)
+# ---- end T-1838 PAIRCAUSAL_MASKDEC ----
+'''
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True, help="experiment short name, e.g. C3TONLY")
 ap.add_argument("--task", required=True)
@@ -81,9 +147,19 @@ meta = {
     "trainer_sha256": trainer_sha, "literal_loss_weight": 1.0, "copy_loss_weight": 1.0,
     "loss_mask": False, "data_path": str(DATA), "data_dir": str(DATA_DIR),
     "resume": str(TRAIN_INIT), "out_dir": str(OUTDIR),
+    "pairfix_maskdec": {
+        "enabled": bool(MASKDEC_ENABLED),
+        "env": "PAIRCAUSAL_MASKDEC",
+        "value": os.environ.get("PAIRCAUSAL_MASKDEC", "0"),
+        "module": "scripts/pairfix_mask.py",
+        "rule": "is_pair_repair_sequence(text): text.count('</CODE>') >= 2 and '<D:' in text",
+        "mask_kinds": ["decision", "validation"],
+        "stats_path": str(OUTDIR / "pairfix_maskdec_stats.json"),
+        "expected": dict(MASKDEC_EXPECTED),
+    },
 }
 SHIM = OUTDIR / "_paircausal_entry.py"
-SHIM.write_text('''#!/usr/bin/env python3
+SHIM_TEMPLATE = '''#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """T-1819: train the frozen MIX2+4,500 pair recipe without changing train_demo.py.
 
@@ -142,9 +218,17 @@ def _ac_compat(model, torch_module=None):
     return n
 
 td.enable_activation_checkpointing = _ac_compat
+__MASKDEC_SHIM__
 sys.argv[0] = "lightprism.demo.train_demo"
 raise SystemExit(td.main())
-''', encoding="utf-8")
+'''
+if MASKDEC_ENABLED:
+    _maskdec_block = (MASKDEC_SHIM_TEMPLATE
+                      .replace("__SCRIPTS_DIR__", repr(str(SCRIPTS_DIR)))
+                      .replace("__STATS_PATH__", repr(str(OUTDIR / "pairfix_maskdec_stats.json"))))
+else:
+    _maskdec_block = ""
+SHIM.write_text(SHIM_TEMPLATE.replace("__MASKDEC_SHIM__", _maskdec_block), encoding="utf-8")
 meta["train_entry"] = str(SHIM)
 meta["pair_rows_trained_via"] = "sequence_marked"
 meta["val_tail_rows_preserved"] = 32
@@ -168,6 +252,32 @@ with open(LOG, "w", encoding="utf-8", buffering=1) as lf:
     p = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
     print(f"[{args.name}-train] child pid", p.pid, flush=True)
     rc = p.wait()
+maskdec_status = dict(meta["pairfix_maskdec"])
+maskdec_status["applied"] = bool(MASKDEC_ENABLED)
+if MASKDEC_ENABLED:
+    stats_path = Path(maskdec_status["stats_path"])
+    stats = None
+    if stats_path.is_file():
+        try:
+            stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            stats = {"stats_error": str(exc)}
+    if isinstance(stats, dict):
+        maskdec_status.update(stats)
+        maskdec_status["expected_ok"] = bool(
+            all(stats.get(k) == v for k, v in MASKDEC_EXPECTED.items()))
+    else:
+        maskdec_status["expected_ok"] = False
+        maskdec_status["stats"] = None
+    if not maskdec_status["expected_ok"] and rc == 0:
+        rc = 5
+else:
+    maskdec_status["expected_ok"] = None
+    maskdec_status["note"] = "PAIRCAUSAL_MASKDEC != 1 (default): no token weights modified"
+meta["pairfix_maskdec"] = maskdec_status
+META.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+with open(LOG, "a", encoding="utf-8") as lf:
+    lf.write("[PAIRCAUSAL_MASKDEC] " + json.dumps(maskdec_status, ensure_ascii=False) + "\n")
 end = time.time()
 done = {"rc": rc, "end_iso": now(), "end_epoch": end, "elapsed_s": round(end - meta["start_epoch"], 1),
         "model_path": str(OUTDIR / "model.pt"), "model_exists": (OUTDIR / "model.pt").is_file(),

@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "task": "T-1838",
+ "series": "lightprism-pairfix",
+ "generated_at": "2027-01-01T16:30:00+08:00",
+ "status": "maskdec_implemented_zero_training",
+ "training_executed": false,
+ "variable": "PAIRCAUSAL_MASKDEC",
+ "prereg": {
+  "report": "reports/下一单变量训练预注册_PAIRCAUSAL_MASKDEC_2027-01.md",
+  "attribution_json": "reports/pairfix_attribution_2027-01.json",
+  "attribution_md": "reports/PAIRCAUSAL失败归因_2027-01.md",
+  "status": "preregistered_not_run"
+ },
+ "frozen_sources": {
+  "merged": {"rows": 83811, "sha256": "ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839"},
+  "mix2": {"rows": 79311, "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259"},
+  "pair_train": {"rows": 4500, "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2", "bytes": 14594848},
+  "pair_eval": {"rows": 500, "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b"},
+  "decisions": {"rows": 241, "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"},
+  "init_checkpoint": {
+   "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+   "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+   "step": 4900,
+   "slim": true
+  }
+ },
+ "rule": {
+  "name": "is_pair_repair_sequence",
+  "expression": "text.count('</CODE>') >= 2 and '<D:' in text",
+  "true_if": "多 <CODE> 块配对修复序列：至少出现 2 次 </CODE> 且含 <D:（4,500 条配对行全部为 True）",
+  "false_for": "MIX2 79,311 行：单 <CODE>/<LIGHT> 翻译样本，0 个 <D:、至多 1 个 </CODE> => False"
+ },
+ "pair_rows_recompute": {
+  "file": "repair_pairs_causal/translation_pairs_train.jsonl",
+  "file_note": "本地冻结副本（不入库）；sha256 与 T-1772/T-1819/T-1837 一致",
+  "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+  "sha256_verified": true,
+  "rows": 4500,
+  "rows_scanned": 4500,
+  "identified_true": 4500,
+  "identified_false": 0,
+  "decision_tokens": 18000,
+  "validation_tokens": 9000,
+  "masked_total": 27000,
+  "decision_breakdown": {
+   "<D:EDIT=PATCH>": 9000,
+   "<D:RETRY=YES>": 4500,
+   "<D:NEXT=EDIT>": 4500
+  },
+  "validation_breakdown": {
+   "<V:ERR=CHECKER_FAIL>": 3600,
+   "<V:ERR=RUNTIME>": 900,
+   "<V:PASS>": 4500
+  }
+ },
+ "mix2_rows": {
+  "rows": 79311,
+  "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+  "local_file_available": false,
+  "identified_true_expected": 0,
+  "identified_false_expected": 79311,
+  "decision_tokens": 0,
+  "validation_tokens": 79311,
+  "decision_breakdown": {},
+  "validation_breakdown": {"<V:PASS>": 79311},
+  "evidence": "T-1819 训练日志 dataset: raw_decision_tokens=18000 / raw_validation_tokens=88674 / sample_counts={sft:363, light_only:79311, pair:4500}；减去本地重算的配对行 18000/9000 与 SFT 0/363 得 MIX2 0 / 79311；MIX2 builders 只以 checker 通过行构建或硬编码 <V:PASS>，每行 1 个验证 token、无 <D:>、至多 1 个 </CODE> => is_pair_repair_sequence 全 False",
+  "verification_mode": "derived_from_t1819_log_and_builders_not_local_file"
+ },
+ "negative_checks": {
+  "sft_train_sequences": {
+   "source": "data/sft/train_sequences.jsonl",
+   "rows": 363,
+   "identified_true": 0,
+   "identified_false": 363
+  },
+  "unified_translation": {
+   "source": "data/unified/translation_tasks.jsonl",
+   "rows": 1394,
+   "identified_true": 0,
+   "identified_false": 1394,
+   "note": "仓库内单 <CODE>/<LIGHT> 翻译样本，全部 False"
+  },
+  "synthetic_mix2_single_code": {
+   "sample": "<TASK>x</TASK>\n<CODE>\nprint(1)\n</CODE>\n<V:PASS>\n",
+   "identified": false
+  },
+  "synthetic_light_block": {
+   "sample": "<FORMAT>light</FORMAT>\n<TASK>x</TASK>\n<LIGHT>\nx\n</LIGHT>\n<V:PASS>\n",
+   "identified": false
+  }
+ },
+ "mask_semantics": {
+  "module": "scripts/pairfix_mask.py",
+  "masked_kinds": ["decision", "validation"],
+  "weights_zeroed_value": 0.0,
+  "other_token_weights": "unchanged",
+  "input_token_ids_modified": false,
+  "only_loss_weight_changed": true,
+  "applies_only_to_pair_rows": true,
+  "mix2_rows_masked": 0,
+  "sft_rows_masked": 0,
+  "default_state": "off (PAIRCAUSAL_MASKDEC != 1)",
+  "env_flag": "PAIRCAUSAL_MASKDEC=1",
+  "return_contract": "apply_maskdec_weights(vocab, token_ids, weights) -> (new_weights, counts); counts keys: decision, validation, total",
+  "context_note": "token 输入/上下文不删改；仅置零 loss weight"
+ },
+ "implementation": {
+  "mask_module": "scripts/pairfix_mask.py",
+  "mask_functions": ["is_pair_repair_sequence", "apply_maskdec_weights", "maskdec_enabled"],
+  "train_driver": "scripts/mixed_train.py",
+  "env_switch": "PAIRCAUSAL_MASKDEC=1 (default off; PAIRCAUSAL_MASKDEC=0 或未设置时行为与 T-1819 一致)",
+  "shim_wrap": "运行期 shim 包裹 encode_with_weights：仅 is_pair_repair_sequence(text) 为 True 时调用 apply_maskdec_weights；MIX2 行返回原始权重",
+  "runner": "scripts/run_paircausal_maskdec_c500.sh",
+  "runner_experiment": "PAIRCAUSAL_MASKDEC",
+  "output_suffix": "2027-01c",
+  "tests": "tests/test_pairfix_maskdec.py",
+  "does_not_overwrite": ["2027-01", "2027-01b"]
+ },
+ "expected_runtime_stats": {
+  "pair_rows_seen": 4500,
+  "masked_decision_tokens": 18000,
+  "masked_validation_tokens": 9000,
+  "masked_total": 27000,
+  "stats_meta_key": "pairfix_maskdec",
+  "stats_file": "exp_work/out/PAIRCAUSAL_MASKDEC/pairfix_maskdec_stats.json",
+  "log_marker": "[PAIRCAUSAL_MASKDEC]"
+ },
+ "consistency": {
+  "matches_t1837_attribution_json": true,
+  "matches_t1819_train_log": true,
+  "pair_decision_tokens": 18000,
+  "pair_validation_tokens": 9000,
+  "masked_total": 27000,
+  "mix2_validation_pass_tokens": 79311
+ },
+ "honesty_notes": [
+  "零训练、零 C500 调用；未改 src/ 模型/训练器/G2/题面/expect/checker/TokenSpace/数据文件；不改默认（未设 PAIRCAUSAL_MASKDEC=1）训练行为。",
+  "4,500 配对行按本地 sha256 匹配文件逐行重算：全部识别 True，18,000 decision + 9,000 validation = 27,000。",
+  "本地无 94MB 合并文件或 MIX2 79,311 行文件：MIX2 行数与 0 decision / 79,311 <V:PASS> 由 T-1819 训练日志总量减去本地可重算的 pair/SFT 推导，并以 builders 仅产出 PASS 的语义核对；审计标注 mix2_rows.local_file_available=false，不伪造逐行扫描记录。",
+  "默认关闭时（PAIRCAUSAL_MASKDEC=0 或未设置）不加载 mask 包装，行为与 T-1819 一致；开启时若运行期统计偏离 pair_rows_seen=4500 / masked_decision_tokens=18000 / masked_validation_tokens=9000 / masked_total=27000，mixed_train.py 返回非零（rc=5）并记为 expected_ok=false。",
+  "测试只验证 mask 逻辑、真实数据识别/计数、静态接线与默认关闭；未执行训练、未写任何 G2/面板结果。"
+ ]
+}
