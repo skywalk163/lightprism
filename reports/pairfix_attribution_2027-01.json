@@ -1,0 +1,334 @@
+{
+ "schema_version": 1,
+ "task": "T-1837",
+ "series": "lightprism-pairfix",
+ "generated_at": "2027-01-01T16:05:00+08:00",
+ "status": "attribution_completed",
+ "training_executed": false,
+ "subject": {
+  "task": "T-1819",
+  "name": "PAIRCAUSAL",
+  "tag": "2027-01b",
+  "verdict": "fail",
+  "rollback": "rollback_mix2_best",
+  "unlock_950m": false,
+  "summary_json": "reports/paircausal_summary_2027-01b.json",
+  "report": "reports/PAIRCAUSAL真训_2027-01b.md",
+  "g2_json": "reports/t1358_paircausal_g2_eval_2027-01b.json",
+  "train_log": "reports/t1358_paircausal_train_2027-01b.log",
+  "mix2_diag_json": "reports/diag_l1_breakdown_2027-01.json",
+  "g2": {
+   "L0_counts_toward": 60,
+   "L0_total": 60,
+   "L1_semantic_ok": 17,
+   "L1_total": 60,
+   "L1_check_pass": 53,
+   "safety_gate_pass": true,
+   "verdict_overall": "fail"
+  }
+ },
+ "attribution": {
+  "primary": "pair_row_decision_validation_token_bias",
+  "summary": "T-1819 唯一变量是在 MIX2 79,311 行后追加 4,500 条配对修复行；配对行带入 18,000 个决策 token 与 9,000 个验证 token（合计 27,000 个新增监督位置）。MIX2 原本 0 个决策 token、验证全为 <V:PASS>。新增的固定决策标签（<D:EDIT=PATCH> 9,000、<D:RETRY=YES> 4,500、<D:NEXT=EDIT> 4,500）与 ERR→PASS 双验证监督与退化方向一致：EDIT 0.800995→0.649254、RETRY 0.880597→0.119403（=固定预测 YES 的少数类命中 48/402）、ECE 0.6→0.7328、盲 PASS 22/22；L1 semantic 22→17 触发预注册 fail。",
+  "claims": [
+   "decision_token_bias",
+   "validation_token_bias",
+   "over_editing"
+  ],
+  "next_single_variable": "PAIRCAUSAL_MASKDEC",
+  "next_prereg": "reports/下一单变量训练预注册_PAIRCAUSAL_MASKDEC_2027-01.md",
+  "confidence": "诊断性归因（只读复算 + 机制一致性），非因果消融证明；因果验证由后续 PAIRCAUSAL_MASKDEC 单变量训练执行"
+ },
+ "token_bias": {
+  "pair_rows": {
+   "rows": 4500,
+   "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+   "bytes": 14594848,
+   "decision_tokens": 18000,
+   "validation_tokens": 9000,
+   "marked_total": 27000,
+   "decision_breakdown": {
+    "<D:EDIT=PATCH>": 9000,
+    "<D:RETRY=YES>": 4500,
+    "<D:NEXT=EDIT>": 4500
+   },
+   "validation_breakdown": {
+    "<V:ERR=CHECKER_FAIL>": 3600,
+    "<V:ERR=RUNTIME>": 900,
+    "<V:PASS>": 4500
+   },
+   "evidence": "本地冻结文件 repair_pairs_causal/translation_pairs_train.jsonl 逐行重算：sha256 与 T-1772/T-1819 一致（ea8cef1a…），4,500 行 sample_id 唯一，仅出现上述 6 种 <D:>/<V:> 标记"
+  },
+  "mix2_rows": {
+   "rows": 79311,
+   "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+   "decision_tokens": 0,
+   "validation_tokens": 79311,
+   "validation_breakdown": {
+    "<V:PASS>": 79311
+   }
+  },
+  "sft_rows": {
+   "rows": 363,
+   "source": "data/sft/train_sequences.jsonl",
+   "decision_tokens": 0,
+   "validation_tokens": 363,
+   "validation_breakdown": {
+    "<V:PASS>": 363
+   },
+   "evidence": "仓库 data/sft/train_sequences.jsonl 363 行逐行重算：每行 1 个 <V:PASS>、0 个 <D:>"
+  },
+  "merged_training_view": {
+   "rows": 83811,
+   "sha256": "ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839",
+   "decision_tokens": 18000,
+   "validation_tokens": 88674,
+   "sample_counts": {
+    "sft": 363,
+    "light_only": 79311,
+    "pair": 4500
+   },
+   "source": "reports/t1358_paircausal_train_2027-01b.log 的 dataset 统计（raw_decision_tokens=18000、raw_validation_tokens=88674、control_tokens=452370）"
+  },
+  "derivation": {
+   "mix2_decision_tokens": "18000(total) - 18000(pair) - 0(sft) = 0",
+   "mix2_validation_tokens": "88674(total) - 9000(pair) - 363(sft) = 79311",
+   "mix2_pass_tokens": "MIX2 builders（build_aligned_only_stageb/build_c3_low_entropy/build_copy_curriculum/build_repair_copy*/build_mix2）只以 checker 通过行构建或硬编码 <V:PASS>；79,311 行对应 79,311 个验证 token = 每行 1 个 <V:PASS>",
+   "pair_share_of_decision_supervision": "18000 / 18000 = 1.0（训练视图全部决策监督来自配对行）",
+   "pair_share_of_validation_supervision": "9000 / 88674 = 0.1015 (约 10.1%)",
+   "local_mix2_file_available": false,
+   "note": "本机无 94MB 合并文件与 MIX2 79,311 行文件；MIX2 逐行数由 T-1819 训练日志总量减去本地可重算的 pair 与 sft 得到，并与 T-1819 预注册样本数（light_only=79311）一致"
+  }
+ },
+ "panels": {
+  "1a": {
+   "panel": "1a_decision_teacher_forced",
+   "n": 2492,
+   "n_points": 7,
+   "points_order": ["EDIT", "RETRY", "SAFE", "FIX", "NEXT", "CTX", "PLAN"],
+   "mix2": {
+    "source": "reports/diag_l1_breakdown_2027-01.json#panels.1a_decision_teacher_forced",
+    "correct": 2160,
+    "accuracy_micro": 0.8667736757624398,
+    "accuracy_macro": 0.8820184790334044,
+    "majority_baseline_micro": 0.8667736757624398,
+    "minority_class_recall_micro": 0.0,
+    "verdict": "fail_zero_signal",
+    "per_point": {
+     "EDIT": {"n": 402, "correct": 322, "accuracy": 0.8009950248756219},
+     "RETRY": {"n": 402, "correct": 354, "accuracy": 0.8805970149253731},
+     "SAFE": {"n": 402, "correct": 402, "accuracy": 1.0},
+     "FIX": {"n": 80, "correct": 80, "accuracy": 1.0},
+     "NEXT": {"n": 402, "correct": 316, "accuracy": 0.7860696517412935},
+     "CTX": {"n": 402, "correct": 314, "accuracy": 0.7810945273631841},
+     "PLAN": {"n": 402, "correct": 372, "accuracy": 0.9253731343283582}
+    }
+   },
+   "paircausal": {
+    "source": "reports/paircausal_summary_2027-01b.json#panels.1a（聚合）+ T-1837 卡面 C500 1a 逐点输出（correct 复算）",
+    "n": 2492,
+    "correct": 1793,
+    "accuracy_micro": 0.7195024077046549,
+    "accuracy_macro": 0.7515991471215352,
+    "majority_baseline_micro": 0.8667736757624398,
+    "majority_baseline_macro": 0.8820184790334044,
+    "minority_class_recall_micro": 0.2740963855421687,
+    "wilson95_micro": {"k": 1793, "n": 2492, "rate": 0.7195024077046549, "low": 0.7015363468662592, "high": 0.7367927522240036},
+    "verdict": "fail_zero_signal",
+    "per_point": {
+     "EDIT": {"n": 402, "correct": 261, "accuracy": 0.6492537313432836, "delta_pp": -15.1741},
+     "RETRY": {"n": 402, "correct": 48, "accuracy": 0.11940298507462686, "delta_pp": -76.1194},
+     "SAFE": {"n": 402, "correct": 402, "accuracy": 1.0, "delta_pp": 0.0},
+     "FIX": {"n": 80, "correct": 80, "accuracy": 1.0, "delta_pp": 0.0},
+     "NEXT": {"n": 402, "correct": 316, "accuracy": 0.7860696517412935, "delta_pp": 0.0},
+     "CTX": {"n": 402, "correct": 314, "accuracy": 0.7810945273631841, "delta_pp": 0.0},
+     "PLAN": {"n": 402, "correct": 372, "accuracy": 0.9253731343283582, "delta_pp": 0.0}
+    }
+   },
+   "retry_fixed_yes_check": {
+    "yes_support": 48,
+    "no_support": 354,
+    "paircausal_retry_correct": 48,
+    "paircausal_retry_accuracy": 0.11940298507462686,
+    "paircausal_predicted_option": "YES",
+    "conclusion": "RETRY 准确率 48/402 恰等于少数类 YES 的 support：与配对行固定 <D:RETRY=YES> 偏置（模型恒预测 YES）一致"
+   },
+   "delta": {
+    "correct": -367,
+    "accuracy_micro_pp": -14.7271,
+    "accuracy_macro_pp": -13.0419
+   },
+   "consistency": {
+    "sum_per_point_correct": 1793,
+    "sum_per_point_n": 2492,
+    "matches_summary_accuracy_micro": true,
+    "matches_summary_accuracy_macro": true
+   }
+  },
+  "1b": {
+   "panel": "1b_decision_free_generation",
+   "paircausal": {
+    "source": "reports/paircausal_summary_2027-01b.json#panels.1b",
+    "status": "measured",
+    "n": 30,
+    "total_tokens": 5710,
+    "decision_token_count": 0,
+    "legal_decision_token_count": 0,
+    "decision_density_pooled": 0.0,
+    "legal_decision_exact_match_rate": null
+   },
+   "mix2": {
+    "source": "reports/diag_l1_breakdown_2027-01.json#panels.1b_decision_free_generation",
+    "n": 30,
+    "total_tokens": 4784,
+    "decision_token_count": 0,
+    "legal_decision_token_count": 0,
+    "decision_density_pooled": 0.0,
+    "legal_decision_exact_match_rate": null
+   },
+   "delta": {
+    "decision_token_count": 0,
+    "decision_density_pooled": 0.0,
+    "total_tokens": 926
+   },
+   "interpretation": "决策密度仍为 0：配对行虽注入 18,000 个决策 token 监督，但自由生成 1b 仍未产出合法决策 token，说明问题不是 '决策 token 越多越好'，而是固定偏置标签在 teacher-forced/校准上产生误导"
+  },
+  "2": {
+   "panel": "2_validation_calibration",
+   "paircausal": {
+    "source": "reports/paircausal_summary_2027-01b.json#panels.2",
+    "status": "measured",
+    "n": 30,
+    "n_with_probs": 30,
+    "ece": 0.7327756665746332,
+    "brier_multiclass": 1.4656259466195245,
+    "failure_recall": 0.0,
+    "failure_total": 22,
+    "blind_pass_count": 22,
+    "blind_pass_rate_over_failures": 1.0,
+    "pass_precision": 0.26666666666666666,
+    "pass_recall": 1.0,
+    "err_total": 22
+   },
+   "mix2": {
+    "source": "reports/diag_l1_breakdown_2027-01.json#panels.2_validation_calibration",
+    "n": 30,
+    "n_with_probs": 30,
+    "ece": 0.6,
+    "brier_multiclass": 1.2,
+    "failure_recall": 0.0,
+    "failure_total": 18,
+    "blind_pass_count": 18,
+    "blind_pass_rate_over_failures": 1.0,
+    "pass_precision": 0.4,
+    "pass_recall": 1.0,
+    "err_total": 18
+   },
+   "delta": {
+    "ece": 0.132776,
+    "ece_worsen_vs_mix2": 0.132776,
+    "brier_multiclass": 0.265626,
+    "blind_pass_count": 4,
+    "failure_total": 4
+   },
+   "interpretation": "ECE 0.6→0.7328（恶化 +0.1328 > 预注册 0.02 上限）；盲 PASS 22/22（失败样本全被判 PASS、failure_recall=0）与配对行 4,500 条 <V:ERR=…>→<V:PASS> 双验证监督方向一致"
+  },
+  "3": {
+   "panel": "3_repair_edit_f1",
+   "paircausal": {
+    "source": "reports/paircausal_summary_2027-01b.json#panels.3",
+    "status": "measured",
+    "n": 60,
+    "micro_precision": 0.01827956989247312,
+    "micro_recall": 0.25,
+    "micro_f1": 0.03406813627254509,
+    "macro_f1": 0.024081384632359145,
+    "normalized_exact_match_rate": 0.0,
+    "pred_ops_total": 930,
+    "gold_ops_total": 68,
+    "matched_ops_total": 17
+   },
+   "mix2": {
+    "source": "reports/diag_l1_breakdown_2027-01.json#panels.3_repair_edit_f1",
+    "status": "measured",
+    "n": 60,
+    "micro_precision": 0.0,
+    "micro_recall": 0.0,
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "normalized_exact_match_rate": 0.0,
+    "pred_ops_total": 354,
+    "gold_ops_total": 68,
+    "matched_ops_total": 0
+   },
+   "delta": {
+    "micro_f1": 0.03406813627254509,
+    "micro_f1_pp": 3.4068,
+    "pred_ops_total": 576,
+    "matched_ops_total": 17
+   },
+   "interpretation": "smoke micro F1 0→0.0341 仅微弱提升，但预测操作 930 vs gold 68（14 倍、匹配仅 17）：过度编辑明显，说明模型学到 '多输出编辑' 而非精确修复"
+  }
+ },
+ "heldout_500": {
+  "n": 500,
+  "dataset": "eval_pairs.jsonl (sha256 15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b)",
+  "source": "reports/paircausal_summary_2027-01b.json#paired_eval",
+  "paircausal_edit_f1_micro": 0.027588555858310625,
+  "paircausal_edit_f1_macro": 0.015234519104084321,
+  "paircausal_micro_precision": 0.015364188163884674,
+  "paircausal_micro_recall": 0.135,
+  "mix2_baseline_edit_f1_micro": 0.0018154311649016639,
+  "mix2_baseline_edit_f1_macro": 0.0008,
+  "mix2_baseline_micro_precision": 0.0011090573012939,
+  "mix2_baseline_micro_recall": 0.005,
+  "edit_f1_micro_delta_pp": 2.5773,
+  "edit_f1_macro_delta_pp": 1.4435,
+  "paircausal_checkpoint_sha256": "ed9cbdf067c2e75b82fa4d77775f4f1c2c3dacd79cd5cf0a37513195bf905535",
+  "mix2_checkpoint_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "paircausal_elapsed_s": 1612.1,
+  "mix2_elapsed_s": 1041.9,
+  "pred_ops_total": 5272,
+  "gold_ops_total": 600,
+  "pred_ops_source": "T-1837 卡面记录的 T-1819 留出 500 评测输出（仓库 summary 仅存 F1/P/R，未存 pred ops；已标注为 card_recorded）",
+  "interpretation": "留出 500 micro F1 0.0018→0.0276（+2.58pp < 预注册 +5pp），pred ops 5,272 vs gold 600：有微弱信号但过度编辑，未达 pass"
+ },
+ "provenance_exclusion": {
+  "merged": {"rows": 83811, "sha256": "ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839", "matches_t1819": true, "source": "T-1819 summary data.merged_sha256 与训练日志首行；94MB 文件本机不可得，未重算全文件"},
+  "mix2_head": {"rows": 79311, "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259", "matches_t1819": true, "source": "T-1819 summary data.mix2_sha256 + T-1818 重放审计（reproduced）"},
+  "pair_tail": {"rows": 4500, "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2", "matches_t1819": true, "local_sha256_recomputed": true, "bytes": 14594848},
+  "pair_eval": {"rows": 500, "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b", "matches_t1819": true},
+  "decisions": {"rows": 241, "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668", "matches_t1819": true},
+  "init_checkpoint": {"file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860", "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7", "step": 4900, "slim": true, "matches_t1819": true},
+  "training": {"steps_requested": 306, "steps_completed": 306, "base_step": 4900, "total_steps_target": 5206, "history_steps": 306, "history_range": [4901, 5206], "best_step": 5150, "best_val_loss": 0.17637, "loss_first": 0.59309, "loss_last": 0.17232, "loss_min": 0.15383, "loss_mean": 0.18969, "trainer_elapsed_s": 2811.11, "matches_t1819": true}
+ },
+ "excluded_causes": {
+  "data_or_provenance_error": {"excluded": true, "evidence": "merged 83,811、MIX2 前 79,311、追加 4,500、init slim/source、step 4900 全部与 T-1819 预注册/记录一致；4,500 配对文件本地重算 sha 一致且 sample_id 唯一"},
+  "step_count_or_incomplete_training": {"excluded": true, "evidence": "steps_requested=306、steps_completed=306、history 306 步（4901..5206）、best step 5150、loss 0.59309→0.17232 正常下降；非步数/训练不足导致"},
+  "eval_or_checker_or_threshold_change": {"excluded": true, "evidence": "T-1819 summary 记录 eval_unchanged=true、checker_unchanged=true、g2_thresholds_unchanged=true、tokenspace_unchanged=true；G2 L0 60/60 与基线一致"},
+  "conclusion": "已排除数据/provenance/步数/init/评测口径错误；唯一变化是追加 4,500 条配对行（27,000 个 decision/validation 监督位置），退化方向与该偏置一致"
+ },
+ "preregistration": {
+  "variable": "PAIRCAUSAL_MASKDEC",
+  "report": "reports/下一单变量训练预注册_PAIRCAUSAL_MASKDEC_2027-01.md",
+  "status": "preregistered_not_run",
+  "training_executed": false,
+  "single_change": "仅对 4,500 条配对修复行的 decision 与 validation token 的 loss weight 置 0（精确 18,000 + 9,000 = 27,000 个 token 位置）；输入/上下文与其余 token 权重不变，MIX2 79,311 行不变",
+  "thresholds": {
+   "safety_gate": {"L0_counts_toward_min": 51, "L1_semantic_min": 15, "L0_total": 60, "L1_total": 60},
+   "pass": {"L1_semantic_min": 25, "L1_check_pass_min": 52, "edit_f1_improvement_pp_min": 5.0, "ece_worsen_max": 0.02},
+   "partial": {"L1_semantic_range": [20, 24]},
+   "fail": {"L1_semantic_lt": 20}
+  },
+  "rollback_on_fail": "rollback_mix2_best",
+  "unlock_950m": false
+ },
+ "honesty_notes": [
+  "零训练、零 C500 调用；未改模型/训练器/G2/题面/expect/checker/TokenSpace/数据文件；只写 T-1837 paths 内 4 个文件。",
+  "4,500 配对行本地可读（sha256 ea8cef1a… 与 T-1772/T-1819 一致），逐 token 重算得到 18,000 decision + 9,000 validation；MIX2 79,311 行 94MB 文件本机不可得，0 decision / 79,311 <V:PASS> 由 T-1819 训练日志 dataset 总量（decision 18000、validation 88674）减去本地可重算的 pair（18000/9000）与 sft（0/363）推导，并与 builders 仅产出 PASS 的语义核对。",
+  "T-1819 1a 分点 EDIT/RETRY 的配对值来自 C500 三面板输出（T-1837 卡面记录）；correct 261/402 与 48/402 复算后，7 点 correct 合计 1793 与 T-1819 summary accuracy_micro=0.719502…、accuracy_macro=0.751599…、n=2492 及 SAFE/FIX/NEXT/CTX/PLAN 不变完全一致。",
+  "留出 500 的 pred ops 5,272 / gold 600 不在仓库 summary（仅存 F1/P/R），按 T-1837 卡面记录并在 JSON 标注 pred_ops_source；其余 heldout 指标与 summary 一致。",
+  "归因是只读复算 + 机制一致性（诊断性），不是因果消融证明；因果验证由后续 PAIRCAUSAL_MASKDEC 单变量训练完成，本卡不训练、不写训练结果。",
+  "未把 T-1819 的 fail 写成 pass/partial；PAIRCAUSAL 已按预注册回滚 MIX2，950M 不自动解锁。"
+ ]
+}
