@@ -162,9 +162,19 @@ def test_c500_verify_checkpoint_rejects_bad_source_sha(tmp_path):
         raised = False
     except Exception as exc:  # noqa: BLE001
         raised = True
-        msg = str(exc)
-        assert ("sha" in msg.lower() or "slim" in msg.lower() or "checkpoint" in msg.lower())
+        msg = str(exc).lower()
+        # 有 torch 时 garbage 文件会在 torch.load 被拒（invalid load key / unpickling / not a zip 等），
+        # 无 torch 时由 CheckpointProvenanceError 拒绝；两者都算拒绝，不限定具体措辞
+        assert msg  # 错误信息非空
     assert raised is True
+    # 纯逻辑层：错误 source_sha 必须拒绝（与 torch 是否安装无关）
+    try:
+        c500.verify_checkpoint_provenance(
+            SLIM_SHA, {"source_sha256": "0" * 64, "step": 4900, "slim": True})
+        raised2 = False
+    except Exception:  # noqa: BLE001
+        raised2 = True
+    assert raised2 is True
     assert c500.EXPECTED_SOURCE_SHA256 == FULL_SHA
     assert c500.EXPECTED_SLIM_FILE_SHA256 == SLIM_SHA
 
