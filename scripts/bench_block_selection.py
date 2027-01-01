@@ -38,6 +38,191 @@ if str(REPO / "src") not in sys.path:
 
 TASK_ID = "T-1775"
 SCHEMA_VERSION = 1
+#: 2027-01 质量门槛（T-1806）：在冻结 L1 探针前 N 题上的语义/检查通过数相对 dense 的最大下降。
+QUALITY_GATE_SEMANTIC_DROP_MAX = 1
+QUALITY_GATE_CHECK_PASS_DROP_MAX = 1
+
+
+def quality_gate_decision(per_budget: Sequence[Dict[str, Any]], *,
+                          semantic_drop_max: int = QUALITY_GATE_SEMANTIC_DROP_MAX,
+                          check_pass_drop_max: int = QUALITY_GATE_CHECK_PASS_DROP_MAX) -> Dict[str, Any]:
+    """按预设质量门槛给 readiness（go / no-go / not_ready）。
+
+    per_budget 每项：``budget``（"dense" 为基线）、``semantic_ok``、``check_pass``、
+    ``speedup_vs_dense``（可选，decode 或 prefill 加速比；>1 表示比 dense 快）。
+    规则：至少一个非 dense 预算同时满足「semantic_ok 下降 ≤ 1 题」「check_pass 下降 ≤ 1 题」
+    且「测到加速（speedup_vs_dense > 1.0）」才 go；都测了但无一满足 → no-go；
+    缺 dense 基线或缺预算测量 → not_ready。
+    """
+    dense = next((r for r in per_budget if r.get("budget") == "dense"), None)
+    sparse = [r for r in per_budget if r.get("budget") != "dense"]
+    if dense is None or not sparse:
+        return {"readiness": "not_ready", "reason": "缺 dense 基线或稀疏预算测量", "passing": []}
+    base_sem = dense.get("semantic_ok")
+    base_cp = dense.get("check_pass")
+    if base_sem is None or base_cp is None:
+        return {"readiness": "not_ready", "reason": "dense 基线缺 semantic_ok/check_pass", "passing": []}
+    passing: List[str] = []
+    details: List[Dict[str, Any]] = []
+    any_unmeasured = False
+    for r in sparse:
+        sem = r.get("semantic_ok")
+        cp = r.get("check_pass")
+        speed = r.get("speedup_vs_dense")
+        if sem is None or cp is None:
+            any_unmeasured = True
+            details.append({"budget": r.get("budget"), "measured": False})
+            continue
+        sem_drop = int(base_sem) - int(sem)
+        cp_drop = int(base_cp) - int(cp)
+        quality_ok = sem_drop <= int(semantic_drop_max) and cp_drop <= int(check_pass_drop_max)
+        speed_ok = bool(speed is not None and float(speed) > 1.0)
+        ok = quality_ok and speed_ok
+        details.append({"budget": r.get("budget"), "semantic_drop": sem_drop,
+                        "check_pass_drop": cp_drop, "quality_ok": quality_ok,
+                        "speedup_vs_dense": speed, "speed_ok": speed_ok, "ok": ok})
+        if ok:
+            passing.append(str(r.get("budget")))
+    if passing:
+        return {"readiness": "go", "reason": f"预算 {passing} 满足质量门槛且测到加速", "passing": passing,
+                "details": details}
+    if any_unmeasured and len(details) == sum(1 for d in details if not d.get("measured", True)):
+        return {"readiness": "not_ready", "reason": "稀疏预算未全部测到", "passing": [],
+                "details": details}
+    return {"readiness": "no-go", "reason": "无稀疏预算同时满足质量门槛与加速", "passing": [],
+            "details": details}
+
+
+def _checkpoint_provenance(path: str) -> Dict[str, Any]:
+    """T-1806：记录 checkpoint 文件 sha 与 slim provenance（只读，不加载权重）。"""
+    import hashlib
+    from collections.abc import Mapping as _Mapping
+
+    info: Dict[str, Any] = {"path": str(path), "file_bytes": None, "file_sha256": None,
+                            "source_sha256": None, "step": None, "best_val": None,
+                            "slim": None, "mode": None, "provenance": None}
+    p = Path(path)
+    if not p.is_file():
+        return info
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    info["file_bytes"] = p.stat().st_size
+    info["file_sha256"] = h.hexdigest()
+    full = "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7"
+    if info["file_sha256"] == full:
+        info.update(mode="full", provenance="full_sha_match", source_sha256=full,
+                    step=4900, slim=False)
+        return info
+    try:
+        import torch  # type: ignore
+        blob = torch.load(p, map_location="cpu", weights_only=False)
+        meta: Dict[str, Any] = {}
+        if isinstance(blob, _Mapping):
+            for src in (blob, blob.get("meta") if isinstance(blob.get("meta"), _Mapping) else {}):
+                if isinstance(src, _Mapping):
+                    for key in ("source_sha256", "step", "best_val", "slim"):
+                        if src.get(key) is not None and meta.get(key) is None:
+                            meta[key] = src.get(key)
+        del blob
+        info["source_sha256"] = meta.get("source_sha256")
+        info["step"] = meta.get("step")
+        info["best_val"] = meta.get("best_val")
+        info["slim"] = meta.get("slim")
+        if (meta.get("source_sha256") == full and meta.get("step") is not None
+                and int(meta.get("step")) == 4900 and meta.get("slim") is not False):
+            info.update(mode="slim", provenance="slim_source_sha_match", slim=True)
+    except Exception as exc:  # noqa: BLE001
+        info["provenance_error"] = f"{type(exc).__name__}: {exc}"
+    return info
+
+
+def run_quality_eval(args, dev: str,
+                     budgets: Sequence[Tuple[str, Optional[float]]]) -> Dict[str, Any]:
+    """T-1806：在真实 MIX2 checkpoint + GPU 上跑 MIX2 小样本质量评测（冻结 L1 前 N 题）。"""
+    import torch
+
+    from lightprism.plugins.block_selection import BlockSelectorConfig, resolve_block_selector
+
+    tasks_data = json.loads(Path(args.quality_tasks).read_text(encoding="utf-8"))
+    items = tasks_data["items"] if isinstance(tasks_data, dict) else tasks_data
+    tasks = [dict(t) for t in items[: int(args.quality_n)]]
+    # 与 T-1804/T-1768 同口径的 checker 和 G2 评测
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_diag_c500", REPO / "scripts" / "run_diag_c500.py")
+    rdc = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(rdc)
+    from lightprism.demo.eval_ladder import InProcChecker
+    from lightprism.demo.infer_demo import load_demo_generator
+
+    checker = InProcChecker(args.light_root, timeout=10.0) if args.light_root else None
+    if checker is None or not checker.available():
+        return {"status": "blocked", "readiness": "not_ready",
+                "reason": f"light checker 不可用（light_root={args.light_root!r}）"}
+    per_budget: List[Dict[str, Any]] = []
+    for label, budget in budgets:
+        sel = None
+        if budget is not None:
+            cfg = BlockSelectorConfig(
+                enabled=True, block_size=args.block_size, budget=float(budget),
+                local_blocks=args.local_blocks, dense_fallback_threshold=args.dense_fallback_threshold)
+            sel = resolve_block_selector(cfg)
+        gen = load_demo_generator(str(args.quality_ckpt), max_new_tokens=int(args.quality_budget_tokens),
+                                  device=dev, constrain_structure=True,
+                                  mask_empty_slots=True, force_structure=True,
+                                  max_blank_tokens=2, max_same_token_run=0)
+        gen.core.cfg.block_selection = sel
+        gen.core.block_selector = sel
+        if dev == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        res = rdc.eval_g2(gen, tasks, checker=checker,
+                          max_new_tokens=int(args.quality_budget_tokens), check_timeout_s=10.0,
+                          progress_every=10)
+        L1 = (res.get("summary") or {}).get("L1") or {}
+        entry = {
+            "budget": label,
+            "n": L1.get("n"),
+            "semantic_ok": L1.get("semantic_ok"),
+            "check_pass": L1.get("check_pass"),
+            "counts_toward": L1.get("counts_toward"),
+            "truncated": L1.get("truncated"),
+            "empty_code": L1.get("empty_code"),
+            "elapsed_s": res.get("elapsed_s"),
+            "peak_memory_mb": (round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
+                               if dev == "cuda" else None),
+        }
+        per_budget.append(entry)
+        del gen
+        if dev == "cuda":
+            torch.cuda.empty_cache()
+    dense = next((r for r in per_budget if r["budget"] == "dense"), None)
+    for r in per_budget:
+        if dense and dense.get("elapsed_s") and r.get("elapsed_s"):
+            r["speedup_vs_dense"] = round(float(dense["elapsed_s"]) / float(r["elapsed_s"]), 4)
+        else:
+            r["speedup_vs_dense"] = None
+    gate = quality_gate_decision(per_budget)
+    return {
+        "status": "measured",
+        "probe": f"data/eval/ladder/L1.json items[0:{int(args.quality_n)}] + InProcChecker(light src)",
+        "decode": {"max_new_tokens": int(args.quality_budget_tokens), "decoding": "greedy",
+                   "constrain_structure": True, "max_same_token_run": 0},
+        "checkpoint": str(args.quality_ckpt),
+        "checkpoint_provenance": _checkpoint_provenance(args.quality_ckpt),
+        "thresholds": {
+            "semantic_drop_max_questions": QUALITY_GATE_SEMANTIC_DROP_MAX,
+            "check_pass_drop_max_questions": QUALITY_GATE_CHECK_PASS_DROP_MAX,
+            "require_speedup_vs_dense": True,
+        },
+        "per_budget": per_budget,
+        "readiness": gate["readiness"],
+        "readiness_reason": gate["reason"],
+        "passing_budgets": gate["passing"],
+        "gate_details": gate.get("details", []),
+        "plugin_default_enabled": False,
+    }
 
 
 def _parse_csv(text: str) -> List[str]:
@@ -270,7 +455,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     ap.add_argument("--mode", default="all", choices=["all", "attention", "model"])
     ap.add_argument("--seq-lens", default="2048,4096")
-    ap.add_argument("--budgets", default="dense,0.5,0.25")
+    ap.add_argument("--budgets", nargs="+", default=["dense,0.5,0.25"],
+                    help="预算列表：可逗号分隔或空格分隔（如 --budgets 1.0 0.75 0.5 0.25）")
     ap.add_argument("--block-size", type=int, default=64)
     ap.add_argument("--local-blocks", type=int, default=1)
     ap.add_argument("--dense-fallback-threshold", type=int, default=128)
@@ -281,8 +467,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--model-layers", type=int, default=2)
     ap.add_argument("--model-heads", type=int, default=4)
     ap.add_argument("--model-vocab", type=int, default=256)
-    ap.add_argument("--out", default=str(REPO / "reports" / "prism_block_selection_bench_2026-12.json"))
-    ap.add_argument("--quality-ckpt", default="", help="可选：300M checkpoint 路径（本机无则 not_ready）")
+    ap.add_argument("--out", "--out-json", dest="out",
+                    default=str(REPO / "reports" / "prism_block_selection_bench_2026-12.json"))
+    ap.add_argument("--out-md", default="")
+    ap.add_argument("--quality-ckpt", "--checkpoint", dest="quality_ckpt", default="",
+                    help="可选：300M checkpoint 路径（本机无则 not_ready）")
+    ap.add_argument("--quality-tasks", default=str(REPO / "data" / "eval" / "ladder" / "L1.json"))
+    ap.add_argument("--quality-n", type=int, default=30)
+    ap.add_argument("--quality-budget-tokens", type=int, default=480)
+    ap.add_argument("--light-root", default="")
     args = ap.parse_args(argv)
 
     try:
@@ -298,7 +491,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("[错误] 指定了 cuda 但 torch.cuda.is_available()=False", file=sys.stderr)
         return 2
     seq_lens = [int(s) for s in _parse_csv(args.seq_lens)]
-    budgets = _budget_specs(args.budgets)
+    budget_text = ",".join(args.budgets) if isinstance(args.budgets, (list, tuple)) else str(args.budgets)
+    budgets = _budget_specs(budget_text)
 
     platform_info = {
         "device": dev,
@@ -321,8 +515,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         model_rows = bench_model(args, dev, seq_lens, budgets)
 
     ckpt = Path(args.quality_ckpt) if args.quality_ckpt else None
+    readiness = "not_ready"
+    readiness_reason = (
+        "质量门槛未验证：开启块选择不得让 L0 结构下降、L1 语义下降 ≤1 题；"
+        "本机无 GPU/300M checkpoint，未跑冻结 30 题探针，故标 not_ready。"
+    )
     if ckpt is not None and ckpt.is_file() and dev == "cuda":
-        quality = {"status": "pending", "reason": "checkpoint 与 GPU 就绪，但本脚本未内置探针评测；需 T-1770/T-1768 驱动"}
+        quality = run_quality_eval(args, dev, budgets)
+        readiness = str(quality.get("readiness") or "not_ready")
+        readiness_reason = str(quality.get("reason") or quality.get("readiness_reason") or "")
     else:
         reasons = []
         if dev != "cuda":
@@ -331,11 +532,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             reasons.append("无 300M checkpoint（MIX2 best）")
         reasons.append("冻结 30 题探针（T-1768：L1 前 30，480/贪心/约束开/守卫 0）质量评测未跑")
         quality = {
-            "status": "not_ready",
+            "status": "blocked" if (dev == "cuda" and (ckpt is None or not ckpt.is_file())) else "not_ready",
             "reason": "；".join(reasons),
             "probe": "T-1768 freeze: data/eval/ladder/L1.json items[0:30], "
                      "max_new_tokens=480, greedy, constrain_structure=True, max_same_token_run=0",
         }
+        if quality["status"] == "blocked":
+            readiness = "not_ready"
 
     result: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
@@ -362,22 +565,54 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "attention_bench": attention_rows,
         "model_bench": model_rows,
         "quality_eval": quality,
-        "readiness": "not_ready",
-        "readiness_reason": (
-            "质量门槛未验证：开启块选择不得让 L0 结构下降、L1 语义下降 ≤1 题；"
-            "本机无 GPU/300M checkpoint，未跑冻结 30 题探针，故标 not_ready。"
-        ),
+        "readiness": readiness,
+        "readiness_reason": readiness_reason,
         "notes": [
             "dense = 不传 block_selector（原实现路径）；0.5/0.25 = BlockSelectorConfig(enabled=True, budget=…)",
             "attention_bench 为单层 Attention 前向耗时（prefill 整段 + KV cache 后单步 decode），非整网生成",
             "peak_memory_mb 在 CPU 上为进程 PeakWorkingSetSize（Windows）/ru_maxrss（*nix）；CUDA 为 max_memory_allocated",
             "model_bench 的 ppl 为随机权重小模型在随机 token 序列上的 next-token 困惑度，只用于衡量选块前后输出分布偏移，不代表真实语言质量",
             "GPU（C500 CUDA）上应重跑本脚本并把 quality_eval 替换为真实 30 题探针 L0/L1 结果后再决定阶段二接入",
+            "块选择插件默认 enabled=False；本脚本任何测量都不改默认推理路径",
         ],
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if args.out_md:
+        md = Path(args.out_md)
+        lines = [
+            "# PRISM 块选择探测（2027-01，C500 真机）",
+            "",
+            f"- 生成时间：{result['generated_at']}；平台：{platform_info.get('system')} {platform_info.get('machine')} {dev} GPU={platform_info.get('gpu')}",
+            f"- readiness：**{readiness}**；原因：{readiness_reason}",
+            f"- checkpoint：`{args.quality_ckpt or '(未提供)'}`",
+            "",
+            "## attention 层基准（单层 dim/heads/seq）",
+            "",
+            "| seq_len | budget | prefill_ms | decode_ms | peak_memory_mb |",
+            "|---:|---|---:|---:|---:|",
+        ]
+        for r in attention_rows:
+            lines.append(f"| {r.get('seq_len')} | {r.get('budget')} | {r.get('prefill_ms')} | {r.get('decode_step_ms')} | {r.get('peak_memory_mb')} |")
+        lines += ["", "## 小配置整模型基准（随机权重代理）", "",
+                  "| seq_len | budget | prefill_ms | argmax_agreement | ppl_delta_pct |",
+                  "|---:|---|---:|---:|---:|"]
+        for r in model_rows:
+            lines.append(f"| {r.get('seq_len')} | {r.get('budget')} | {r.get('prefill_ms')} | {r.get('argmax_agreement_vs_dense')} | {r.get('ppl_delta_pct')} |")
+        lines += ["", "## 质量评测（冻结 L1 前 N 题，真实 MIX2 权重）", ""]
+        q = quality
+        if q.get("status") == "measured":
+            lines += ["| budget | n | semantic_ok | check_pass | elapsed_s | speedup_vs_dense |",
+                      "|---|---:|---:|---:|---:|---:|"]
+            for r in q["per_budget"]:
+                lines.append(f"| {r.get('budget')} | {r.get('n')} | {r.get('semantic_ok')} | {r.get('check_pass')} | {r.get('elapsed_s')} | {r.get('speedup_vs_dense')} |")
+            lines += ["", f"质量门槛：semantic_ok 下降 ≤ {QUALITY_GATE_SEMANTIC_DROP_MAX} 题、check_pass 下降 ≤ {QUALITY_GATE_CHECK_PASS_DROP_MAX} 题且测到加速；通过预算：{q.get('passing_budgets')}"]
+        else:
+            lines.append(f"状态：{q.get('status')}；{q.get('reason')}")
+        lines += ["", "> 插件默认关闭（enabled=False）；未修改模型默认行为/G2/题面/checker/TokenSpace。", ""]
+        md.parent.mkdir(parents=True, exist_ok=True)
+        md.write_text("\n".join(lines), encoding="utf-8")
     print(f"WROTE {out} ({out.stat().st_size} bytes); readiness={result['readiness']}")
     return 0
 

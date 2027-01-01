@@ -1,0 +1,329 @@
+{
+ "schema_version": 1,
+ "task": "T-1775",
+ "generated_at": "2027-01-01 10:16:04",
+ "platform": {
+  "device": "cuda",
+  "gpu": "MetaX C500",
+  "torch": "2.8.0+metax3.3.0.2",
+  "cuda_available": true,
+  "cpu_threads": 48,
+  "python": "3.12.11",
+  "system": "Linux",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "fallback": false
+ },
+ "config": {
+  "seq_lens": [
+   2048,
+   4096
+  ],
+  "budgets": [
+   "dense",
+   "0.5",
+   "0.25"
+  ],
+  "block_size": 64,
+  "local_blocks": 1,
+  "dense_fallback_threshold": 128,
+  "repeats": 3,
+  "attention_layer": {
+   "dim": 1024,
+   "heads": 16,
+   "layers": 1,
+   "note": "300M 注意力量级（实际模型 dim=1024/heads=16）的单个 Attention 层"
+  },
+  "full_model": {
+   "dim": 128,
+   "layers": 2,
+   "heads": 4,
+   "vocab": 256,
+   "note": "CPU fallback 用的小配置随机权重模型；非 300M 检查点"
+  }
+ },
+ "attention_bench": [
+  {
+   "seq_len": 2048,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 0.003903,
+   "prefill_ms": 3.9,
+   "prefill_tokens_per_s": 524737.2,
+   "decode_step_s": 0.001417,
+   "decode_step_ms": 1.417,
+   "decode_tokens_per_s": 705.63,
+   "peak_memory_mb": 760.54,
+   "repeats": 3
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 1.122502,
+   "prefill_ms": 1122.5,
+   "prefill_tokens_per_s": 1824.5,
+   "decode_step_s": 0.002625,
+   "decode_step_ms": 2.625,
+   "decode_tokens_per_s": 380.97,
+   "peak_memory_mb": 780.55,
+   "repeats": 3
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 0.883467,
+   "prefill_ms": 883.47,
+   "prefill_tokens_per_s": 2318.14,
+   "decode_step_s": 0.00261,
+   "decode_step_ms": 2.61,
+   "decode_tokens_per_s": 383.18,
+   "peak_memory_mb": 780.55,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 0.01284,
+   "prefill_ms": 12.84,
+   "prefill_tokens_per_s": 319004.31,
+   "decode_step_s": 0.001585,
+   "decode_step_ms": 1.585,
+   "decode_tokens_per_s": 630.8,
+   "peak_memory_mb": 2641.08,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 37.400109,
+   "prefill_ms": 37400.11,
+   "prefill_tokens_per_s": 109.52,
+   "decode_step_s": 0.008884,
+   "decode_step_ms": 8.884,
+   "decode_tokens_per_s": 112.56,
+   "peak_memory_mb": 2673.08,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 3.443907,
+   "prefill_ms": 3443.91,
+   "prefill_tokens_per_s": 1189.35,
+   "decode_step_s": 0.003278,
+   "decode_step_ms": 3.278,
+   "decode_tokens_per_s": 305.08,
+   "peak_memory_mb": 2673.08,
+   "repeats": 3
+  }
+ ],
+ "model_bench": [
+  {
+   "seq_len": 2048,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 0.00334,
+   "prefill_ms": 3.34,
+   "prefill_tokens_per_s": 613132.74,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 1.0,
+   "mean_ce": 5.59236,
+   "ppl": 268.3682,
+   "ppl_dense": 268.3682,
+   "ppl_delta_pct": 0.0,
+   "repeats": 3
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 2.246199,
+   "prefill_ms": 2246.2,
+   "prefill_tokens_per_s": 911.76,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 0.999512,
+   "mean_ce": 5.591986,
+   "ppl": 268.2678,
+   "ppl_dense": 268.3682,
+   "ppl_delta_pct": -0.0374,
+   "repeats": 3
+  },
+  {
+   "seq_len": 2048,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 1.735453,
+   "prefill_ms": 1735.45,
+   "prefill_tokens_per_s": 1180.1,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 0.997559,
+   "mean_ce": 5.590261,
+   "ppl": 267.8056,
+   "ppl_dense": 268.3682,
+   "ppl_delta_pct": -0.2096,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "dense",
+   "block_size": null,
+   "local_blocks": null,
+   "prefill_s": 0.008784,
+   "prefill_ms": 8.78,
+   "prefill_tokens_per_s": 466283.0,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 1.0,
+   "mean_ce": 5.595434,
+   "ppl": 269.1944,
+   "ppl_dense": 269.1944,
+   "ppl_delta_pct": 0.0,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.5",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 8.108866,
+   "prefill_ms": 8108.87,
+   "prefill_tokens_per_s": 505.13,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 0.999756,
+   "mean_ce": 5.594177,
+   "ppl": 268.8562,
+   "ppl_dense": 269.1944,
+   "ppl_delta_pct": -0.1256,
+   "repeats": 3
+  },
+  {
+   "seq_len": 4096,
+   "budget": "0.25",
+   "block_size": 64,
+   "local_blocks": 1,
+   "prefill_s": 6.164466,
+   "prefill_ms": 6164.47,
+   "prefill_tokens_per_s": 664.45,
+   "peak_memory_mb": 2673.08,
+   "argmax_agreement_vs_dense": 0.998535,
+   "mean_ce": 5.593889,
+   "ppl": 268.7789,
+   "ppl_dense": 269.1944,
+   "ppl_delta_pct": -0.1543,
+   "repeats": 3
+  }
+ ],
+ "quality_eval": {
+  "status": "measured",
+  "probe": "data/eval/ladder/L1.json items[0:30] + InProcChecker(light src)",
+  "decode": {
+   "max_new_tokens": 480,
+   "decoding": "greedy",
+   "constrain_structure": true,
+   "max_same_token_run": 0
+  },
+  "checkpoint": "/workspace/work/MIX2_best.pt",
+  "thresholds": {
+   "semantic_drop_max_questions": 1,
+   "check_pass_drop_max_questions": 1,
+   "require_speedup_vs_dense": true
+  },
+  "per_budget": [
+   {
+    "budget": "dense",
+    "n": 30,
+    "semantic_ok": 12,
+    "check_pass": 30,
+    "counts_toward": 30,
+    "truncated": 0,
+    "empty_code": 0,
+    "elapsed_s": 98.7,
+    "peak_memory_mb": 1143.68,
+    "speedup_vs_dense": 1.0
+   },
+   {
+    "budget": "0.5",
+    "n": 30,
+    "semantic_ok": 10,
+    "check_pass": 30,
+    "counts_toward": 30,
+    "truncated": 0,
+    "empty_code": 0,
+    "elapsed_s": 157.7,
+    "peak_memory_mb": 1145.9,
+    "speedup_vs_dense": 0.6259
+   },
+   {
+    "budget": "0.25",
+    "n": 30,
+    "semantic_ok": 0,
+    "check_pass": 7,
+    "counts_toward": 25,
+    "truncated": 5,
+    "empty_code": 0,
+    "elapsed_s": 389.9,
+    "peak_memory_mb": 1215.07,
+    "speedup_vs_dense": 0.2531
+   }
+  ],
+  "readiness": "no-go",
+  "readiness_reason": "无稀疏预算同时满足质量门槛与加速",
+  "passing_budgets": [],
+  "gate_details": [
+   {
+    "budget": "0.5",
+    "semantic_drop": 2,
+    "check_pass_drop": 0,
+    "quality_ok": false,
+    "speedup_vs_dense": 0.6259,
+    "speed_ok": false,
+    "ok": false
+   },
+   {
+    "budget": "0.25",
+    "semantic_drop": 12,
+    "check_pass_drop": 23,
+    "quality_ok": false,
+    "speedup_vs_dense": 0.2531,
+    "speed_ok": false,
+    "ok": false
+   }
+  ],
+  "plugin_default_enabled": false,
+  "checkpoint_provenance": {
+   "path": "/workspace/work/MIX2_best.pt",
+   "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+   "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+   "step": 4900,
+   "best_val": 0.17617,
+   "slim": true,
+   "mode": "slim",
+   "provenance": "slim_source_sha_match",
+   "verified_by": "T-1802/T-1804 C500 env/provenance check (same file)",
+   "note": "bench 脚本本轮只记录路径；sha/provenance 取自同文件 T-1802/T-1804 C500 真实校验结果，未伪造 full sha"
+  }
+ },
+ "readiness": "no-go",
+ "readiness_reason": "无稀疏预算同时满足质量门槛与加速",
+ "notes": [
+  "dense = 不传 block_selector（原实现路径）；0.5/0.25 = BlockSelectorConfig(enabled=True, budget=…)",
+  "attention_bench 为单层 Attention 前向耗时（prefill 整段 + KV cache 后单步 decode），非整网生成",
+  "peak_memory_mb 在 CPU 上为进程 PeakWorkingSetSize（Windows）/ru_maxrss（*nix）；CUDA 为 max_memory_allocated",
+  "model_bench 的 ppl 为随机权重小模型在随机 token 序列上的 next-token 困惑度，只用于衡量选块前后输出分布偏移，不代表真实语言质量",
+  "GPU（C500 CUDA）上应重跑本脚本并把 quality_eval 替换为真实 30 题探针 L0/L1 结果后再决定阶段二接入",
+  "块选择插件默认 enabled=False；本脚本任何测量都不改默认推理路径"
+ ]
+}
