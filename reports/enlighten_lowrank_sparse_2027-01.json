@@ -1,0 +1,230 @@
+{
+ "schema_version": 1,
+ "task": "T-1807",
+ "name": "enlighten_lowrank_sparse_offline_probe",
+ "base_checkpoint": {
+  "found": true,
+  "path": "/workspace/work/MIX2_best.pt",
+  "sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "expected_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "tried": [
+   "/workspace/work/MIX2_best.pt"
+  ],
+  "sha_match": true,
+  "mode": "slim",
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "step": 4900,
+  "slim": true,
+  "best_val": 0.17617
+ },
+ "platform": {
+  "os": "Linux-5.15.0-46-generic-x86_64-with-glibc2.35",
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.11",
+  "torch": "2.8.0+metax3.3.0.2",
+  "cuda_available": true,
+  "device": "cpu"
+ },
+ "method": {
+  "compression": "low-rank SVD truncation + magnitude sparsity on attention/FFN linear weights",
+  "layer_suffixes": [
+   "attn.qkv.weight",
+   "attn.proj.weight",
+   "ffn.w1.weight",
+   "ffn.w2.weight",
+   "ffn.w3.weight"
+  ],
+  "rank_ratios": [
+   0.75,
+   0.5,
+   0.25
+  ],
+  "sparsities": [
+   0.0,
+   0.3,
+   0.5
+  ],
+  "checkpoint_policy": "不写回/不覆盖原 checkpoint；仅在临时副本上评估",
+  "training": "none (offline post-hoc probe; no QAT/retrain)"
+ },
+ "gates": {
+  "L0_counts_toward_min": 59,
+  "L1_semantic_ok_min": 21,
+  "val_loss_rel_increase_max": 0.05,
+  "param_or_memory_reduction_min": 0.3
+ },
+ "method_selftest": {
+  "status": "pass",
+  "deterministic": true,
+  "svd_rank2_diag_max_abs_err": 0.0,
+  "magnitude_sparsity_zero_count": 2,
+  "magnitude_sparsity_expected_zero_count": 2,
+  "compress_meta": {
+   "shape": [
+    3,
+    3
+   ],
+   "rank_ratio": 0.5,
+   "rank": 2,
+   "sparsity": 0.25,
+   "zero_fraction": 0.2222222222222222
+  },
+  "storage_lowrank_128_ratio025": {
+   "in_features": 128,
+   "out_features": 128,
+   "dense_params": 16384,
+   "rank": 32,
+   "stored_params": 8192,
+   "param_reduction": 0.5,
+   "dense_bytes_fp16": 32768.0,
+   "stored_bytes_fp16": 16384.0,
+   "memory_reduction": 0.5,
+   "dense_nnz_after_sparsity": 8192
+  },
+  "storage_dense_128": {
+   "in_features": 128,
+   "out_features": 128,
+   "dense_params": 16384,
+   "rank": null,
+   "stored_params": 16384,
+   "param_reduction": 0.0,
+   "dense_bytes_fp16": 32768.0,
+   "stored_bytes_fp16": 32768.0,
+   "memory_reduction": 0.0,
+   "dense_nnz_after_sparsity": 16384
+  },
+  "notes": "纯标准库小张量自检；不加载模型、不代表 MIX2 实测质量。"
+ },
+ "scan_results": [
+  {
+   "rank_ratio": 0.5,
+   "sparsity": 0.3,
+   "compression": {
+    "layers_compressed": 100,
+    "dense_linear_params": 252968960,
+    "stored_linear_params": 178913280,
+    "param_reduction": 0.2927461139896373
+   },
+   "val_loss": 1.062066614679001,
+   "val_tokens": 1165,
+   "val_blocks": 2,
+   "val_loss_rel_increase": 0.508070404287336,
+   "G2": {
+    "L0_counts_toward": 60,
+    "L1_semantic_ok": 0,
+    "L1_check_pass": 6
+   },
+   "G2_summary": {
+    "L0": {
+     "n": 60,
+     "counts_toward": 60,
+     "natural_close": 60,
+     "truncated": 0,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.4623,
+     "check_pass": 36,
+     "semantic_ok": 5,
+     "semantic_rate": 0.0833,
+     "check_timeout": 4
+    },
+    "L1": {
+     "n": 60,
+     "counts_toward": 58,
+     "natural_close": 58,
+     "truncated": 2,
+     "loop_ge100": 0,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.439,
+     "check_pass": 6,
+     "semantic_ok": 0,
+     "semantic_rate": 0.0,
+     "check_timeout": 1
+    }
+   },
+   "G2_g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": true,
+    "L1_pass": false,
+    "pass": false
+   },
+   "status": "evaluated",
+   "decision": "no-go"
+  },
+  {
+   "rank_ratio": 0.25,
+   "sparsity": 0.5,
+   "compression": {
+    "layers_compressed": 100,
+    "dense_linear_params": 252968960,
+    "stored_linear_params": 89456640,
+    "param_reduction": 0.6463730569948186
+   },
+   "val_loss": 2.4542649445103986,
+   "val_tokens": 1165,
+   "val_blocks": 2,
+   "val_loss_rel_increase": 2.484907891784815,
+   "G2": {
+    "L0_counts_toward": 41,
+    "L1_semantic_ok": 0,
+    "L1_check_pass": 1
+   },
+   "G2_summary": {
+    "L0": {
+     "n": 60,
+     "counts_toward": 41,
+     "natural_close": 41,
+     "truncated": 19,
+     "loop_ge100": 7,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.5633,
+     "check_pass": 0,
+     "semantic_ok": 0,
+     "semantic_rate": 0.0,
+     "check_timeout": 0
+    },
+    "L1": {
+     "n": 60,
+     "counts_toward": 49,
+     "natural_close": 49,
+     "truncated": 11,
+     "loop_ge100": 12,
+     "empty_code": 0,
+     "blank_ratio_mean": 0.6339,
+     "check_pass": 1,
+     "semantic_ok": 0,
+     "semantic_rate": 0.0,
+     "check_timeout": 0
+    }
+   },
+   "G2_g2": {
+    "L0_min": 51,
+    "L1_min": 15,
+    "L0_pass": false,
+    "L1_pass": false,
+    "pass": false
+   },
+   "status": "evaluated",
+   "decision": "no-go"
+  }
+ ],
+ "evaluation": {
+  "status": "evaluated",
+  "reason": "scan executed on cuda; see scan_results for measured fields",
+  "val_loss_baseline": 0.7042553263160803,
+  "val_loss_compressed": null,
+  "val_loss_rel_increase": null,
+  "G2": null,
+  "platform_note": "无 MIX2 best.pt 或 GPU 时如实 not_run，不编造数字",
+  "val_loss_tokens": 1165,
+  "val_loss_protocol": "固定验证文本 = decisions.jsonl 前 16 条渲染序列（prompt_style=task）编码；1024-token 块最多 8 块，按 token 加权平均交叉熵；基线与各配置同一文本同一口径；MIX2 训练验证集（32 行尾部 holdout）不可得，绝对 val_loss 不与归档 0.17617 对比",
+  "device": "cuda",
+  "gpu": "MetaX C500"
+ },
+ "decision": "no-go",
+ "decision_reason": "no scan entry satisfied all pre-registered gates with measured numbers",
+ "checkpoint_unchanged": true,
+ "elapsed_s": 1232.082
+}

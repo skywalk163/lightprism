@@ -39,7 +39,7 @@ import platform
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 REPO = Path(__file__).resolve().parents[1]
 TASK = "T-1776"
@@ -353,6 +353,22 @@ def _scan_state_dict(torch: Any, state_dict: Dict[str, Any], *,
     }
 
 
+def _slim_meta_matches(actual: str, meta: Optional[Mapping[str, Any]]) -> bool:
+    """slim weights-only provenance：source_sha256=f0ac… 且 step=4900（slim 标志若存在须为真）。"""
+    if not meta:
+        return False
+    if meta.get("source_sha256") != EXPECTED_CKPT_SHA256:
+        return False
+    try:
+        if int(meta.get("step")) != 4900:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if meta.get("slim") is not None and not bool(meta.get("slim")):
+        return False
+    return True
+
+
 def _lookup_checkpoint(arg_path: Optional[str]) -> Dict[str, Any]:
     candidates: List[str] = []
     if arg_path:
@@ -371,9 +387,31 @@ def _lookup_checkpoint(arg_path: Optional[str]) -> Dict[str, Any]:
         p = Path(cand)
         if p.is_file():
             actual = _sha256_file(p)
-            return {"found": True, "path": str(p), "sha256": actual,
-                    "expected_sha256": EXPECTED_CKPT_SHA256,
-                    "sha_match": actual == EXPECTED_CKPT_SHA256, "tried": tried}
+            base = {"found": True, "path": str(p), "sha256": actual,
+                    "expected_sha256": EXPECTED_CKPT_SHA256, "tried": tried}
+            if actual == EXPECTED_CKPT_SHA256:
+                base.update(sha_match=True, mode="full", source_sha256=actual, step=4900, slim=False)
+                return base
+            meta: Dict[str, Any] = {}
+            try:
+                import torch  # type: ignore
+                blob = torch.load(p, map_location="cpu", weights_only=False)
+                for src in (blob, blob.get("meta") if isinstance(blob, Mapping) else {}):
+                    if isinstance(src, Mapping):
+                        for key in ("source_sha256", "step", "best_val", "slim"):
+                            if src.get(key) is not None and meta.get(key) is None:
+                                meta[key] = src.get(key)
+                del blob
+            except Exception as exc:  # noqa: BLE001
+                base["meta_error"] = f"{type(exc).__name__}: {exc}"
+            ok = _slim_meta_matches(actual, meta)
+            base.update(
+                sha_match=bool(ok), mode="slim" if ok else "unknown",
+                source_sha256=meta.get("source_sha256"),
+                step=(int(meta["step"]) if meta.get("step") is not None else None),
+                slim=meta.get("slim"), best_val=meta.get("best_val"),
+            )
+            return base
     return {"found": False, "path": None, "sha256": None,
             "expected_sha256": EXPECTED_CKPT_SHA256, "sha_match": False,
             "tried": tried}
@@ -429,15 +467,186 @@ def _evaluate_compressed(ckpt_path: str, state_dict: Dict[str, Any], torch: Any,
     return out
 
 
+DEFAULT_GPU_GRID = "0.5:0.0,0.5:0.3,0.5:0.5,0.25:0.3,0.25:0.5"
+
+
+def parse_grid(text: Optional[str]) -> List[Tuple[float, float]]:
+    """解析 ``rank:sparsity,rank:sparsity`` 网格。"""
+    out: List[Tuple[float, float]] = []
+    for tok in str(text or DEFAULT_GPU_GRID).split(","):
+        tok = tok.strip()
+        if not tok:
+            continue
+        r, s = tok.split(":")
+        out.append((float(r), float(s)))
+    return out
+
+
+def build_val_text(decisions_path: str | Path, limit: int = 16) -> str:
+    """用 T-1804 同口径运行时决策序列拼一段固定验证文本（MIX2 训练验证集不可得时的同口径代理）。
+
+    仅作「同一口径下」相对基线比较；绝对 val_loss 不与 MIX2 归档 0.17617 直接对比。
+    """
+    from lightprism.demo.train_demo import render_decision_sequence
+
+    lines: List[str] = []
+    p = Path(decisions_path)
+    if not p.is_file():
+        return ""
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not rec.get("decision_tokens"):
+            continue
+        try:
+            lines.append(render_decision_sequence(rec, prompt_style="task"))
+        except Exception:  # noqa: BLE001
+            continue
+        if len(lines) >= limit:
+            break
+    return "\n".join(lines)
+
+
+def _val_loss_blocks(gen: Any, ids: Sequence[int], *, block_size: int = 1024,
+                     max_blocks: int = 8) -> Tuple[Optional[float], int, int]:
+    import torch
+
+    model = gen.core.model
+    device = next(model.parameters()).device
+    tot = 0.0
+    ntok = 0
+    nb = 0
+    for i in range(0, max(len(ids) - 1, 0), block_size):
+        if nb >= max_blocks:
+            break
+        seg = list(ids[i:i + block_size + 1])
+        if len(seg) < 2:
+            break
+        x = torch.tensor([seg[:-1]], dtype=torch.long, device=device)
+        y = torch.tensor([seg[1:]], dtype=torch.long, device=device)
+        with torch.no_grad():
+            _, loss = model(x, targets=y)
+        n = len(seg) - 1
+        tot += float(loss.item()) * n
+        ntok += n
+        nb += 1
+    return (tot / ntok if ntok else None), ntok, nb
+
+
+def _load_g2_tasks(ladder_dir: str | Path) -> List[Dict[str, Any]]:
+    tasks: List[Dict[str, Any]] = []
+    for fname in ("L0.json", "L1.json"):
+        data = json.loads((Path(ladder_dir) / fname).read_text(encoding="utf-8"))
+        items = data["items"] if isinstance(data, dict) else data
+        tasks.extend(items)
+    return tasks
+
+
+def _evaluate_state_on_device(torch: Any, ckpt_path: str, blob: Dict[str, Any],
+                              state_dict: Dict[str, Any], *, val_ids: Optional[Sequence[int]],
+                              run_g2: bool, light_root: str, ladder_dir: str,
+                              device: str, g2_max_new_tokens: int = 480) -> Dict[str, Any]:
+    """在临时副本 checkpoint 上评估（GPU/CPU）；绝不写回原 checkpoint。"""
+    import tempfile
+    import importlib.util
+
+    out: Dict[str, Any] = {
+        "val_loss": None, "val_tokens": None, "val_blocks": None,
+        "G2": {"L0_counts_toward": None, "L1_semantic_ok": None, "L1_check_pass": None},
+        "status": "not_run",
+    }
+    blob2 = dict(blob)
+    blob2["model"] = state_dict
+    with tempfile.TemporaryDirectory(prefix="lp_lowrank_") as td:
+        tmp = Path(td) / "compressed.pt"
+        torch.save(blob2, tmp)
+        from lightprism.demo.infer_demo import load_demo_generator
+
+        gen = load_demo_generator(tmp, max_new_tokens=8, device=device)
+        if val_ids is not None and len(val_ids) >= 2:
+            vloss, ntok, nb = _val_loss_blocks(gen, val_ids)
+            out.update(val_loss=vloss, val_tokens=ntok, val_blocks=nb, status="val_loss")
+        del gen
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        if run_g2 and light_root:
+            spec = importlib.util.spec_from_file_location("run_diag_c500", REPO / "scripts" / "run_diag_c500.py")
+            rdc = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(rdc)
+            from lightprism.demo.eval_ladder import InProcChecker
+
+            checker = InProcChecker(light_root, timeout=10.0)
+            if not checker.available():
+                raise RuntimeError(f"checker unavailable: {getattr(checker, '_error', '')}")
+            gen = load_demo_generator(tmp, max_new_tokens=g2_max_new_tokens, device=device,
+                                      constrain_structure=True, mask_empty_slots=True,
+                                      force_structure=True, max_blank_tokens=2,
+                                      max_same_token_run=0)
+            res = rdc.eval_g2(gen, _load_g2_tasks(ladder_dir), checker=checker,
+                              max_new_tokens=g2_max_new_tokens)
+            s = res.get("summary") or {}
+            out["G2"] = {
+                "L0_counts_toward": (s.get("L0") or {}).get("counts_toward"),
+                "L1_semantic_ok": (s.get("L1") or {}).get("semantic_ok"),
+                "L1_check_pass": (s.get("L1") or {}).get("check_pass"),
+            }
+            out["G2_summary"] = s
+            out["G2_g2"] = res.get("g2")
+            out["status"] = "evaluated"
+            del gen
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+    return out
+
+
+def render_probe_markdown(res: Mapping[str, Any]) -> str:
+    ck = res.get("base_checkpoint") or {}
+    lines = [
+        "# ENLighten 低秩+稀疏压缩探测（T-1807，2027-01，C500 真机）",
+        "",
+        f"- 结论：**{res.get('decision')}**（{res.get('decision_reason')}）",
+        f"- checkpoint：mode={ck.get('mode')} file_sha256 `{ck.get('sha256')}` source_sha256 `{ck.get('source_sha256')}` step={ck.get('step')} sha_match={ck.get('sha_match')}",
+        f"- 平台：{json.dumps(res.get('platform', {}), ensure_ascii=False)}",
+        f"- 门槛：{json.dumps(res.get('gates', {}), ensure_ascii=False)}",
+        f"- 原 checkpoint 未被写回：{res.get('checkpoint_unchanged')}",
+        "",
+        "## 扫描配置与指标",
+        "",
+    ]
+    ev = res.get("evaluation") or {}
+    lines.append(f"- val_loss 口径：{ev.get('val_loss_protocol', '')}")
+    lines.append(f"- 基线 val_loss={ev.get('val_loss_baseline')} val_tokens={ev.get('val_loss_tokens')}")
+    lines += ["", "| rank_ratio | sparsity | 参数降幅 | val_loss | val_rel_increase | L0 | L1 sem | L1 check_pass | decision |",
+              "|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for e in res.get("scan_results", []):
+        if e.get("error"):
+            lines.append(f"| {e.get('rank_ratio')} | {e.get('sparsity')} | - | - | - | - | - | - | error:{e.get('error')[:40]} |")
+            continue
+        g = e.get("G2") or {}
+        lines.append(
+            f"| {e.get('rank_ratio')} | {e.get('sparsity')} | {e['compression'].get('param_reduction'):.4f} | {e.get('val_loss')} | {e.get('val_loss_rel_increase')} | {g.get('L0_counts_toward')} | {g.get('L1_semantic_ok')} | {g.get('L1_check_pass')} | {e.get('decision')} |")
+    lines += ["", "> 不重写模型/训练器、不覆盖原权重（仅临时副本评估）、不改 G2/题面/checker/TokenSpace。", ""]
+    return "\n".join(lines)
+
+
 def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
               val_text: Optional[str] = None, run_g2: bool = False,
-              selftest_only: bool = False) -> Dict[str, Any]:
+              selftest_only: bool = False, device: str = "auto",
+              light_root: str = "", ladder_dir: Optional[str] = None,
+              decisions_path: Optional[str] = None, grid: Optional[str] = DEFAULT_GPU_GRID,
+              out_md: Optional[str] = None, g2_max_new_tokens: int = 480,
+              task_id: str = TASK) -> Dict[str, Any]:
     st = selftest()
     ckpt = _lookup_checkpoint(None if selftest_only else ckpt_arg)
     plat = _base_platform()
     result: Dict[str, Any] = {
         "schema_version": 1,
-        "task": TASK,
+        "task": task_id,
         "name": "enlighten_lowrank_sparse_offline_probe",
         "base_checkpoint": ckpt,
         "platform": plat,
@@ -498,57 +707,97 @@ def run_probe(*, ckpt_arg: Optional[str] = None, out_path: Optional[str] = None,
     blob = torch.load(ckpt["path"], map_location="cpu", weights_only=False)
     sd = blob["model"]
     t0 = time.time()
-    baseline_eval = _evaluate_compressed(ckpt["path"], dict(sd), torch,
-                                          val_text=val_text, run_g2=False)
-    base_vloss = baseline_eval.get("val_loss")
+    dev = device
+    if dev == "auto":
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+    if dev == "cuda" and not torch.cuda.is_available():
+        result["evaluation"]["reason"] = "指定 device=cuda 但 torch.cuda.is_available()=False"
+        result["decision_reason"] = "cuda unavailable; no candidate measured"
+        if out_path:
+            Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return result
+    # 验证文本：优先 --val-text；否则用 decisions.jsonl 渲染的同口径固定文本（MIX2 训练验证集不可得）
+    vtext = val_text or build_val_text(decisions_path or (REPO / "data" / "runtime" / "decisions.jsonl"))
+    val_ids: Optional[List[int]] = None
+    if vtext:
+        layout = blob.get("tokenizer_layout") or {}
+        base_vocab = layout.get("base_vocab") or []
+        if base_vocab:
+            from lightprism.demo.train_demo import DemoVocab
+            vocab = DemoVocab({"tokens": base_vocab, "control_layout": layout["layout"]})
+            val_ids = vocab.encode(vtext)
+    ladder = ladder_dir or str(REPO / "data" / "eval" / "ladder")
+    base_eval = _evaluate_state_on_device(torch, ckpt["path"], blob, dict(sd), val_ids=val_ids,
+                                          run_g2=False, light_root=light_root, ladder_dir=ladder,
+                                          device=dev, g2_max_new_tokens=g2_max_new_tokens)
+    base_vloss = base_eval.get("val_loss")
     any_go = False
-    for rank_ratio in SCAN_RANK_RATIOS:
-        for sparsity in SCAN_SPARSITIES:
-            if rank_ratio == 1.0 and sparsity == 0.0:
-                continue
-            try:
-                comp_sd, info = _scan_state_dict(torch, sd, rank_ratio=rank_ratio,
-                                                   sparsity=sparsity)
-                ev = _evaluate_compressed(ckpt["path"], comp_sd, torch,
-                                           val_text=val_text, run_g2=run_g2)
-            except Exception as exc:
-                result["scan_results"].append({
-                    "rank_ratio": rank_ratio, "sparsity": sparsity,
-                    "error": f"{type(exc).__name__}: {exc}", "decision": "no-go",
-                })
-                continue
-            val_rel = None
-            if base_vloss and ev.get("val_loss") is not None:
-                val_rel = (ev["val_loss"] - base_vloss) / base_vloss
-            ent = {
+    for rank_ratio, sparsity in parse_grid(grid):
+        try:
+            comp_sd, info = _scan_state_dict(torch, sd, rank_ratio=rank_ratio, sparsity=sparsity)
+            ev = _evaluate_state_on_device(torch, ckpt["path"], blob, comp_sd, val_ids=val_ids,
+                                           run_g2=run_g2, light_root=light_root, ladder_dir=ladder,
+                                           device=dev, g2_max_new_tokens=g2_max_new_tokens)
+        except Exception as exc:  # noqa: BLE001
+            result["scan_results"].append({
                 "rank_ratio": rank_ratio, "sparsity": sparsity,
-                "compression": info,
-                "val_loss": ev.get("val_loss"),
-                "val_loss_rel_increase": val_rel,
-                "val_tokens": ev.get("val_tokens"),
-                "G2": ev.get("G2"),
-                "note": "G2 需在 C500 上用全量驱动补测（本脚本不伪造）",
-            }
-            ent["decision"] = decide_entry(
-                L0=ent["G2"].get("L0_counts_toward"),
-                L1=ent["G2"].get("L1_semantic_ok"),
-                val_rel=val_rel,
-                reduction=info.get("param_reduction"),
-            )
-            if ent["decision"] == "go":
-                any_go = True
-            result["scan_results"].append(ent)
-    result["evaluation"]["status"] = "partial_run" if any_go else "evaluated_no_go"
-    result["evaluation"]["reason"] = "scan executed locally; see scan_results for measured fields"
+                "error": f"{type(exc).__name__}: {exc}", "decision": "no-go",
+            })
+            continue
+        val_rel = None
+        if base_vloss and ev.get("val_loss") is not None:
+            val_rel = (ev["val_loss"] - base_vloss) / base_vloss
+        ent = {
+            "rank_ratio": rank_ratio, "sparsity": sparsity,
+            "compression": info,
+            "val_loss": ev.get("val_loss"),
+            "val_tokens": ev.get("val_tokens"),
+            "val_blocks": ev.get("val_blocks"),
+            "val_loss_rel_increase": val_rel,
+            "G2": ev.get("G2"),
+            "G2_summary": ev.get("G2_summary"),
+            "G2_g2": ev.get("G2_g2"),
+            "status": ev.get("status"),
+        }
+        ent["decision"] = decide_entry(
+            L0=ent["G2"].get("L0_counts_toward"),
+            L1=ent["G2"].get("L1_semantic_ok"),
+            val_rel=val_rel,
+            reduction=info.get("param_reduction"),
+        )
+        if ent["decision"] == "go":
+            any_go = True
+        result["scan_results"].append(ent)
+        print(f"[T-1807] rank={rank_ratio} sparsity={sparsity} "
+              f"val_rel={val_rel} G2={ent['G2']} redu={info.get('param_reduction'):.4f} "
+              f"decision={ent['decision']}", flush=True)
+    orig_after = _sha256_file(Path(ckpt["path"]))
+    result["checkpoint_unchanged"] = (orig_after == ckpt["sha256"])
+    any_measured = any(e.get("val_loss") is not None or (e.get("G2") or {}).get("L0_counts_toward") is not None
+                       for e in result["scan_results"] if not e.get("error"))
+    result["evaluation"]["status"] = ("evaluated" if any_measured and run_g2 else
+                                      ("partial_run" if any_measured else "not_run"))
+    result["evaluation"]["reason"] = ("scan executed on " + dev + "; see scan_results for measured fields"
+                                      if any_measured else "no valid candidate measured")
     result["evaluation"]["val_loss_baseline"] = base_vloss
+    result["evaluation"]["val_loss_tokens"] = base_eval.get("val_tokens")
+    result["evaluation"]["val_loss_protocol"] = (
+        "固定验证文本 = decisions.jsonl 前 16 条渲染序列（prompt_style=task）编码；"
+        "1024-token 块最多 8 块，按 token 加权平均交叉熵；基线与各配置同一文本同一口径；"
+        "MIX2 训练验证集（32 行尾部 holdout）不可得，绝对 val_loss 不与归档 0.17617 对比")
+    result["evaluation"]["device"] = dev
+    result["evaluation"]["gpu"] = torch.cuda.get_device_name(0) if dev == "cuda" else None
+    result["evaluation"]["G2"] = (next((e.get("G2") for e in result["scan_results"] if e.get("decision") == "go"), None)
+                                  if any_go else None)
     result["decision"] = "go" if any_go else "no-go"
     result["decision_reason"] = (
-        "at least one scan entry satisfied all pre-registered gates"
+        "at least one scan entry satisfied all pre-registered gates with measured numbers"
         if any_go else "no scan entry satisfied all pre-registered gates with measured numbers")
     result["elapsed_s"] = round(time.time() - t0, 3)
     if out_path:
-        Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
-                                  encoding="utf-8")
+        Path(out_path).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if out_md:
+        Path(out_md).write_text(render_probe_markdown(result), encoding="utf-8")
     return result
 
 
@@ -570,12 +819,21 @@ def decide_entry(*, L0: Optional[int], L1: Optional[int],
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="T-1776 ENLighten low-rank+sparse offline probe")
-    ap.add_argument("--ckpt", default=None, help="MIX2 best.pt path (optional; candidates searched)")
-    ap.add_argument("--out", default=None, help="write JSON result to this path")
+    ap = argparse.ArgumentParser(description="T-1776/T-1807 ENLighten low-rank+sparse probe")
+    ap.add_argument("--ckpt", "--checkpoint", dest="ckpt", default=None,
+                    help="MIX2 best.pt / weights-only slim path (full sha or slim provenance)")
+    ap.add_argument("--out", "--out-json", dest="out", default=None, help="write JSON result to this path")
+    ap.add_argument("--out-md", default=None, help="write markdown summary to this path")
     ap.add_argument("--val-text", default=None, help="held-out raw text for val_loss")
-    ap.add_argument("--g2", action="store_true", help="request full G2 eval on C500 driver")
-    ap.add_argument("--selftest", action="store_true", help="only run pure-stdlib selftest")
+    ap.add_argument("--decisions", default=None, help="decisions.jsonl 用作固定 val_loss 文本来源")
+    ap.add_argument("--g2", action="store_true", help="run full G2 eval (L0 60 + L1 60) on GPU")
+    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
+    ap.add_argument("--light-root", default="", help="light 仓根（InProcChecker 用）")
+    ap.add_argument("--ladder-dir", default=None, help="data/eval/ladder 目录")
+    ap.add_argument("--grid", default=DEFAULT_GPU_GRID, help="rank:sparsity,... 网格")
+    ap.add_argument("--g2-max-new-tokens", type=int, default=480)
+    ap.add_argument("--task-id", default=TASK)
+    ap.add_argument("--selftest", action="store_true")
     return ap
 
 
@@ -583,7 +841,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
     res = run_probe(ckpt_arg=args.ckpt, out_path=args.out,
                     val_text=args.val_text, run_g2=bool(args.g2),
-                    selftest_only=bool(args.selftest))
+                    selftest_only=bool(args.selftest), device=args.device,
+                    light_root=args.light_root, ladder_dir=args.ladder_dir,
+                    decisions_path=args.decisions, grid=args.grid, out_md=args.out_md,
+                    g2_max_new_tokens=int(args.g2_max_new_tokens), task_id=args.task_id)
     print(json.dumps({
         "task": res["task"], "decision": res["decision"],
         "ckpt_found": res["base_checkpoint"]["found"],
