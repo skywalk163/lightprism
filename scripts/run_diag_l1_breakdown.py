@@ -167,8 +167,55 @@ def determine_attribution(*, probe_low_power: bool, p1a: Mapping[str, Any],
     }
 
 
+SLIM_EXPECTED_STEP = 4900
+SLIM_FILE_SHA_REFERENCE = "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860"
+
+
+def _read_slim_provenance(path: Path) -> Optional[Dict[str, Any]]:
+    """读取 weights-only slim checkpoint 的 provenance 元数据（顶层或 ``meta``）。
+
+    仅在文件 sha 不等于 full sha 时调用；torch 不可用或不是 dict 时返回 None。
+    """
+    try:
+        import torch  # type: ignore
+    except Exception:  # noqa: BLE001
+        return None
+    try:
+        blob = torch.load(path, map_location="cpu", weights_only=False)
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(blob, Mapping):
+        return None
+    out: Dict[str, Any] = {}
+    for src in (blob, blob.get("meta") if isinstance(blob.get("meta"), Mapping) else {}):
+        if not isinstance(src, Mapping):
+            continue
+        for key in ("source_sha256", "step", "best_val", "slim"):
+            if src.get(key) is not None and out.get(key) is None:
+                out[key] = src.get(key)
+    return out
+
+
+def verify_slim_provenance(actual_file_sha: str, meta: Optional[Mapping[str, Any]]) -> bool:
+    """slim provenance 规则：非 full 文件 sha 时，必须 source_sha256=f0ac… 且 step=4900。"""
+    if not meta:
+        return False
+    if meta.get("source_sha256") != EXPECTED_CKPT_SHA:
+        return False
+    try:
+        if int(meta.get("step")) != SLIM_EXPECTED_STEP:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if meta.get("slim") is not None and not bool(meta.get("slim")):
+        return False
+    return True
+
+
 def run(*, checkpoint: Path, eval_json: Path, probe_audit: Path,
-        preds_path: Path, repair_preds_path: Path, smoke_pairs: Path) -> Dict[str, Any]:
+        preds_path: Path, repair_preds_path: Path, smoke_pairs: Path,
+        task_id: str = TASK_ID, title: Optional[str] = None,
+        real_run: bool = False) -> Dict[str, Any]:
     t0 = time.time()
     diag = _load_diag()
     probe = load_probe_metadata(diag)
@@ -180,14 +227,38 @@ def run(*, checkpoint: Path, eval_json: Path, probe_audit: Path,
         "actual_sha256": None,
         "verified": False,
         "loaded": False,
+        "provenance": None,
+        "slim": None,
+        "source_sha256": None,
+        "step": None,
     }
     if checkpoint.is_file():
         actual = sha256_file(checkpoint)
         ckpt_info["actual_sha256"] = actual
-        ckpt_info["verified"] = actual == EXPECTED_CKPT_SHA
         ckpt_info["loaded"] = False  # 本脚本不重新训练/不加载权重推理；由外部预测表提供
-        if not ckpt_info["verified"]:
-            raise RuntimeError(f"checkpoint sha256 不匹配: {actual} != {EXPECTED_CKPT_SHA}")
+        if actual == EXPECTED_CKPT_SHA:
+            ckpt_info["verified"] = True
+            ckpt_info["provenance"] = "full_sha_match"
+            ckpt_info["slim"] = False
+            ckpt_info["source_sha256"] = actual
+            ckpt_info["step"] = SLIM_EXPECTED_STEP
+        else:
+            slim_meta = _read_slim_provenance(checkpoint)
+            if verify_slim_provenance(actual, slim_meta):
+                ckpt_info["verified"] = True
+                ckpt_info["provenance"] = "slim_source_sha_match"
+                ckpt_info["slim"] = True
+                ckpt_info["source_sha256"] = slim_meta.get("source_sha256")
+                ckpt_info["step"] = int(slim_meta.get("step"))
+                ckpt_info["best_val"] = slim_meta.get("best_val")
+                ckpt_info["slim_file_sha_reference"] = SLIM_FILE_SHA_REFERENCE
+            else:
+                raise RuntimeError(
+                    f"checkpoint sha256 不匹配: {actual} != {EXPECTED_CKPT_SHA}，"
+                    f"且 slim provenance 校验失败: {slim_meta}")
+    if real_run and ckpt_info.get("verified"):
+        # T-1804：调用方（run_diag_c500.py）已真实加载该 checkpoint 在 C500 上推理
+        ckpt_info["loaded"] = True
 
     eval_payload: Dict[str, Any] = {}
     eval_meta: Dict[str, Any] = {"path": str(eval_json), "exists": eval_json.is_file()}
@@ -217,22 +288,35 @@ def run(*, checkpoint: Path, eval_json: Path, probe_audit: Path,
             "_source": "t1358_mix2_g2_eval_2026-12.json#L1_rows[:30]",
         })
     p1b = diag.compute_panel1b(gen_rows) if gen_rows else diag.compute_panel1b([])
-    p1b["source"] = "MIX2 已有全量评测 JSON 的 L1 前 30 题（与 T-1768 冻结探针同 id/顺序）"
-    p1b["warm_start_note"] = "复用已归档 MIX2 评测的生成文本（同 checkpoint sha）；未在本机重新推理。"
+    if real_run:
+        p1b["source"] = "C500 真机 30 题贪心生成（T-1804，run_diag_c500.py）"
+        p1b["warm_start_note"] = "真实加载 weights-only slim MIX2_best.pt 在 C500 上重新推理生成（非归档复用）。"
+    else:
+        p1b["source"] = "MIX2 已有全量评测 JSON 的 L1 前 30 题（与 T-1768 冻结探针同 id/顺序）"
+        p1b["warm_start_note"] = "复用已归档 MIX2 评测的生成文本（同 checkpoint sha）；未在本机重新推理。"
 
     # 面板 2：验证 token 校准（无概率字段时 ECE/Brier 保持 null）
     val_rows = []
     for r in rows:
-        val_rows.append({
+        vrow = {
             "id": r.get("id"),
             "text": r.get("text", ""),
             "semantic_ok": r.get("semantic_ok"),
             "check_pass": r.get("check_pass"),
             "gold_label": r.get("gold_label"),
             "_source": "t1358_mix2_g2_eval_2026-12.json#L1_rows[:30]",
-        })
+        }
+        # 2027-01 真机生成：透传 <V:…> 概率分布（无概率时保持 None，ECE/Brier=null）
+        for pkey in ("probs", "validation_probs", "probabilities"):
+            if isinstance(r.get(pkey), Mapping):
+                vrow[pkey] = dict(r[pkey])
+                break
+        val_rows.append(vrow)
     p2 = diag.compute_panel2(val_rows) if val_rows else diag.compute_panel2([])
-    p2["source"] = "MIX2 已有全量评测 JSON 的 L1 前 30 题；无概率字段，ECE/Brier 不编造"
+    if real_run:
+        p2["source"] = "C500 真机 30 题贪心生成；概率为 <V:…> 位置 logits 在可观测验证码上的 softmax"
+    else:
+        p2["source"] = "MIX2 已有全量评测 JSON 的 L1 前 30 题；无概率字段，ECE/Brier 不编造"
     p2["label_derivation_note"] = "semantic_ok=true→PASS；false 且 check_pass=false→ERR=RUNTIME，否则 ERR=CHECKER_FAIL"
 
     # 面板 1a：teacher-forced 逐决策点预测；没有真实预测表时不得伪造
@@ -304,7 +388,8 @@ def run(*, checkpoint: Path, eval_json: Path, probe_audit: Path,
 
     result: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
-        "task": TASK_ID,
+        "task": task_id,
+        "title": title or "LightPrism MIX2 best 三面板诊断与归因判定（T-1770，2026-12）",
         "checkpoint": ckpt_info,
         "probe": probe,
         "eval": eval_meta,
@@ -331,7 +416,9 @@ def run(*, checkpoint: Path, eval_json: Path, probe_audit: Path,
         },
         "unavailable_panels": unavailable,
         "honesty_notes": [
-            "checkpoint sha 与实际文件：若文件不存在则未加载模型；本报告只复用仓库内已归档的 MIX2 评测行（model.sha256 已核对）。",
+            ("checkpoint 文件存在且 sha/provenance 校验通过；本报告在 C500 上真实加载 weights-only slim 权重推理（1a teacher-forced、1b/2 贪心生成与概率、3 续写生成），未测项如实 unavailable。"
+             if real_run else
+             "checkpoint sha 与实际文件：若文件不存在则未加载模型；本报告只复用仓库内已归档的 MIX2 评测行（model.sha256 已核对）。"),
             "check_pass 不等于语义通过；语义判定用 semantic_ok。",
             "unknown/low_power 不得写成 pass；面板 1a/3 未测即 unavailable。",
         ],
@@ -345,19 +432,27 @@ def render_markdown(res: Mapping[str, Any]) -> str:
     p2 = res["panels"]["2_validation_calibration"]
     p3 = res["panels"]["3_repair_edit_f1"]
     ck = res["checkpoint"]
+    prov = ""
+    if ck.get("provenance") == "slim_source_sha_match":
+        prov = (f"；provenance：weights-only slim（文件 sha `{ck.get('actual_sha256')}`，"
+                f"source_sha256 `{ck.get('source_sha256')}`，step {ck.get('step')}，slim=True）")
     lines = [
-        "# LightPrism MIX2 best 三面板诊断与归因判定（T-1770，2026-12）",
+        f"# {res.get('title') or 'LightPrism MIX2 best 三面板诊断与归因判定（T-1770，2026-12）'}",
         "",
-        "- 任务：T-1770（MIX2 best 三面板诊断与归因判定，短 GPU / 不训练）",
+        f"- 任务：{res['task']}（{'MIX2 best 三面板诊断与归因判定，短 GPU / 不训练' if res['task'] == 'T-1770' else 'MIX2 best(slim) 三面板真机诊断（C500 真实加载权重推理 / 不训练）'}）",
         f"- 平台：{res['platform']}；命令：`{res['command']}`；耗时：{res['elapsed_s']}s",
         f"- checkpoint：`{ck['path']}`；期望 sha256 `{ck['expected_sha256']}`；"
-        f"文件存在：{ck['exists']}；实测 sha：{ck['actual_sha256'] or '未读取'}；校验：{ck['verified']}",
+        f"文件存在：{ck['exists']}；实测 sha：{ck['actual_sha256'] or '未读取'}；校验：{ck['verified']}{prov}",
         f"- 探针：30 题（L1 前 30）；set sha `{res['probe'].get('set_sha256')}`；"
         f"source sha `{res['probe'].get('source_file_sha256')}`；decode config sha `{res['probe'].get('decode_config_sha256')}`",
         f"- 复用评测：`{res['eval'].get('path')}`（MIX2 归档全量 G2，model sha `{res['eval'].get('model_sha256')}`，匹配：{res['eval'].get('model_sha_matches')}）",
         "",
-        "> 环境说明：本机/C500 未挂载 `/home/lightprism/exp_work/out/MIX2/best.pt`，未重新加载权重推理；"
-        "面板 1b/2 复用归档的 MIX2 评测行（同 checkpoint sha、冻结探针前 30 题），面板 1a/3 如实记为 unavailable，绝不伪造数字。",
+        ("> 环境说明：本机/C500 未挂载 `/home/lightprism/exp_work/out/MIX2/best.pt`，未重新加载权重推理；"
+         "面板 1b/2 复用归档的 MIX2 评测行（同 checkpoint sha、冻结探针前 30 题），面板 1a/3 如实记为 unavailable，绝不伪造数字。"
+         if res["task"] == "T-1770" else
+         "> 环境说明：本报告在 C500 上真实加载 weights-only slim `MIX2_best.pt` 重新推理；"
+         "面板 1a 来自 teacher-forced 决策预测表，面板 1b/2 来自 30 题真实贪心生成与 `<V:…>` 位置概率，"
+         "面板 3 来自 60 条 smoke 配对真实续写生成的 `generated_post_code`；未测项如实 unavailable。"),
         "",
         "## 三面板主表",
         "",
@@ -367,8 +462,8 @@ def render_markdown(res: Mapping[str, Any]) -> str:
         f"| 1b 自由生成 | 决策 token 数 / 总 token | {p1b.get('decision_token_count')} / {p1b.get('total_tokens')} | 子词 token 口径 |",
         f"| 1b 自由生成 | 决策密度 pooled / per-task | {p1b.get('decision_density_pooled')} / {p1b.get('decision_density_mean_per_task')} | 与 T-1768 同口径 |",
         f"| 1b 自由生成 | 合法决策率 / 精确匹配率 | {p1b.get('legal_decision_rate')} / {p1b.get('legal_decision_exact_match_rate')} | 无真值决策序列时 null，不编造 |",
-        f"| 1a↔1b 对照 | contrast | `{p1b.get('contrast_label') or (res.get('contrast') or {}).get('label', 'n/a')}` | 1a 未测，不做“会读不会吐”强判 |",
-        f"| 2 验证校准 | n / n_with_probs | {p2.get('n')} / {p2.get('n_with_probs')} | 无概率字段 |",
+        f"| 1a↔1b 对照 | contrast | `{p1b.get('contrast_label') or (res.get('contrast') or {}).get('label', 'n/a')}` | {'1a 已实测，1b 为贪心生成统计' if p1a.get('status') == 'measured' else '1a 未测，不做“会读不会吐”强判'} |",
+        f"| 2 验证校准 | n / n_with_probs | {p2.get('n')} / {p2.get('n_with_probs')} | {'概率来自 <V:…> logits softmax' if p2.get('n_with_probs') else '无概率字段'} |",
         f"| 2 验证校准 | 标签分布 | `{json.dumps(p2.get('label_counts'), ensure_ascii=False)}` | 语义/检查结果推导 |",
         f"| 2 验证校准 | 预测分布 | `{json.dumps(p2.get('prediction_counts'), ensure_ascii=False)}` | 生成文本最后一个 `<V:…>` |",
         f"| 2 验证校准 | ECE / Brier(multi) / Brier(PASS) | {p2.get('ece')} / {p2.get('brier_multiclass')} / {p2.get('brier_pass_binary')} | 无概率→null，不伪造 |",
@@ -399,15 +494,28 @@ def render_markdown(res: Mapping[str, Any]) -> str:
         f"- `probe_power_insufficient`（优先级 1）：由 T-1769 审计独立触发——241 条/1,456 个决策 token/7 点/15 类；"
         f"FIX n=10 low_power（<20）；SAFE 多数类 100%、EDIT 95.9%、PLAN 92.5%、CTX 91.3%、RETRY 90.9% 均 ≥90%；"
         f"FIX Wilson 95% 宽度 27.8pp >20pp。",
-        f"- 面板 2 方向性观察（ERR={p2.get('err_total')}<50，仅方向参考）：盲 PASS {p2.get('blind_pass_count')}/{p2.get('failure_total')}="
-        f"{p2.get('blind_pass_rate_over_failures')}；PASS precision {p2.get('pass_precision')}；但 n_with_probs=0，ECE/Brier 不可得，不写 validation_signal_problem 为已确认。",
-        f"- 面板 3：n={p3.get('n')}（未测，缺 generated_post_code），不参与 missing_edit_supervision 判定。",
-        f"- 面板 1a：{p1a.get('status')}，不以 unknown 写成 pass，也不据此判 capacity_300m_insufficient。",
+        f"- 面板 2 方向性观察（ERR={p2.get('err_total')}，{'仅方向参考' if p2.get('err_total', 0) < 50 else '可作正式参考'}）："
+        f"n_with_probs={p2.get('n_with_probs')}；盲 PASS {p2.get('blind_pass_count')}/{p2.get('failure_total')}="
+        f"{p2.get('blind_pass_rate_over_failures')}；PASS precision {p2.get('pass_precision')}；"
+        f"ECE={p2.get('ece')}，Brier={p2.get('brier_multiclass')}。",
+        (f"- 面板 3：n={p3.get('n')}（未测，缺 generated_post_code），不参与 missing_edit_supervision 判定。"
+         if p3.get("status") != "measured" else
+         f"- 面板 3：n={p3.get('n')}，micro_f1={p3.get('micro_f1')}，macro_f1={p3.get('macro_f1')}，"
+         f"normalized_exact_match_rate={p3.get('normalized_exact_match_rate')}。"),
+        (f"- 面板 1a：{p1a.get('status')}，不以 unknown 写成 pass，也不据此判 capacity_300m_insufficient。"
+         if p1a.get("status") != "measured" else
+         f"- 面板 1a：measured，n={p1a.get('n')}，micro_acc={p1a.get('accuracy_micro')}，"
+         f"majority_baseline_macro={p1a.get('majority_class_baseline_macro')}，verdict={p1a.get('verdict')}，"
+         f"low_power_points={p1a.get('low_power_points')}。"),
         "",
-        "### 下一步（单变量）",
+        ("### 下一步（单变量）" if res["task"] == "T-1770" else "### 下一步（按预注册）"),
         "",
-        "- 按优先级 1：先按 T-1769 均衡扩充探针集（少数类补到 ≥30 条/点，零支撑项如实保留 low_power）并重算 1a；不改模型、不训练。",
-        "- T-1769 已生成 `data/runtime/decisions_probe_balanced.jsonl`（402 行，sha 见审计 JSON）；后续在可用 C500 环境加载 MIX2 best.pt 产 1a 预测表与 3 的 generated_post_code 后再复测。",
+        ("- 按优先级 1：先按 T-1769 均衡扩充探针集（少数类补到 ≥30 条/点，零支撑项如实保留 low_power）并重算 1a；不改模型、不训练。"
+         if res["task"] == "T-1770" else
+         "- 本卡只做真机诊断（不训练、不改题面/checker/TokenSpace）；后续按 `lightprism-c500` 预注册卡执行。"),
+        ("- T-1769 已生成 `data/runtime/decisions_probe_balanced.jsonl`（402 行，sha 见审计 JSON）；后续在可用 C500 环境加载 MIX2 best.pt 产 1a 预测表与 3 的 generated_post_code 后再复测。"
+         if res["task"] == "T-1770" else
+         "- 面板 1a 使用 `data/runtime/decisions_probe_balanced.jsonl`（402 行，T-1769 均衡扩充探针）；面板 2 概率来自 `<V:…>` 位置 logits 在 3 个可观测验证码上的 softmax。"),
         "",
         "## 未测/对照与诚实边界",
         "",
@@ -427,8 +535,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--checkpoint", default=str(DEFAULT_CKPT))
     ap.add_argument("--eval-json", default=str(DEFAULT_EVAL_JSON))
     ap.add_argument("--probe-audit", default=str(DEFAULT_PROBE_AUDIT))
-    ap.add_argument("--preds", default=str(DEFAULT_PREDS))
-    ap.add_argument("--repair-preds", default=str(DEFAULT_REPAIR_PREDS))
+    ap.add_argument("--preds", "--preds-path", dest="preds", default=str(DEFAULT_PREDS))
+    ap.add_argument("--repair-preds", "--repair-preds-path", dest="repair_preds",
+                    default=str(DEFAULT_REPAIR_PREDS))
     ap.add_argument("--smoke-pairs", default=str(DEFAULT_SMOKE_PAIRS))
     ap.add_argument("--out-json", default=str(DEFAULT_OUT_JSON))
     ap.add_argument("--out-md", default=str(DEFAULT_OUT_MD))

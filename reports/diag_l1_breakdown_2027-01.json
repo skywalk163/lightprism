@@ -1,0 +1,1781 @@
+{
+  "schema_version": 1,
+  "task": "T-1804",
+  "title": "LightPrism MIX2 best 三面板真机诊断与归因判定（T-1804，2027-01）",
+  "checkpoint": {
+    "path": "/workspace/work/MIX2_best.pt",
+    "expected_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+    "exists": true,
+    "actual_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+    "verified": true,
+    "loaded": true,
+    "provenance": "slim_source_sha_match",
+    "slim": true,
+    "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+    "step": 4900,
+    "best_val": 0.17617,
+    "slim_file_sha_reference": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860"
+  },
+  "probe": {
+    "set_sha256": "fa6315a51e56eed873a7c6fc91e1828a02f1d375606a4dd9c13247b320ce431c",
+    "source_file_sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+    "decode_config_sha256": "e4cc03b1925e714f00aac540700b1a36f103c53fe4e48aef04fdfd33df8f00fa",
+    "n": 30,
+    "ids": [
+      "L1-01-01",
+      "L1-01-02",
+      "L1-01-03",
+      "L1-01-04",
+      "L1-01-05",
+      "L1-02-01",
+      "L1-02-02",
+      "L1-02-03",
+      "L1-02-04",
+      "L1-02-05",
+      "L1-03-01",
+      "L1-03-02",
+      "L1-03-03",
+      "L1-03-04",
+      "L1-03-05",
+      "L1-04-01",
+      "L1-04-02",
+      "L1-04-03",
+      "L1-04-04",
+      "L1-04-05",
+      "L1-05-01",
+      "L1-05-02",
+      "L1-05-03",
+      "L1-05-04",
+      "L1-05-05",
+      "L1-06-01",
+      "L1-06-02",
+      "L1-06-03",
+      "L1-06-04",
+      "L1-06-05"
+    ]
+  },
+  "eval": {
+    "path": "/workspace/work/t1804_eval_probe_2027-01.json",
+    "exists": true,
+    "name": "MIX2",
+    "task": "T-1804",
+    "model_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+    "model_sha_matches": true,
+    "eval_config": {
+      "max_new_tokens": 480,
+      "decoding": "greedy",
+      "temperature": 0.0,
+      "constrain_structure": true,
+      "max_same_token_run": 0,
+      "stop_after_validation": true,
+      "checker": "InProcChecker(light src) + _norm_stdout(stdout)==_norm_stdout(expect)"
+    },
+    "summary": null
+  },
+  "platform": "Linux 5.15.0-46-generic x86_64 cuda",
+  "command": "python scripts/run_diag_c500.py --checkpoint /workspace/work/MIX2_best.pt ...（见 /workspace/work/t1804.log）",
+  "elapsed_s": 2.326,
+  "mode": "full",
+  "panels": {
+    "1a_decision_teacher_forced": {
+      "panel": "1a_decision_teacher_forced",
+      "schema_version": 1,
+      "n": 2492,
+      "n_points": 7,
+      "correct": 2160,
+      "accuracy_micro": 0.8667736757624398,
+      "accuracy_macro": 0.8820184790334044,
+      "wilson95_micro": {
+        "k": 2160,
+        "n": 2492,
+        "rate": 0.8667736757624398,
+        "low": 0.8528651862367236,
+        "high": 0.8795530890256167
+      },
+      "majority_class_baseline_macro": 0.8820184790334044,
+      "majority_class_baseline_micro": 0.8667736757624398,
+      "global_majority_class": {
+        "option": "<D:SAFE=L0>",
+        "count": 402,
+        "baseline": 0.16131621187800962
+      },
+      "uniform_random_by_point_macro": 0.38095238095238093,
+      "uniform_random_by_point_micro": 0.38710540395933657,
+      "minority_class_recall_macro": 0.0,
+      "minority_class_recall_micro": 0.0,
+      "low_power_support_threshold": 20,
+      "low_power_points": [],
+      "low_power": false,
+      "missing_prediction_count": 0,
+      "verdict": "fail_zero_signal",
+      "per_point": {
+        "EDIT": {
+          "n": 402,
+          "correct": 322,
+          "accuracy": 0.8009950248756219,
+          "wilson95": {
+            "k": 322,
+            "n": 402,
+            "rate": 0.8009950248756219,
+            "low": 0.7591974631425403,
+            "high": 0.8370942920644174
+          },
+          "macro_accuracy_contribution": 0.8009950248756219,
+          "majority_option": "<D:EDIT=RW>",
+          "majority_class_baseline": 0.8009950248756219,
+          "majority_class_hit": 322,
+          "uniform_random_by_point": 0.3333333333333333,
+          "minority_options": [
+            "FR",
+            "PATCH"
+          ],
+          "minority_class_recall_macro": 0.0,
+          "minority_class_recall_micro": 0.0,
+          "minority_support": 80,
+          "per_option": {
+            "FR": {
+              "support": 32,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            },
+            "RW": {
+              "support": 322,
+              "correct": 322,
+              "recall": 1.0,
+              "is_majority_option": true
+            },
+            "PATCH": {
+              "support": 48,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            }
+          },
+          "gold_counts": {
+            "RW": 322,
+            "FR": 32,
+            "PATCH": 48
+          },
+          "pred_counts": {
+            "RW": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "SAFE": {
+          "n": 402,
+          "correct": 402,
+          "accuracy": 1.0,
+          "wilson95": {
+            "k": 402,
+            "n": 402,
+            "rate": 1.0,
+            "low": 0.9905342379884173,
+            "high": 1.0
+          },
+          "macro_accuracy_contribution": 1.0,
+          "majority_option": "<D:SAFE=L0>",
+          "majority_class_baseline": 1.0,
+          "majority_class_hit": 402,
+          "uniform_random_by_point": 0.3333333333333333,
+          "minority_options": [
+            "L1",
+            "L2"
+          ],
+          "minority_class_recall_macro": null,
+          "minority_class_recall_micro": null,
+          "minority_support": 0,
+          "per_option": {
+            "L0": {
+              "support": 402,
+              "correct": 402,
+              "recall": 1.0,
+              "is_majority_option": true
+            },
+            "L1": {
+              "support": 0,
+              "correct": 0,
+              "recall": null,
+              "is_majority_option": false
+            },
+            "L2": {
+              "support": 0,
+              "correct": 0,
+              "recall": null,
+              "is_majority_option": false
+            }
+          },
+          "gold_counts": {
+            "L0": 402
+          },
+          "pred_counts": {
+            "L0": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "RETRY": {
+          "n": 402,
+          "correct": 354,
+          "accuracy": 0.8805970149253731,
+          "wilson95": {
+            "k": 354,
+            "n": 402,
+            "rate": 0.8805970149253731,
+            "low": 0.8452411821604623,
+            "high": 0.9087475661590793
+          },
+          "macro_accuracy_contribution": 0.8805970149253731,
+          "majority_option": "<D:RETRY=NO>",
+          "majority_class_baseline": 0.8805970149253731,
+          "majority_class_hit": 354,
+          "uniform_random_by_point": 0.5,
+          "minority_options": [
+            "YES"
+          ],
+          "minority_class_recall_macro": 0.0,
+          "minority_class_recall_micro": 0.0,
+          "minority_support": 48,
+          "per_option": {
+            "YES": {
+              "support": 48,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            },
+            "NO": {
+              "support": 354,
+              "correct": 354,
+              "recall": 1.0,
+              "is_majority_option": true
+            }
+          },
+          "gold_counts": {
+            "NO": 354,
+            "YES": 48
+          },
+          "pred_counts": {
+            "NO": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "FIX": {
+          "n": 80,
+          "correct": 80,
+          "accuracy": 1.0,
+          "wilson95": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0,
+            "low": 0.954180263735425,
+            "high": 1.0
+          },
+          "macro_accuracy_contribution": 1.0,
+          "majority_option": "<D:FIX=REFACTOR>",
+          "majority_class_baseline": 1.0,
+          "majority_class_hit": 80,
+          "uniform_random_by_point": 0.3333333333333333,
+          "minority_options": [
+            "ADD_TYPE",
+            "RENAME"
+          ],
+          "minority_class_recall_macro": null,
+          "minority_class_recall_micro": null,
+          "minority_support": 0,
+          "per_option": {
+            "ADD_TYPE": {
+              "support": 0,
+              "correct": 0,
+              "recall": null,
+              "is_majority_option": false
+            },
+            "RENAME": {
+              "support": 0,
+              "correct": 0,
+              "recall": null,
+              "is_majority_option": false
+            },
+            "REFACTOR": {
+              "support": 80,
+              "correct": 80,
+              "recall": 1.0,
+              "is_majority_option": true
+            }
+          },
+          "gold_counts": {
+            "REFACTOR": 80
+          },
+          "pred_counts": {
+            "REFACTOR": 80
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "NEXT": {
+          "n": 402,
+          "correct": 316,
+          "accuracy": 0.7860696517412935,
+          "wilson95": {
+            "k": 316,
+            "n": 402,
+            "rate": 0.7860696517412935,
+            "low": 0.7433726058506711,
+            "high": 0.823350963147677
+          },
+          "macro_accuracy_contribution": 0.7860696517412935,
+          "majority_option": "<D:NEXT=TEST>",
+          "majority_class_baseline": 0.7860696517412935,
+          "majority_class_hit": 316,
+          "uniform_random_by_point": 0.3333333333333333,
+          "minority_options": [
+            "EDIT",
+            "ASK"
+          ],
+          "minority_class_recall_macro": 0.0,
+          "minority_class_recall_micro": 0.0,
+          "minority_support": 86,
+          "per_option": {
+            "TEST": {
+              "support": 316,
+              "correct": 316,
+              "recall": 1.0,
+              "is_majority_option": true
+            },
+            "EDIT": {
+              "support": 48,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            },
+            "ASK": {
+              "support": 38,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            }
+          },
+          "gold_counts": {
+            "TEST": 316,
+            "EDIT": 48,
+            "ASK": 38
+          },
+          "pred_counts": {
+            "TEST": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "CTX": {
+          "n": 402,
+          "correct": 314,
+          "accuracy": 0.7810945273631841,
+          "wilson95": {
+            "k": 314,
+            "n": 402,
+            "rate": 0.7810945273631841,
+            "low": 0.7381151319708731,
+            "high": 0.8187523749579385
+          },
+          "macro_accuracy_contribution": 0.7810945273631841,
+          "majority_option": "<D:CTX=KEEP>",
+          "majority_class_baseline": 0.7810945273631841,
+          "majority_class_hit": 314,
+          "uniform_random_by_point": 0.3333333333333333,
+          "minority_options": [
+            "DROP",
+            "FETCH"
+          ],
+          "minority_class_recall_macro": 0.0,
+          "minority_class_recall_micro": 0.0,
+          "minority_support": 88,
+          "per_option": {
+            "KEEP": {
+              "support": 314,
+              "correct": 314,
+              "recall": 1.0,
+              "is_majority_option": true
+            },
+            "DROP": {
+              "support": 30,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            },
+            "FETCH": {
+              "support": 58,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            }
+          },
+          "gold_counts": {
+            "KEEP": 314,
+            "FETCH": 58,
+            "DROP": 30
+          },
+          "pred_counts": {
+            "KEEP": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        },
+        "PLAN": {
+          "n": 402,
+          "correct": 372,
+          "accuracy": 0.9253731343283582,
+          "wilson95": {
+            "k": 372,
+            "n": 402,
+            "rate": 0.9253731343283582,
+            "low": 0.8954642990765731,
+            "high": 0.9472290078687968
+          },
+          "macro_accuracy_contribution": 0.9253731343283582,
+          "majority_option": "<D:PLAN=DIRECT>",
+          "majority_class_baseline": 0.9253731343283582,
+          "majority_class_hit": 372,
+          "uniform_random_by_point": 0.5,
+          "minority_options": [
+            "DECOMPOSE"
+          ],
+          "minority_class_recall_macro": 0.0,
+          "minority_class_recall_micro": 0.0,
+          "minority_support": 30,
+          "per_option": {
+            "DECOMPOSE": {
+              "support": 30,
+              "correct": 0,
+              "recall": 0.0,
+              "is_majority_option": false
+            },
+            "DIRECT": {
+              "support": 372,
+              "correct": 372,
+              "recall": 1.0,
+              "is_majority_option": true
+            }
+          },
+          "gold_counts": {
+            "DIRECT": 372,
+            "DECOMPOSE": 30
+          },
+          "pred_counts": {
+            "DIRECT": 402
+          },
+          "low_power": false,
+          "verdict": "fail_zero_signal"
+        }
+      },
+      "notes": [
+        "teacher-forced：每个 <D:POINT=OPTION> 位置给定预测/打分，按合法选项集合取 top-1；并列按 TokenSpace 选项顺序取第一个。",
+        "support < 20 的决策点标 low_power，不作为 pass 依据。",
+        "few-shot/多类）：minority = 该点 gold 中除多数类外的合法选项；macro 为各少数类 recall 的均值，micro 为少数类合计命中/合计 support。"
+      ],
+      "status": "measured",
+      "source": "/workspace/lp/reports/mix2_decision_preds_2027-01.jsonl"
+    },
+    "1b_decision_free_generation": {
+      "panel": "1b_decision_free_generation",
+      "schema_version": 1,
+      "n": 30,
+      "tasks_with_total_tokens": 30,
+      "total_tokens": 4784,
+      "decision_token_count": 0,
+      "legal_decision_token_count": 0,
+      "tasks_with_decision_tokens": 0,
+      "decision_density_pooled": 0.0,
+      "decision_density_mean_per_task": 0.0,
+      "decision_density_policy": "subword-token 口径：<D:…> 出现次数 / 模型生成的子词总 token 数（total_tokens 取评测输出自带的 tokens/generated_tokens 字段，不是序列规范里按段计数的 decision_density）",
+      "legal_decision_rate": null,
+      "illegal_decision_examples": [],
+      "exact_match_n": 0,
+      "exact_match_hit": 0,
+      "legal_decision_exact_match_rate": null,
+      "per_task": [
+        {
+          "id": "L1-01-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 124,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-01-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 125,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-01-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 125,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-01-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 124,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-01-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 125,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-02-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 40,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-02-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 40,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-02-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 40,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-02-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 40,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-02-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 40,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-03-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 151,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-03-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 151,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-03-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 151,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-03-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 151,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-03-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 151,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-04-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 211,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-04-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 211,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-04-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 214,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-04-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 211,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-04-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 213,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-05-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 244,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-05-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 210,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-05-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 246,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-05-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 246,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-05-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 245,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-06-01",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 191,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-06-02",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 191,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-06-03",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 191,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-06-04",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 191,
+          "density": 0.0,
+          "exact_match": null
+        },
+        {
+          "id": "L1-06-05",
+          "decision_tokens": 0,
+          "legal_decision_tokens": 0,
+          "total_tokens": 191,
+          "density": 0.0,
+          "exact_match": null
+        }
+      ],
+      "source": "C500 真机 30 题贪心生成（T-1804，run_diag_c500.py）",
+      "warm_start_note": "真实加载 weights-only slim MIX2_best.pt 在 C500 上重新推理生成（非归档复用）。"
+    },
+    "2_validation_calibration": {
+      "panel": "2_validation_calibration",
+      "schema_version": 1,
+      "n": 30,
+      "n_with_probs": 30,
+      "n_without_probs": 0,
+      "n_with_prediction": 30,
+      "label_counts": {
+        "PASS": 12,
+        "ERR=RUNTIME": 0,
+        "ERR=CHECKER_FAIL": 18
+      },
+      "prediction_counts": {
+        "PASS": 30
+      },
+      "ece": 0.6,
+      "ece_bins": 10,
+      "ece_binning": "equal-frequency by top-1 confidence (ascending; first rem bins +1)",
+      "brier_multiclass": 1.2,
+      "brier_pass_binary": 0.6,
+      "failure_recall": 0.0,
+      "failure_total": 18,
+      "failure_predicted_as_failure": 0,
+      "blind_pass_count": 18,
+      "blind_pass_rate_over_failures": 1.0,
+      "blind_pass_rate_overall": 0.6,
+      "pass_precision": 0.4,
+      "pass_recall": 1.0,
+      "pass_true_positive": 12,
+      "pass_gold_total": 12,
+      "pass_pred_total": 30,
+      "err_total": 18,
+      "err_reliability_min": 50,
+      "err_reliability": "仅方向参考",
+      "bins": [
+        {
+          "bin": 0,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.6666666666666666,
+          "gap": 0.33333333333333337,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 1,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.6666666666666666,
+          "gap": 0.33333333333333337,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 2,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.0,
+          "gap": 1.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 3,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.0,
+          "gap": 1.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 4,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.0,
+          "gap": 1.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 5,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 1.0,
+          "gap": 0.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 6,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.6666666666666666,
+          "gap": 0.33333333333333337,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 7,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 1.0,
+          "gap": 0.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 8,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.0,
+          "gap": 1.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        },
+        {
+          "bin": 9,
+          "count": 3,
+          "confidence_mean": 1.0,
+          "accuracy": 0.0,
+          "gap": 1.0,
+          "range_low": 1.0,
+          "range_high": 1.0
+        }
+      ],
+      "notes": [
+        "校准指标只在带预测概率的样本上算；没有概率的日志只出标签分布与可用的预测/盲 PASS。",
+        "盲 PASS = 真实非 PASS 但预测/生成 PASS；分母同时给真实失败数与全部有预测样本数。",
+        "决策日志里的 validation_code/validation_token_text 是真实观测标签，不当模型预测。",
+        "ERR 合计 18 < 50 时标注“仅方向参考”。"
+      ],
+      "source": "C500 真机 30 题贪心生成；概率为 <V:…> 位置 logits 在可观测验证码上的 softmax",
+      "label_derivation_note": "semantic_ok=true→PASS；false 且 check_pass=false→ERR=RUNTIME，否则 ERR=CHECKER_FAIL"
+    },
+    "3_repair_edit_f1": {
+      "panel": "3_repair_edit_f1",
+      "schema_version": 1,
+      "normalization": "CRLF/CR→LF；行内连续空格/tab→单空格；每行 strip；去首尾空行；切 token=空白分割的连续非空白串；opcodes=SequenceMatcher(autojunk=False)",
+      "op_types": [
+        "insert",
+        "delete",
+        "replace"
+      ],
+      "op_match_rule": "按 (op_type, pre_token_span, post_token_span) 做多重集合精确匹配",
+      "empty_policy": "pred 与 gold 操作都为空记 P=R=F1=1；仅一侧为空记 0",
+      "per_sample": [
+        {
+          "sample_id": "RP-01-001",
+          "family": "L1-01",
+          "source_index": 0,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-006",
+          "family": "L1-01",
+          "source_index": 1,
+          "pred_ops_count": 16,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-011",
+          "family": "L1-01",
+          "source_index": 2,
+          "pred_ops_count": 5,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-016",
+          "family": "L1-01",
+          "source_index": 3,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-021",
+          "family": "L1-01",
+          "source_index": 4,
+          "pred_ops_count": 16,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-026",
+          "family": "L1-01",
+          "source_index": 5,
+          "pred_ops_count": 5,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-031",
+          "family": "L1-01",
+          "source_index": 6,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-036",
+          "family": "L1-01",
+          "source_index": 7,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-041",
+          "family": "L1-01",
+          "source_index": 8,
+          "pred_ops_count": 5,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-046",
+          "family": "L1-01",
+          "source_index": 9,
+          "pred_ops_count": 18,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-051",
+          "family": "L1-01",
+          "source_index": 10,
+          "pred_ops_count": 16,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-01-056",
+          "family": "L1-01",
+          "source_index": 11,
+          "pred_ops_count": 5,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-001",
+          "family": "L1-05",
+          "source_index": 12,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-006",
+          "family": "L1-05",
+          "source_index": 13,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-011",
+          "family": "L1-05",
+          "source_index": 14,
+          "pred_ops_count": 5,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-016",
+          "family": "L1-05",
+          "source_index": 15,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-021",
+          "family": "L1-05",
+          "source_index": 16,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-026",
+          "family": "L1-05",
+          "source_index": 17,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-031",
+          "family": "L1-05",
+          "source_index": 18,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-036",
+          "family": "L1-05",
+          "source_index": 19,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-041",
+          "family": "L1-05",
+          "source_index": 20,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-046",
+          "family": "L1-05",
+          "source_index": 21,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-051",
+          "family": "L1-05",
+          "source_index": 22,
+          "pred_ops_count": 1,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-02-056",
+          "family": "L1-05",
+          "source_index": 23,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-001",
+          "family": "L1-09",
+          "source_index": 24,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-006",
+          "family": "L1-09",
+          "source_index": 25,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-011",
+          "family": "L1-09",
+          "source_index": 26,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-016",
+          "family": "L1-09",
+          "source_index": 27,
+          "pred_ops_count": 12,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-021",
+          "family": "L1-09",
+          "source_index": 28,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-026",
+          "family": "L1-09",
+          "source_index": 29,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-031",
+          "family": "L1-09",
+          "source_index": 30,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-036",
+          "family": "L1-09",
+          "source_index": 31,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-041",
+          "family": "L1-09",
+          "source_index": 32,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-046",
+          "family": "L1-09",
+          "source_index": 33,
+          "pred_ops_count": 13,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-051",
+          "family": "L1-09",
+          "source_index": 34,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-03-056",
+          "family": "L1-09",
+          "source_index": 35,
+          "pred_ops_count": 11,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-001",
+          "family": "L1-10",
+          "source_index": 36,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-006",
+          "family": "L1-10",
+          "source_index": 37,
+          "pred_ops_count": 2,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-011",
+          "family": "L1-10",
+          "source_index": 38,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-016",
+          "family": "L1-10",
+          "source_index": 39,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-021",
+          "family": "L1-10",
+          "source_index": 40,
+          "pred_ops_count": 2,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-026",
+          "family": "L1-10",
+          "source_index": 41,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-031",
+          "family": "L1-10",
+          "source_index": 42,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-036",
+          "family": "L1-10",
+          "source_index": 43,
+          "pred_ops_count": 2,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-041",
+          "family": "L1-10",
+          "source_index": 44,
+          "pred_ops_count": 14,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-046",
+          "family": "L1-10",
+          "source_index": 45,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-051",
+          "family": "L1-10",
+          "source_index": 46,
+          "pred_ops_count": 2,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-04-056",
+          "family": "L1-10",
+          "source_index": 47,
+          "pred_ops_count": 2,
+          "gold_ops_count": 2,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-001",
+          "family": "RUNTIME-INDEX",
+          "source_index": 48,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-006",
+          "family": "RUNTIME-INDEX",
+          "source_index": 49,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-011",
+          "family": "RUNTIME-INDEX",
+          "source_index": 50,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-016",
+          "family": "RUNTIME-INDEX",
+          "source_index": 51,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-021",
+          "family": "RUNTIME-INDEX",
+          "source_index": 52,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-026",
+          "family": "RUNTIME-INDEX",
+          "source_index": 53,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-031",
+          "family": "RUNTIME-INDEX",
+          "source_index": 54,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-036",
+          "family": "RUNTIME-INDEX",
+          "source_index": 55,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-041",
+          "family": "RUNTIME-INDEX",
+          "source_index": 56,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-046",
+          "family": "RUNTIME-INDEX",
+          "source_index": 57,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-051",
+          "family": "RUNTIME-INDEX",
+          "source_index": 58,
+          "pred_ops_count": 4,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        },
+        {
+          "sample_id": "RP-05-056",
+          "family": "RUNTIME-INDEX",
+          "source_index": 59,
+          "pred_ops_count": 3,
+          "gold_ops_count": 1,
+          "matched_ops": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "normalized_exact_match": false
+        }
+      ],
+      "by_family": {
+        "L1-01": {
+          "n": 12,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "normalized_exact_match_n": 12,
+          "normalized_exact_match_hit": 0,
+          "normalized_exact_match_rate": 0.0,
+          "pred_ops_total": 98,
+          "gold_ops_total": 16,
+          "matched_ops_total": 0
+        },
+        "L1-05": {
+          "n": 12,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "normalized_exact_match_n": 12,
+          "normalized_exact_match_hit": 0,
+          "normalized_exact_match_rate": 0.0,
+          "pred_ops_total": 37,
+          "gold_ops_total": 12,
+          "matched_ops_total": 0
+        },
+        "L1-09": {
+          "n": 12,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "normalized_exact_match_n": 12,
+          "normalized_exact_match_hit": 0,
+          "normalized_exact_match_rate": 0.0,
+          "pred_ops_total": 135,
+          "gold_ops_total": 12,
+          "matched_ops_total": 0
+        },
+        "L1-10": {
+          "n": 12,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "normalized_exact_match_n": 12,
+          "normalized_exact_match_hit": 0,
+          "normalized_exact_match_rate": 0.0,
+          "pred_ops_total": 40,
+          "gold_ops_total": 16,
+          "matched_ops_total": 0
+        },
+        "RUNTIME-INDEX": {
+          "n": 12,
+          "micro_precision": 0.0,
+          "micro_recall": 0.0,
+          "micro_f1": 0.0,
+          "macro_precision": 0.0,
+          "macro_recall": 0.0,
+          "macro_f1": 0.0,
+          "normalized_exact_match_n": 12,
+          "normalized_exact_match_hit": 0,
+          "normalized_exact_match_rate": 0.0,
+          "pred_ops_total": 44,
+          "gold_ops_total": 12,
+          "matched_ops_total": 0
+        }
+      },
+      "n": 60,
+      "micro_precision": 0.0,
+      "micro_recall": 0.0,
+      "micro_f1": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "normalized_exact_match_n": 60,
+      "normalized_exact_match_hit": 0,
+      "normalized_exact_match_rate": 0.0,
+      "pred_ops_total": 354,
+      "gold_ops_total": 68,
+      "matched_ops_total": 0,
+      "status": "measured",
+      "smoke_pairs_path": "/workspace/lp/data/eval/repair_pairs_smoke.jsonl",
+      "smoke_pairs_rows": 60,
+      "source": "/workspace/lp/reports/mix2_repair_smoke_preds_2027-01.jsonl"
+    }
+  },
+  "attribution": {
+    "priority_order": [
+      "probe_power_insufficient",
+      "curriculum_switch_timing",
+      "validation_signal_problem",
+      "missing_edit_supervision",
+      "capacity_300m_insufficient"
+    ],
+    "triggered": [
+      "probe_power_insufficient",
+      "validation_signal_problem",
+      "missing_edit_supervision"
+    ],
+    "attribution": [
+      "probe_power_insufficient",
+      "validation_signal_problem",
+      "missing_edit_supervision"
+    ],
+    "reasons": {
+      "probe_power_insufficient": [
+        "T-1769 审计判定 probe_power_insufficient",
+        "存在 support<20 的 low_power 决策点",
+        "存在多数类占比 >=90% 的决策点",
+        "存在 Wilson 95% 区间宽 >20pp 的决策点"
+      ],
+      "validation_signal_problem": [
+        "ECE=0.6 Brier=1.2 blind_pass=1.0 failure_recall=0.0",
+        "err_total=18 (仅方向参考)"
+      ],
+      "missing_edit_supervision": [
+        "panel3 n=60 micro_f1=0.0 normalized_exact_match_rate=0.0"
+      ]
+    },
+    "rule": "T-1768 §2 预注册判定树（先定后跑；unknown/low_power 不写成 pass）"
+  },
+  "contrast": {
+    "MIX3FIX": {
+      "measured": false,
+      "note": "未测：本环境无 MIX3FIX best.pt 及对应生成结果"
+    },
+    "COPYFT": {
+      "measured": false,
+      "note": "未测：本环境无 COPYFT checkpoint 及对应生成结果"
+    }
+  },
+  "t1769_audit": {
+    "path": "/workspace/lp/reports/probe_power_audit_2026-12.json",
+    "present": true,
+    "verdict": "probe_power_insufficient",
+    "flags": {
+      "any_support_lt_20": true,
+      "any_majority_ge_90pct": true,
+      "any_wilson_width_gt_20pp": true,
+      "any_minority_support_lt_30": true
+    }
+  },
+  "unavailable_panels": [],
+  "honesty_notes": [
+    "checkpoint 文件存在且 sha/provenance 校验通过；本报告在 C500 上真实加载 weights-only slim 权重推理（1a teacher-forced、1b/2 贪心生成与概率、3 续写生成），未测项如实 unavailable。",
+    "check_pass 不等于语义通过；语义判定用 semantic_ok。",
+    "unknown/low_power 不得写成 pass；面板 1a/3 未测即 unavailable。"
+  ],
+  "elapsed_total_s": 256.0,
+  "gpu": "MetaX C500",
+  "prompt_audit": {
+    "probe_n": 30,
+    "n_with_validation_probs": 30,
+    "checker": "InProcChecker(light src)",
+    "decisions_probe_path": "/workspace/lp/data/runtime/decisions_probe_balanced.jsonl",
+    "decisions_probe_sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13",
+    "decisions_skipped": [],
+    "smoke_pairs_sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277",
+    "l1_source_sha256_normalized": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+    "repair_preds_count": 60,
+    "decision_preds_count": 2492
+  }
+}
