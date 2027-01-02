@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "task": "T-1883",
+ "status": "blocked",
+ "blocked_reason": "C500 spec333 不可用/未完成 500 条逐条预测采集；不伪造数字，不切 V100。",
+ "protocol": {
+  "checkpoint_kind": "MIX2_best_slim weights-only fp16",
+  "max_new_tokens": 480,
+  "decoding": "greedy",
+  "constrain_structure": true,
+  "force_structure": true,
+  "mask_empty_slots": true,
+  "max_blank_tokens": 2,
+  "max_same_token_run": 0,
+  "prompt_kind": "repair_prefix_continuation (run_diag_c500.repair_prompt_text)"
+ },
+ "expected_slim_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+ "expected_eval_pairs_sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+ "baseline_t1819": {
+  "n": 500,
+  "micro_precision": 0.0011090573012939,
+  "micro_recall": 0.005,
+  "micro_f1": 0.0018154311649016639,
+  "macro_f1": 0.0008,
+  "source": "reports/paircausal_summary_2027-01b.json -> paired_eval.mix2_baseline_*",
+  "tolerance_abs": 0.001,
+  "tolerance_rule": "优先要求逐位一致（abs diff <= 1e-12）；若因 C500 greedy/算子非确定性出现偏差，仅当 |diff| <= 0.001 记为 within_tolerance，并原样报告 exact 与 diff，不静默接受更大差异。"
+ },
+ "sources": {
+  "t1819_summary": {
+   "path": "reports\\paircausal_summary_2027-01b.json",
+   "sha256": "1ee197e167ac6b400c998022278b5e11e0921dc78a6871ba948fed9307fd762f"
+  },
+  "eval_pairs_local": {
+   "path": "G:\\t\\paircausal_run\\eval_pairs.jsonl",
+   "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+   "rows": 500
+  },
+  "t1839_heldout_reference": {
+   "path": "G:\\t\\paircausal_run\\results_maskdec\\heldout_500.json",
+   "sha256": "df1022c55088fb74505586f0a2a38b5758d1a1236c93d659fbe2ba04bbe92334"
+  }
+ },
+ "t1839_reference": {
+  "status": "existing_reference_not_new_measurement",
+  "micro_f1": 0.004095213718965959,
+  "macro_f1": 0.0015151515151515152,
+  "source": "G:\\t\\paircausal_run\\results_maskdec\\heldout_500.json"
+ },
+ "measurement": null,
+ "measurement_status": "blocked",
+ "planned_details_path": "G:\\t\\paircausal_audit\\repair_error_predictions_2027-01d.jsonl",
+ "invariants": {
+  "no_eval_or_threshold_modified": true,
+  "large_predictions_not_in_git": true,
+  "no_training": true,
+  "no_v100_or_high_cost_fallback": true
+ }
+}
