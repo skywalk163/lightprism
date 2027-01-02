@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "task": "T-1884",
+ "status": "blocked",
+ "blocked_reason": "C500 spec333 不可用/尚未采集 MIX2 slim 30 条验证探针 softmax；不伪造概率数字，不切 V100。",
+ "protocol": {
+  "probe_source": "data/eval/ladder/L1.json 前 30 题（与 T-1804/2027-01 面板 2 同口径）",
+  "checkpoint_kind": "MIX2_best_slim weights-only fp16",
+  "max_new_tokens": 480,
+  "decoding": "greedy",
+  "constrain_structure": true,
+  "force_structure": true,
+  "max_blank_tokens": 2,
+  "max_same_token_run": 0,
+  "validation_classes": [
+   "PASS",
+   "ERR=RUNTIME",
+   "ERR=CHECKER_FAIL"
+  ],
+  "split_rule": "按 probe id 排序：偶数索引(0,2,..)=dev，奇数索引(1,3,..)=cal；两侧 id 不相交且固定",
+  "temperature_fit": "仅在 dev 上最小化 3 类 NLL 的单一标量 T>0（log 网格 + 三分搜索）；cal 不参与拟合"
+ },
+ "expected_slim_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+ "expected_l1_sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+ "expected_ece_mix2": 0.6,
+ "existing_mix2_panel2": {
+  "source": "reports/diag_l1_breakdown_2027-01.json",
+  "source_sha256": "89e365b6ccaf6adce9fde1c349869b3764659f8c2b352f69bf3caf0b24fc2ddf",
+  "n": 30,
+  "n_with_probs": 30,
+  "ece": 0.6,
+  "brier_multiclass": 1.2,
+  "brier_pass_binary": 0.6,
+  "label_counts": {
+   "PASS": 12,
+   "ERR=RUNTIME": 0,
+   "ERR=CHECKER_FAIL": 18
+  },
+  "prediction_counts": {
+   "PASS": 30
+  },
+  "failure_recall": 0.0,
+  "failure_total": 18,
+  "failure_predicted_as_failure": 0,
+  "blind_pass_count": 18,
+  "blind_pass_rate_over_failures": 1.0,
+  "blind_pass_rate_overall": 0.6,
+  "pass_precision": 0.4,
+  "pass_recall": 1.0,
+  "err_total": 18,
+  "err_reliability": "仅方向参考",
+  "bins": [
+   {
+    "bin": 0,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.6666666666666666,
+    "gap": 0.33333333333333337,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 1,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.6666666666666666,
+    "gap": 0.33333333333333337,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 2,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.0,
+    "gap": 1.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 3,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.0,
+    "gap": 1.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 4,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.0,
+    "gap": 1.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 5,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 1.0,
+    "gap": 0.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 6,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.6666666666666666,
+    "gap": 0.33333333333333337,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 7,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 1.0,
+    "gap": 0.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 8,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.0,
+    "gap": 1.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   },
+   {
+    "bin": 9,
+    "count": 3,
+    "confidence_mean": 1.0,
+    "accuracy": 0.0,
+    "gap": 1.0,
+    "range_low": 1.0,
+    "range_high": 1.0
+   }
+  ]
+ },
+ "measurement_status": "blocked",
+ "measurement": null,
+ "invariants": {
+  "no_g2_threshold_or_prompt_checker_modified": true,
+  "temperature_fit_uses_dev_labels_only": true,
+  "split_fixed_and_disjoint": true,
+  "no_training": true,
+  "no_v100_or_high_cost_fallback": true,
+  "no_pass_or_go_verdict": true
+ }
+}
