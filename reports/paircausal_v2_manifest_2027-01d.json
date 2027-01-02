@@ -1,0 +1,118 @@
+{
+ "schema_version": 1,
+ "task": "T-1885",
+ "name": "paircausal_v2",
+ "seed": 20270102,
+ "rows": 3000,
+ "sha256": "4b368ab37b56f9f9ac2802a17e6bd4cb361c858761cd9cd5b8d69a8ff5d46e11",
+ "output_path": "G:\\t\\paircausal_v2\\paircausal_v2.jsonl",
+ "openi_upload_target": "OpenI 数据集 skywalk163/lp-paircausal-v2-20270102（建议；上传前校验 sha256 与 rows）",
+ "category_counts": {
+  "checker_fail": 1000,
+  "runtime": 1000,
+  "semantic": 1000
+ },
+ "family_counts": {
+  "ARITH3-CHECKER": 1000,
+  "LIST-INDEX-RUNTIME": 1000,
+  "SCALE-SEMANTIC": 1000
+ },
+ "leakage_audit": {
+  "method": "id + 5-gram(normalized token) + code skeleton overlap; any hit => reject",
+  "sources": [
+   {
+    "kind": "ladder",
+    "path": "data\\eval\\ladder\\L0.json",
+    "sha256": "626f7e2ae1d16a87843c63fccedf193d363970608646de5a7b011a26ee183be9",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   },
+   {
+    "kind": "ladder",
+    "path": "data\\eval\\ladder\\L1.json",
+    "sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   },
+   {
+    "kind": "ladder",
+    "path": "data\\eval\\ladder\\L2.json",
+    "sha256": "bd8c735a874bdb083ece75ae05bb230d3ac85d5f77a5afd896acb15f35f08e26",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   },
+   {
+    "kind": "ladder",
+    "path": "data\\eval\\ladder\\L3.json",
+    "sha256": "46d77963b597aa9a40efd117cc0a467e9259d3f30b10e5f1b1cfd98c1e98e91a",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   },
+   {
+    "kind": "repair_pairs_smoke",
+    "path": "data\\eval\\repair_pairs_smoke.jsonl",
+    "sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   },
+   {
+    "kind": "eval_pairs",
+    "path": "G:\\t\\paircausal_run\\eval_pairs.jsonl",
+    "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+    "id_hits": 0,
+    "ngram5_hits": 0,
+    "skeleton_hits": 0,
+    "hits": 0,
+    "examples": {
+     "id": [],
+     "ngram5": [],
+     "skeleton": []
+    }
+   }
+  ],
+  "eval_pairs_checked": true,
+  "total_hits": 0,
+  "passed": true
+ },
+ "relation_to_old_pairs_4500": {
+  "old_sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+  "relation": "独立新增合成数据；不替换、不修改旧 4,500 条，不自动成为训练变量"
+ },
+ "not_auto_training_variable": true,
+ "training_started": false
+}
