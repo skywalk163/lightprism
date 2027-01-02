@@ -196,10 +196,24 @@ def eval_one(tag, ckpt):
     return {"tag": tag, "checkpoint": {"path": str(ckpt), "file_sha256": hashlib.sha256(ckpt.read_bytes()).hexdigest()},
             "panel3": p3}
 
-out = {"schema_version": 1, "task": "T-1838", "pairs_rows": len(pairs),
+out = {"schema_version": 1, "task": "T-1838", "variant": "T-1839", "pairs_rows": len(pairs),
        "pairs_sha256": dc.sha256_file(pairs_path)}
 out["paircausal"] = eval_one("PAIRCAUSAL_MASKDEC", pc_ckpt)
-out["mix2_baseline"] = eval_one("MIX2", base_ckpt)
+# T-1839：MIX2 基线沿用 T-1819 已实测的留出 500 结果（同一 eval_pairs sha / 同一 slim checkpoint sha / 同一协议），避免重复计费
+base_summary = json.loads((repo / "reports" / ("paircausal_summary_" "2027-01b" ".json")).read_text(encoding="utf-8"))
+pe = base_summary["paired_eval"]
+base_sha = hashlib.sha256(base_ckpt.read_bytes()).hexdigest()
+assert pe["n"] == 500 and pe["mix2_checkpoint_sha256"] == base_sha, "MIX2 baseline provenance mismatch"
+out["mix2_baseline"] = {
+    "tag": "MIX2",
+    "checkpoint": {"path": str(base_ckpt), "file_sha256": base_sha},
+    "reused_from": "T-1819 reports/paircausal_summary_2027-01b (same eval_pairs sha 15f8f877… and same slim MIX2 checkpoint sha fcacc0cb…)",
+    "panel3": {"status": "measured", "n": 500,
+               "micro_precision": pe["mix2_baseline_micro_precision"],
+               "micro_recall": pe["mix2_baseline_micro_recall"],
+               "micro_f1": pe["mix2_baseline_edit_f1_micro"],
+               "macro_f1": pe["mix2_baseline_edit_f1_macro"]},
+}
 (work / "heldout_500_2027-01c.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print("HELDOUT", json.dumps({"paircausal_f1": out["paircausal"]["panel3"].get("micro_f1"),
                              "mix2_f1": out["mix2_baseline"]["panel3"].get("micro_f1")}, ensure_ascii=False), flush=True)

@@ -1,0 +1,406 @@
+{
+ "schema_version": 1,
+ "task": "T-1839",
+ "name": "PAIRCAUSAL_MASKDEC",
+ "variant": "PAIRCAUSAL_MASKDEC",
+ "series": "lightprism-pairfix",
+ "status": "completed",
+ "verdict": "partial",
+ "training_executed": true,
+ "steps_requested": 306,
+ "base_step": 4900,
+ "total_steps_target": 5206,
+ "steps_completed": 306,
+ "started_at": "2027-01-02T08:25:29+08:00",
+ "finished_at": "2027-01-02T08:57:55+08:00",
+ "elapsed_s": 1945.8,
+ "trainer_elapsed_s": 1861.47,
+ "platform": {
+  "task_id": 987452,
+  "service": "DEBUG",
+  "acc_card_type": "C500",
+  "spec_id": 333,
+  "torch": "2.8.0+metax3.7.1.3",
+  "python": "3.12.11",
+  "cuda": "11.6",
+  "points_per_hour": 2.0,
+  "wait_before_running_s": 6,
+  "task_duration": "01:46:01",
+  "points_consumed": 3.4,
+  "points_consumed_unit": "POINT",
+  "periods_charged": 17,
+  "stop_source": "USER",
+  "phase_after_stop": "STOPPED",
+  "deleted": true,
+  "delete_outcome": "DELETED",
+  "pending_attempts_note": "2027-01-01 multiple C500/N260 probes stayed CENTER_PENDING with all nodes unavailable: 26 node(s) resource fit failed; 2027-01-02 987452 (C500 spec333, platform image torch2.8-metax3.7.1-py312-c500) scheduled to dpu4 in 6s after cluster recovered. V100 attempt 986983 on 2027-01-01 was stopped by SYSTEM and its ephemeral filesystem was lost; it is NOT used for 2027-01c results.",
+  "hardware_fallback_note": "none in final 2027-01c run: C500 spec333 (METAX-GPGPU, torch 2.8.0+metax3.7.1.3, platform image torch2.8-metax3.7.1-py312-c500)."
+ },
+ "preregistration": {
+  "report": "reports/下一单变量训练预注册_PAIRCAUSAL_MASKDEC_2027-01.md",
+  "attribution_report": "reports/PAIRCAUSAL失败归因_2027-01.md",
+  "mask_audit": "reports/pairfix_mask_audit_2027-01.json",
+  "variable": "PAIRCAUSAL_MASKDEC",
+  "init_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "init_file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "data_sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+  "steps": 306,
+  "seq_len": 1024,
+  "batch_size": 4,
+  "grad_accum": 16,
+  "lr": "3e-4",
+  "warmup": 0,
+  "seed": 20261112,
+  "no_loss_mask": true,
+  "literal_loss_weight": 1.0,
+  "copy_loss_weight": 1.0,
+  "structure_weight": 0.3,
+  "prompt_style": "task",
+  "device": "cuda",
+  "amp": "auto",
+  "activation_checkpointing": true,
+  "eval_every": 25,
+  "keep_best": 1,
+  "keep_last": 1,
+  "init_step": 4900,
+  "reset_best_val_best_step": true,
+  "maskdec": {
+   "env": "PAIRCAUSAL_MASKDEC=1",
+   "rule": "text.count('</CODE>') >= 2 and '<D:' in text",
+   "masked_kinds": [
+    "decision",
+    "validation"
+   ],
+   "expected": {
+    "pair_rows_seen": 4500,
+    "masked_decision_tokens": 18000,
+    "masked_validation_tokens": 9000,
+    "masked_total": 27000
+   },
+   "actual_runtime": {
+    "enabled": true,
+    "pair_rows_seen": 4500,
+    "masked_decision_tokens": 18000,
+    "masked_validation_tokens": 9000,
+    "masked_total": 27000,
+    "expected_ok": true
+   },
+   "applied": true,
+   "expected_ok": true
+  }
+ },
+ "thresholds": {
+  "safety_gate": {
+   "L0_counts_toward_min": 51,
+   "L1_semantic_min": 15,
+   "L0_total": 60,
+   "L1_total": 60
+  },
+  "pass": {
+   "L1_semantic_min": 25,
+   "L1_check_pass_min": 52,
+   "edit_f1_improvement_pp_min": 5.0,
+   "ece_worsen_max": 0.02
+  },
+  "partial": {
+   "L1_semantic_range": [
+    20,
+    24
+   ]
+  },
+  "fail": {
+   "L1_semantic_lt": 20
+  }
+ },
+ "data": {
+  "mix2_sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259",
+  "mix2_rows": 79311,
+  "mix2_available": true,
+  "pair_train_sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2",
+  "pair_train_rows": 4500,
+  "pair_eval_sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b",
+  "pair_eval_rows": 500,
+  "decisions_sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668",
+  "decisions_rows": 241,
+  "merged_rows_expected": 83811,
+  "merged_rows_actual": 83811,
+  "merged_sha256": "ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839",
+  "merged_status": "frozen_verified",
+  "training_view": "translation_tasks.jsonl symlink only; decisions.jsonl validated out-of-band, not fed to trainer (MIX2 recipe had none)",
+  "pair_rendering": "4,500 pair rows trained verbatim from validated multi-<CODE>/<V> sequence_marked via mixed_train runtime shim",
+  "validation_tail": "MIX2 original last 32 rows preserved at tail of rendered translation samples"
+ },
+ "init_checkpoint": {
+  "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "step": 4900,
+  "slim": true,
+  "verified": true
+ },
+ "checkpoint": {
+  "best_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/best.pt",
+  "best_exists": true,
+  "best_sha256": "e02a00ee09c34ac2e602455e39b9dbc20c276411c6c72ad619a201fd42c97d4f",
+  "best_step": 5150,
+  "best_val_loss": 0.17658,
+  "last_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/model.pt",
+  "last_exists": true,
+  "last_sha256": "b0aa85fd276d0d100b2f8f79a394d6b4b2d0ce5ced51b928925b832098825b16",
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7"
+ },
+ "training": {
+  "loss_first": 0.58552,
+  "loss_last": 0.17227,
+  "loss_min": 0.15386,
+  "loss_mean": 0.189,
+  "val_loss_best": 0.17658,
+  "best_step": 5150,
+  "trainer_elapsed_s": 1861.47,
+  "history_steps": 306
+ },
+ "maskdec_runtime": {
+  "enabled": true,
+  "env": "PAIRCAUSAL_MASKDEC",
+  "value": "1",
+  "module": "scripts/pairfix_mask.py",
+  "rule": "is_pair_repair_sequence",
+  "mask_kinds": [
+   "decision",
+   "validation"
+  ],
+  "stats_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/pairfix_maskdec_stats.json",
+  "expected": {
+   "pair_rows_seen": 4500,
+   "masked_decision_tokens": 18000,
+   "masked_validation_tokens": 9000,
+   "masked_total": 27000
+  },
+  "applied": true,
+  "pair_rows_seen": 4500,
+  "masked_decision_tokens": 18000,
+  "masked_validation_tokens": 9000,
+  "masked_total": 27000,
+  "masked_rows": 4500,
+  "texts_seen": 84174,
+  "expected_ok": true
+ },
+ "g2": {
+  "status": "measured",
+  "L0_counts_toward": 60,
+  "L0_total": 60,
+  "L0_truncated": 0,
+  "L0_empty_code": 0,
+  "L1_semantic_ok": 21,
+  "L1_check_pass": 56,
+  "L1_total": 60,
+  "L1_truncated": 0,
+  "g2_safety_pass": true,
+  "g2_pass": true,
+  "verdict_overall": "partial",
+  "eval_json": "reports/t1358_paircausal_maskdec_g2_eval_2027-01c.json",
+  "wilson95": {
+   "L0_counts_toward": [
+    0.939828,
+    1.0
+   ],
+   "L1_semantic_ok": [
+    0.241678,
+    0.476374
+   ],
+   "L1_check_pass": [
+    0.840746,
+    0.973771
+   ]
+  }
+ },
+ "panels": {
+  "1a": {
+   "status": "measured",
+   "n": 2492,
+   "n_points": 7,
+   "accuracy_micro": 0.8667736757624398,
+   "accuracy_macro": 0.8820184790334044,
+   "majority_baseline_micro": 0.8667736757624398,
+   "majority_baseline_macro": 0.8820184790334044,
+   "minority_class_recall_micro": 0.0,
+   "wilson95_micro": {
+    "k": 2160,
+    "n": 2492,
+    "rate": 0.8667736757624398,
+    "low": 0.8528651862367236,
+    "high": 0.8795530890256167
+   },
+   "verdict": "fail_zero_signal",
+   "low_power": false,
+   "per_point": {
+    "EDIT": {
+     "n": 402,
+     "accuracy": 0.8009950248756219
+    },
+    "SAFE": {
+     "n": 402,
+     "accuracy": 1.0
+    },
+    "RETRY": {
+     "n": 402,
+     "accuracy": 0.8805970149253731
+    },
+    "FIX": {
+     "n": 80,
+     "accuracy": 1.0
+    },
+    "NEXT": {
+     "n": 402,
+     "accuracy": 0.7860696517412935
+    },
+    "CTX": {
+     "n": 402,
+     "accuracy": 0.7810945273631841
+    },
+    "PLAN": {
+     "n": 402,
+     "accuracy": 0.9253731343283582
+    }
+   }
+  },
+  "1b": {
+   "status": "measured",
+   "n": 30,
+   "total_tokens": 4736,
+   "decision_token_count": 0,
+   "legal_decision_token_count": 0,
+   "decision_density_pooled": 0.0,
+   "legal_decision_exact_match_rate": null
+  },
+  "2": {
+   "status": "measured",
+   "n": 30,
+   "n_with_probs": 30,
+   "ece": 0.7,
+   "brier_multiclass": 1.4,
+   "failure_recall": 0.0,
+   "failure_total": 21,
+   "blind_pass_count": 21,
+   "blind_pass_rate_over_failures": 1.0,
+   "pass_precision": 0.3,
+   "pass_recall": 1.0,
+   "err_total": 21,
+   "err_reliability": "仅方向参考"
+  },
+  "3": {
+   "status": "measured",
+   "n": 60,
+   "micro_precision": 0.02023809523809524,
+   "micro_recall": 0.25,
+   "micro_f1": 0.03744493392070485,
+   "macro_f1": 0.02382467532467532,
+   "normalized_exact_match_rate": 0.0,
+   "pred_ops_total": 840,
+   "gold_ops_total": 68,
+   "matched_ops_total": 17
+  }
+ },
+ "paired_eval": {
+  "n": 500,
+  "dataset": "eval_pairs.jsonl (sha 15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b)",
+  "paircausal_edit_f1_micro": 0.004095213718965959,
+  "paircausal_edit_f1_macro": 0.0015151515151515152,
+  "paircausal_micro_precision": 0.002419110976716057,
+  "paircausal_micro_recall": 0.013333333333333334,
+  "mix2_baseline_edit_f1_micro": 0.0018154311649016639,
+  "mix2_baseline_edit_f1_macro": 0.0008,
+  "mix2_baseline_micro_precision": 0.0011090573012939,
+  "mix2_baseline_micro_recall": 0.005,
+  "edit_f1_micro_delta_pp": 0.228,
+  "edit_f1_macro_delta_pp": 0.0715,
+  "paircausal_checkpoint_sha256": "e02a00ee09c34ac2e602455e39b9dbc20c276411c6c72ad619a201fd42c97d4f",
+  "mix2_checkpoint_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "paircausal_elapsed_s": null,
+  "mix2_baseline_source": "T-1819 reports/paircausal_summary_2027-01b (same eval_pairs sha 15f8f877… and same slim MIX2 checkpoint sha fcacc0cb…)",
+  "paircausal_by_family": {
+   "L1-01": {
+    "n": 100,
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "normalized_exact_match_rate": 0.0
+   },
+   "L1-05": {
+    "n": 100,
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "normalized_exact_match_rate": 0.0
+   },
+   "L1-09": {
+    "n": 100,
+    "micro_f1": 0.013434089000839632,
+    "macro_f1": 0.007575757575757576,
+    "normalized_exact_match_rate": 0.0
+   },
+   "L1-10": {
+    "n": 100,
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "normalized_exact_match_rate": 0.0
+   },
+   "RUNTIME-INDEX": {
+    "n": 100,
+    "micro_f1": 0.0,
+    "macro_f1": 0.0,
+    "normalized_exact_match_rate": 0.0
+   }
+  }
+ },
+ "verdict_rule": {
+  "safety_gate_pass": true,
+  "pass_conditions": {
+   "G2_safety_pass": true,
+   "L1_semantic_ge_25": false,
+   "L1_check_pass_ge_52": true,
+   "edit_f1_improvement_pp_ge_5": false,
+   "ece_worsen_le_0_02": false
+  },
+  "fail_triggers": [],
+  "ece_worsen_vs_mix2": 0.1,
+  "selected": "partial"
+ },
+ "comparison_baselines": {
+  "mix2": {
+   "L0_counts_toward": 60,
+   "L1_semantic_ok": 22,
+   "L1_check_pass": 59,
+   "decision_acc_micro": 0.8667736757624398,
+   "ece": 0.6,
+   "smoke_micro_f1": 0.0,
+   "heldout500_micro_f1": 0.0018154311649016639,
+   "source": "reports/mix2_summary_2026-12.json + reports/diag_l1_breakdown_2027-01.json + T-1819 reports/paircausal_summary_2027-01b"
+  },
+  "paircausal_2027_01b": {
+   "verdict": "fail",
+   "L0_counts_toward": 60,
+   "L1_semantic_ok": 17,
+   "L1_check_pass": 53,
+   "decision_acc_micro": 0.7195024077046549,
+   "ece": 0.7327756665746332,
+   "smoke_micro_f1": 0.03406813627254509,
+   "heldout500_micro_f1": 0.027588555858310625
+  }
+ },
+ "unlock_950m": false,
+ "rollback": "keep_candidate_for_review",
+ "rollback_note": "未自动解锁 950M，待 T-1840 门禁复核",
+ "eval_unchanged": true,
+ "checker_unchanged": true,
+ "g2_thresholds_unchanged": true,
+ "tokenspace_unchanged": true,
+ "runtime_notes": [
+  "T-1839 唯一变量 PAIRCAUSAL_MASKDEC：仅 4,500 条配对行的决定（decision）/验证（validation）token loss weight 置 0（27,000 位置）；其余数据/初始化/步数/超参/阈值与 T-1819 完全一致。",
+  "mask 运行期统计由 mixed_train.py 写入 meta/log：pair_rows_seen=4500 / masked_decision_tokens=18000 / masked_validation_tokens=9000 / masked_total=27000；expected_ok 必须为 True。",
+  "MIX2 留出 500 基线沿用 T-1819 同协议/同 eval_pairs sha/同 slim checkpoint 的已实测结果（micro F1 0.0018154311649016639），runner 内校验 provenance。",
+  "恢复说明：上传到 C500 容器的精简源码包未包含 reports/paircausal_summary_2027-01b.json；首轮 step6 在完成 PAIRCAUSAL_MASKDEC 500 条推理后读基线 summary 时缺文件。已上传该基线 summary 到容器 reports/ 并仅重跑 step6，生成 heldout_500_2027-01c.json；训练、G2、三面板诊断均未重跑，使用同一 best.pt（sha256 一致）。"
+ ],
+ "honesty_notes": [
+  "训练真实完成 306 步并产出 best.pt/last.pt；G2/三面板/留出 500 均为真实加载权重实测，无伪造数字。",
+  "最终 verdict=partial（按预注册阈值计算）；不自动解锁 950M。",
+  "单 seed 结果；不追加第二变量；若 fail 已按预注册回滚 MIX2。"
+ ]
+}

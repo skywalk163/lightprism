@@ -1,0 +1,321 @@
+[T-1839 PAIRCAUSAL_MASKDEC 2027-01c REAL RUN]
+task=987452 service=DEBUG card=C500 torch=2.8.0+metax3.7.1.3 cuda=11.6
+merged_sha256=ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839 rows=83811 mix2_sha256=b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259 pair_train_sha256=ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2 pair_eval_sha256=15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b
+init_file_sha256=fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860 source_sha256=f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7 step=4900 slim=True
+maskdec=ENABLED=True pair_rows_seen=4500 masked_decision_tokens=18000 masked_validation_tokens=9000 masked_total=27000 expected_ok=True
+steps_requested=306 base_step=4900 total_steps_target=5206 trainer_steps_history=306
+best_sha256=e02a00ee09c34ac2e602455e39b9dbc20c276411c6c72ad619a201fd42c97d4f best_step=5150 best_val_loss=0.17658
+last_sha256=b0aa85fd276d0d100b2f8f79a394d6b4b2d0ce5ced51b928925b832098825b16 elapsed_s=1945.8
+verdict=partial G2_L0=60/60 L1_semantic=21/60 L1_check_pass=56/60
+panel1a_acc_micro=0.8667736757624398 panel1b_density=0.0 panel2_ece=0.7 panel3_smoke_micro_f1=0.03744493392070485
+heldout500_maskdec_micro_f1=0.004095213718965959 mix2_micro_f1=0.0018154311649016639 delta_pp=0.228
+--- mixed_train wrapper log ---
+[paircausal] init file_sha=fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860 source_sha=f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7 step=4900 slim=True ok=True
+[paircausal] data ok: merged_rows=83811 merged_sha=ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839
+[PAIRCAUSAL_MASKDEC-train] start 2027-01-02T08:25:26+08:00
+[focus] data_sha ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839 ckpt_sha fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860 decisions_sha None
+[PAIRCAUSAL_MASKDEC-train] sanitized init -> /workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC_init_reset.pt (best_val/best_step cleared)
+[PAIRCAUSAL_MASKDEC-train] launching: /opt/conda/bin/python /workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/_paircausal_entry.py --config configs/300m.json --steps 5206 --seq-len 1024 --batch-size 4 --grad-accum 16 --data-dir /workspace/work/paircausal_maskdec/train_data --out-dir /workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC --resume /workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC_init_reset.pt --prompt-style task --structure-weight 0.3 --no-loss-mask --literal-loss-weight 1.0 --copy-loss-weight 1.0 --device cuda --amp auto --activation-checkpointing --lr 3e-4 --warmup 0 --seed 20261112 --log-every 25 --eval-every 25 --keep-best 1 --keep-last 1
+[PAIRCAUSAL_MASKDEC-train] child pid 336
+[PAIRCAUSAL_MASKDEC-train] DONE {"rc": 0, "end_iso": "2027-01-02T08:57:55+08:00", "end_epoch": 1798851475.26779, "elapsed_s": 1945.8, "model_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/model.pt", "model_exists": true, "model_sha256": "b0aa85fd276d0d100b2f8f79a394d6b4b2d0ce5ced51b928925b832098825b16", "best_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/best.pt", "best_exists": true, "best_sha256": "e02a00ee09c34ac2e602455e39b9dbc20c276411c6c72ad619a201fd42c97d4f", "train_log_json": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/train_log.json", "train_log_json_exists": true}
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:6001: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:769.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+  [G2] 20/120 41s
+  [G2] 40/120 63s
+  [G2] 60/120 85s
+  [G2] 80/120 154s
+  [G2] 100/120 206s
+  [G2] 120/120 279s
+G2 {'L0': {'n': 60, 'counts_toward': 60, 'truncated': 0, 'empty_code': 0}, 'L1': {'n': 60, 'counts_toward': 60, 'check_pass': 56, 'semantic_ok': 21, 'truncated': 0}} {'L0_min': 51, 'L1_min': 15, 'L0_pass': True, 'L1_pass': True, 'pass': True}
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:6001: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:769.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+  [1a] 50/402 decisions=301 3s
+  [1a] 100/402 decisions=602 4s
+  [1a] 150/402 decisions=910 5s
+  [1a] 200/402 decisions=1210 6s
+  [1a] 250/402 decisions=1519 7s
+  [1a] 300/402 decisions=1861 8s
+  [1a] 350/402 decisions=2180 9s
+  [1a] 400/402 decisions=2480 10s
+  [1b/2] 5/30 34s
+  [1b/2] 10/30 56s
+  [1b/2] 15/30 61s
+  [1b/2] 20/30 80s
+  [1b/2] 25/30 102s
+  [1b/2] 30/30 107s
+  [3] 10/60 33s
+  [3] 20/60 54s
+  [3] 30/60 78s
+  [3] 40/60 111s
+  [3] 50/60 139s
+  [3] 60/60 147s
+DIAG {"p1a_acc": 0.8667736757624398, "p1b_density": 0.0, "p2_ece": 0.7, "p3_micro_f1": 0.03744493392070485}
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:6001: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:769.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+  [3] 10/500 50s
+  [3] 20/500 86s
+  [3] 30/500 121s
+  [3] 40/500 157s
+  [3] 50/500 193s
+  [3] 60/500 228s
+  [3] 70/500 264s
+  [3] 80/500 300s
+  [3] 90/500 335s
+  [3] 100/500 370s
+  [3] 110/500 403s
+  [3] 120/500 436s
+  [3] 130/500 470s
+  [3] 140/500 504s
+  [3] 150/500 536s
+  [3] 160/500 568s
+  [3] 170/500 601s
+  [3] 180/500 636s
+  [3] 190/500 669s
+  [3] 200/500 702s
+  [3] 210/500 727s
+  [3] 220/500 753s
+  [3] 230/500 775s
+  [3] 240/500 801s
+  [3] 250/500 821s
+  [3] 260/500 839s
+  [3] 270/500 863s
+  [3] 280/500 884s
+  [3] 290/500 907s
+  [3] 300/500 930s
+  [3] 310/500 963s
+  [3] 320/500 996s
+  [3] 330/500 1029s
+  [3] 340/500 1062s
+  [3] 350/500 1096s
+  [3] 360/500 1129s
+  [3] 370/500 1162s
+  [3] 380/500 1195s
+  [3] 390/500 1228s
+  [3] 400/500 1261s
+  [3] 410/500 1271s
+  [3] 420/500 1279s
+  [3] 430/500 1286s
+  [3] 440/500 1295s
+  [3] 450/500 1302s
+  [3] 460/500 1310s
+  [3] 470/500 1318s
+  [3] 480/500 1326s
+  [3] 490/500 1335s
+  [3] 500/500 1342s
+  [heldout] PAIRCAUSAL_MASKDEC done 1363s micro_f1=0.004095213718965959
+--- recovery: initial step 6 failed because reports/paircausal_summary_2027-01b.json was not present in the stripped upload tarball; uploaded baseline summary and reran step 6 (heldout_500_2027-01c.json produced successfully) ---
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:6001: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:769.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+  [3] 10/500 43s
+  [3] 20/500 77s
+  [3] 30/500 112s
+  [3] 40/500 148s
+  [3] 50/500 183s
+  [3] 60/500 218s
+  [3] 70/500 253s
+  [3] 80/500 288s
+  [3] 90/500 323s
+  [3] 100/500 358s
+  [3] 110/500 390s
+  [3] 120/500 423s
+  [3] 130/500 457s
+  [3] 140/500 490s
+  [3] 150/500 523s
+  [3] 160/500 554s
+  [3] 170/500 587s
+  [3] 180/500 620s
+  [3] 190/500 653s
+  [3] 200/500 685s
+  [3] 210/500 709s
+  [3] 220/500 735s
+  [3] 230/500 757s
+  [3] 240/500 783s
+  [3] 250/500 803s
+  [3] 260/500 821s
+  [3] 270/500 844s
+  [3] 280/500 864s
+  [3] 290/500 888s
+  [3] 300/500 910s
+  [3] 310/500 942s
+  [3] 320/500 975s
+  [3] 330/500 1008s
+  [3] 340/500 1040s
+  [3] 350/500 1073s
+  [3] 360/500 1105s
+  [3] 370/500 1138s
+  [3] 380/500 1170s
+  [3] 390/500 1203s
+  [3] 400/500 1235s
+  [3] 410/500 1245s
+  [3] 420/500 1253s
+  [3] 430/500 1261s
+  [3] 440/500 1269s
+  [3] 450/500 1277s
+  [3] 460/500 1284s
+  [3] 470/500 1293s
+  [3] 480/500 1301s
+  [3] 490/500 1309s
+  [3] 500/500 1316s
+  [heldout] PAIRCAUSAL_MASKDEC done 1337s micro_f1=0.004095213718965959
+HELDOUT {"paircausal_f1": 0.004095213718965959, "mix2_f1": 0.0018154311649016639}
+[paircausal_maskdec] DONE outdir=/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC
+--- trainer real log ---
+[runtime] 设备 cuda:0 · 后端 NVIDIA CUDA · MetaX C500 64GB cc=8.0 · AMP bf16
+[runtime] 激活重算：已包裹 20 层
+[resume] 从 /workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC_init_reset.pt 恢复：step=4900 cursor={'epoch': 0, 'pos': 0} best_val=None
+/opt/conda/lib/python3.12/site-packages/torch/nn/functional.py:6001: UserWarning: 1Torch was not compiled with memory efficient attention. (Triggered internally at /workspace/framework/mcPytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:769.)
+  return _scaled_dot_product_attention(query, key, value, attn_mask, dropout_p, is_causal, scale = scale, enable_gqa = enable_gqa)
+{"step": 4925, "loss": 0.22271, "lr": 3.203e-05, "elapsed_s": 151.96, "grad_norm": 0.1178, "tok_per_s": 673.9, "token_loss": {"code": {"n": 4096, "loss": 0.56523}}, "val_loss": 0.18222}
+{"step": 4950, "loss": 0.18651, "lr": 3.169e-05, "elapsed_s": 308.28, "grad_norm": 0.1025, "tok_per_s": 664.3, "token_loss": {"code": {"n": 4096, "loss": 0.19903}}, "val_loss": 0.17773}
+{"step": 4975, "loss": 0.18539, "lr": 3.138e-05, "elapsed_s": 461.77, "grad_norm": 0.0973, "tok_per_s": 665.3, "token_loss": {"code": {"n": 4096, "loss": 0.19365}}, "val_loss": 0.17744}
+{"step": 5000, "loss": 0.17128, "lr": 3.11e-05, "elapsed_s": 615.18, "grad_norm": 0.0873, "tok_per_s": 665.8, "token_loss": {"code": {"n": 4096, "loss": 0.22328}}, "val_loss": 0.17835}
+{"step": 5025, "loss": 0.18562, "lr": 3.085e-05, "elapsed_s": 764.67, "grad_norm": 0.0913, "tok_per_s": 669.6, "token_loss": {"code": {"n": 4096, "loss": 0.19107}}, "val_loss": 0.18049}
+{"step": 5050, "loss": 0.1747, "lr": 3.063e-05, "elapsed_s": 915.02, "grad_norm": 0.0786, "tok_per_s": 671.5, "token_loss": {"code": {"n": 4096, "loss": 0.19408}}, "val_loss": 0.17919}
+{"step": 5075, "loss": 0.17715, "lr": 3.045e-05, "elapsed_s": 1066.26, "grad_norm": 0.0785, "tok_per_s": 672.3, "token_loss": {"code": {"n": 4096, "loss": 0.20137}}, "val_loss": 0.17794}
+{"step": 5100, "loss": 0.1685, "lr": 3.029e-05, "elapsed_s": 1217.3, "grad_norm": 0.077, "tok_per_s": 673.0, "token_loss": {"code": {"n": 4096, "loss": 0.18905}}, "val_loss": 0.17891}
+{"step": 5125, "loss": 0.17811, "lr": 3.017e-05, "elapsed_s": 1368.35, "grad_norm": 0.0875, "tok_per_s": 673.5, "token_loss": {"code": {"n": 4096, "loss": 0.17384}}, "val_loss": 0.17875}
+{"step": 5150, "loss": 0.17714, "lr": 3.008e-05, "elapsed_s": 1519.52, "grad_norm": 0.0722, "tok_per_s": 673.9, "token_loss": {"code": {"n": 4096, "loss": 0.22093}}, "val_loss": 0.17658}
+{"step": 5175, "loss": 0.16865, "lr": 3.003e-05, "elapsed_s": 1673.31, "grad_norm": 0.0804, "tok_per_s": 673.2, "token_loss": {"code": {"n": 4096, "loss": 0.34947}}, "val_loss": 0.17767}
+{"step": 5200, "loss": 0.18223, "lr": 3e-05, "elapsed_s": 1824.95, "grad_norm": 0.0794, "tok_per_s": 673.3, "token_loss": {"code": {"n": 4096, "loss": 0.19934}}, "val_loss": 0.17938}
+{
+  "summary": {
+    "steps": 5206,
+    "step_count": 5206,
+    "resumed_from": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC_init_reset.pt",
+    "final_loss": 0.17227,
+    "first_loss": 0.58552,
+    "best_val_loss": 0.17658,
+    "best_val_step": 5150,
+    "overfit_step": 5025,
+    "val_history": [
+      {
+        "step": 4925,
+        "val_loss": 0.18222
+      },
+      {
+        "step": 4950,
+        "val_loss": 0.17773
+      },
+      {
+        "step": 4975,
+        "val_loss": 0.17744
+      },
+      {
+        "step": 5000,
+        "val_loss": 0.17835
+      },
+      {
+        "step": 5025,
+        "val_loss": 0.18049
+      },
+      {
+        "step": 5050,
+        "val_loss": 0.17919
+      },
+      {
+        "step": 5075,
+        "val_loss": 0.17794
+      },
+      {
+        "step": 5100,
+        "val_loss": 0.17891
+      },
+      {
+        "step": 5125,
+        "val_loss": 0.17875
+      },
+      {
+        "step": 5150,
+        "val_loss": 0.17658
+      },
+      {
+        "step": 5175,
+        "val_loss": 0.17767
+      },
+      {
+        "step": 5200,
+        "val_loss": 0.17938
+      }
+    ],
+    "tokens_seen": 21323776,
+    "params": 257207808,
+    "params_non_embedding": 253013504,
+    "vocab_size": 4096,
+    "device": "cuda:0",
+    "amp": "bf16",
+    "world_size": 1,
+    "dist_backend": "",
+    "loss_mask": false,
+    "structure_weight": 0.3,
+    "peak_mem_mb": 5118.1,
+    "elapsed_s": 1864.32,
+    "dataset": {
+      "data_dir": "/workspace/work/paircausal_maskdec/train_data",
+      "corpus_source": "light_root",
+      "corpus_files": 0,
+      "corpus_files_skipped": 392,
+      "skipped_paths": [
+        "antlrparser/modules/data_models.light",
+        "antlrparser/modules/math_utils.light",
+        "antlrparser/modules/string_utils.light",
+        "antlrparser/self_hosted/ast.light",
+        "antlrparser/self_hosted/bootstrap_test.light",
+        "antlrparser/self_hosted/interpreter.light",
+        "antlrparser/self_hosted/llvm_codegen.light",
+        "antlrparser/self_hosted/parser.light",
+        "antlrparser/self_hosted/simple_test.light",
+        "antlrparser/self_hosted/stdlib.light"
+      ],
+      "train_files": 0,
+      "val_files": 0,
+      "sample_counts": {
+        "sft": 363,
+        "light_only": 79311,
+        "pair": 4500
+      },
+      "sample_repeats": {
+        "sft": 363,
+        "light_only": 79311,
+        "pair": 4500
+      },
+      "corpus_tokens": 0,
+      "sample_tokens": 11432485,
+      "train_blocks": 11164,
+      "val_blocks": 4,
+      "train_tokens": 11431936,
+      "val_tokens": 4096,
+      "control_tokens": 452370,
+      "decision_tokens": 18000,
+      "validation_tokens": 88674,
+      "unk_tokens": 139439,
+      "control_ratio": 0.039569,
+      "decision_ratio": 0.001574,
+      "unk_ratio": 0.012197,
+      "control_weight": 0.35,
+      "loss_mask": false,
+      "structure_weight": 0.3,
+      "literal_loss_weight": 1.0,
+      "literal_tokens": 0,
+      "literal_token_ratio": 0.0,
+      "copy_loss_weight": 1.0,
+      "copy_literal_tokens": 0,
+      "copy_literal_token_ratio": 0.0,
+      "prompt_style": "task",
+      "masked_prompt_tokens": 0,
+      "keep_last": 1,
+      "keep_best": 1,
+      "raw_sample_tokens": 11436752,
+      "raw_total_tokens": 11436752,
+      "raw_control_tokens": 452370,
+      "raw_decision_tokens": 18000,
+      "raw_validation_tokens": 88674,
+      "raw_control_ratio": 0.039554,
+      "raw_decision_ratio": 0.001574,
+      "seq_len": 1024,
+      "val_ratio": 0.05,
+      "split_seed": 20261112
+    }
+  },
+  "checkpoint": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/model.pt"
+}
+[PAIRCAUSAL_MASKDEC] {"enabled": true, "env": "PAIRCAUSAL_MASKDEC", "value": "1", "module": "scripts/pairfix_mask.py", "rule": "is_pair_repair_sequence", "mask_kinds": ["decision", "validation"], "stats_path": "/workspace/lp/exp_work/out/PAIRCAUSAL_MASKDEC/pairfix_maskdec_stats.json", "expected": {"pair_rows_seen": 4500, "masked_decision_tokens": 18000, "masked_validation_tokens": 9000, "masked_total": 27000}, "applied": true, "pair_rows_seen": 4500, "masked_decision_tokens": 18000, "masked_validation_tokens": 9000, "masked_total": 27000, "masked_rows": 4500, "texts_seen": 84174, "expected_ok": true}
