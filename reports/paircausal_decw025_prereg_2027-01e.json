@@ -1,0 +1,129 @@
+{
+ "schema_version": 1,
+ "task": "T-1886",
+ "series": "lightprism-decide",
+ "name": "PAIRCAUSAL_DECW025",
+ "suffix": "2027-01e",
+ "created": "2027-01-02",
+ "frozen": true,
+ "training_started": false,
+ "c500_started": false,
+ "data": {
+  "merged": {
+   "rows": 83811,
+   "sha256": "ebeca4d0011dbc871a5808d1eee8edbb9095156fd9a7383f1cfa493826b59839"
+  },
+  "mix2": {
+   "rows": 79311,
+   "sha256": "b73d616758e832fd36cc36666c7c4628ecda6418dd2403f9baa89b65a153e259"
+  },
+  "pair_train": {
+   "rows": 4500,
+   "sha256": "ea8cef1ad1975a0c21bd5de38b04eaf6dfcc61e306da9cddc40c80eafb1497a2"
+  },
+  "eval_pairs": {
+   "rows": 500,
+   "sha256": "15f8f877c90d56ceef6ca05bd87c03173990655f684ff9f8f6bb20bb8649866b"
+  },
+  "decisions": {
+   "rows": 241,
+   "sha256": "c0ef890d62857a9204abd507e3cdadef8d4118d8cc8eac54839f73e015de5668"
+  }
+ },
+ "init": {
+  "file": "MIX2_best.pt",
+  "format": "weights-only fp16 slim",
+  "file_sha256": "fcacc0cbe346e3e3a6d0c8752a5fe281a3ce1bad84f659b405132afd54302860",
+  "source_sha256": "f0acb5202e20c84e989eda7813e1031a6695e32faf8cfe9002264d836d554fb7",
+  "step": 4900,
+  "best_val": 0.17617
+ },
+ "hyperparams": {
+  "steps": 306,
+  "base_step": 4900,
+  "target_step": 5206,
+  "seq_len": 1024,
+  "batch_size": 4,
+  "grad_accum": 16,
+  "lr": "3e-4",
+  "warmup": 0,
+  "seed": 20261112,
+  "loss_mask": false,
+  "literal_loss_weight": 1.0,
+  "copy_loss_weight": 1.0,
+  "structure_weight": 0.3,
+  "prompt_style": "task",
+  "amp": "auto",
+  "activation_checkpointing": true,
+  "eval_every": 25,
+  "keep_best": 1,
+  "keep_last": 1
+ },
+ "single_variable": {
+  "name": "PAIRCAUSAL_DECW025",
+  "env": "PAIRCAUSAL_DECW",
+  "env_value": "0.25",
+  "weight": 0.25,
+  "pair_rows": 4500,
+  "weighted_positions_total": 27000,
+  "masked_decision_tokens": 18000,
+  "masked_validation_tokens": 9000,
+  "rule": "仅 4,500 条配对行的 decision/validation token loss weight 从 0 改为 0.25；其余 token 保持 1.0；MIX2 79,311 行保持 1.0",
+  "frozen_invariants": [
+   "输入序列不变",
+   "数据行顺序不变",
+   "阈值不变",
+   "checker 不变",
+   "题面不变",
+   "TokenSpace 不变",
+   "不叠加第二变量（不改用 v2 数据/不换 init/不改步数）"
+  ]
+ },
+ "acceptance": {
+  "safety_gate": {
+   "L0_min": 51,
+   "L0_n": 60,
+   "L1_semantic_min": 15,
+   "L1_n": 60,
+   "also_check_pass_min": 52
+  },
+  "pass": {
+   "L1_semantic_min": 25,
+   "L1_check_pass_min": 52,
+   "heldout_edit_f1_gain_vs_mix2_pp_min": 5.0,
+   "ece_worsening_max": 0.02
+  },
+  "fail": {
+   "conditions": [
+    "安全门失守（L0<51/60 或 L1 sem<15/60）",
+    "L1 sem<20/60"
+   ]
+  },
+  "verdict_order": "安全门失守或 L1 sem<20/60 => fail；否则满足 pass 全部条件 => pass；其余 => partial",
+  "fail_action": "回滚 MIX2",
+  "auto_unlock_950m": false,
+  "note": "不自动解锁 950M"
+ },
+ "comparison_baseline": {
+  "name": "PAIRCAUSAL_MASKDEC",
+  "suffix": "2027-01c",
+  "p1a_accuracy_micro": 0.8667736757624398,
+  "L1_semantic": 21,
+  "L1_check_pass": 56,
+  "p2_ece": 0.700,
+  "p1b_decision_density": 0.0,
+  "p3_smoke_micro_f1": 0.037447712102985846
+ },
+ "artifacts": {
+  "suffix": "2027-01e",
+  "does_not_overwrite": ["2027-01", "2027-01b", "2027-01c"],
+  "planned": [
+   "reports/PAIRCAUSAL_DECW025真训_2027-01e.md",
+   "reports/paircausal_decw025_summary_2027-01e.json",
+   "reports/t1358_paircausal_decw025_g2_eval_2027-01e.json",
+   "reports/t1358_paircausal_decw025_train_2027-01e.log",
+   "tests/test_paircausal_decw025_2027_01e.py"
+  ],
+  "weight_archive": "训练完先导出 best_slim.pt（weights-only fp16，约 522MB）并按 ≤100MB 分片，下载/上传 OpenI 模型后再 stop/delete C500"
+ }
+}
