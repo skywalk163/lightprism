@@ -11,6 +11,18 @@ import pairfix_mask as _pairfix_mask
 
 REPO = Path(os.environ.get("LP_REPO", "/workspace/lp"))
 MASKDEC_ENABLED = _pairfix_mask.maskdec_enabled()
+DECW_ENABLED = _pairfix_mask.decw_enabled()
+if MASKDEC_ENABLED and DECW_ENABLED:
+    raise SystemExit(
+        "PAIRCAUSAL_MASKDEC and PAIRCAUSAL_DECW=0.25 are mutually exclusive; enable at most one")
+DECW_WEIGHT = _pairfix_mask.DECW_TARGET_WEIGHT
+DECW_EXPECTED = {
+    "pair_rows_seen": 4500,
+    "masked_decision_tokens": 18000,
+    "masked_validation_tokens": 9000,
+    "weighted_total": 27000,
+    "weight": 0.25,
+}
 MASKDEC_EXPECTED = {
     "pair_rows_seen": 4500,
     "masked_decision_tokens": 18000,
@@ -70,6 +82,64 @@ def _maskdec_dump_stats():
 
 _maskdec_atexit.register(_maskdec_dump_stats)
 # ---- end T-1838 PAIRCAUSAL_MASKDEC ----
+'''
+
+DECW_SHIM_TEMPLATE = '''
+# ---- T-1888 PAIRCAUSAL_DECW runtime shim (enabled only when PAIRCAUSAL_DECW=0.25) ----
+import atexit as _decw_atexit
+_DECW_SCRIPTS = __SCRIPTS_DIR__
+if _DECW_SCRIPTS not in sys.path:
+    sys.path.insert(0, _DECW_SCRIPTS)
+import pairfix_mask as _pairfix_mask
+_DECW_STATS_PATH = __STATS_PATH__
+_DECW_WEIGHT = __WEIGHT__
+_DECW_STATS = {
+    "enabled": True,
+    "weight": _DECW_WEIGHT,
+    "pair_rows_seen": 0,
+    "masked_decision_tokens": 0,
+    "masked_validation_tokens": 0,
+    "weighted_total": 0,
+    "rows": 0,
+    "texts_seen": 0,
+    "rule": "is_pair_repair_sequence",
+}
+_orig_encode_with_weights = td.encode_with_weights
+
+
+def encode_with_weights(vocab, text, control_weight=0.35,
+                        literal_loss_weight=1.0, copy_loss_weight=1.0):
+    ids, weights = _orig_encode_with_weights(
+        vocab, text, control_weight,
+        literal_loss_weight=literal_loss_weight,
+        copy_loss_weight=copy_loss_weight)
+    _DECW_STATS["texts_seen"] += 1
+    if not _pairfix_mask.is_pair_repair_sequence(text):
+        return ids, weights
+    _DECW_STATS["pair_rows_seen"] += 1
+    new_weights, counts = _pairfix_mask.apply_decw_weights(vocab, ids, weights)
+    dec = int(counts.get("masked_decision_tokens", 0))
+    val = int(counts.get("masked_validation_tokens", 0))
+    tot = int(counts.get("weighted_total", dec + val))
+    if dec or val:
+        _DECW_STATS["masked_decision_tokens"] += dec
+        _DECW_STATS["masked_validation_tokens"] += val
+        _DECW_STATS["weighted_total"] += tot
+        _DECW_STATS["rows"] += 1
+        return ids, new_weights
+    return ids, weights
+
+
+td.encode_with_weights = encode_with_weights
+
+
+def _decw_dump_stats():
+    Path(_DECW_STATS_PATH).write_text(
+        json.dumps(_DECW_STATS, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_decw_atexit.register(_decw_dump_stats)
+# ---- end T-1888 PAIRCAUSAL_DECW ----
 '''
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", required=True, help="experiment short name, e.g. C3TONLY")
@@ -157,6 +227,18 @@ meta = {
         "stats_path": str(OUTDIR / "pairfix_maskdec_stats.json"),
         "expected": dict(MASKDEC_EXPECTED),
     },
+    "pairfix_decw": {
+        "enabled": bool(DECW_ENABLED),
+        "env": _pairfix_mask.DECW_ENV,
+        "value": os.environ.get("PAIRCAUSAL_DECW", ""),
+        "module": "scripts/pairfix_mask.py",
+        "weight": DECW_WEIGHT,
+        "rule": "is_pair_repair_sequence(text): text.count('</CODE>') >= 2 and '<D:' in text",
+        "weighted_kinds": ["decision", "validation"],
+        "others_weight": 1.0,
+        "stats_path": str(OUTDIR / "pairfix_decw_stats.json"),
+        "expected": dict(DECW_EXPECTED),
+    },
 }
 SHIM = OUTDIR / "_paircausal_entry.py"
 SHIM_TEMPLATE = '''#!/usr/bin/env python3
@@ -226,6 +308,11 @@ if MASKDEC_ENABLED:
     _maskdec_block = (MASKDEC_SHIM_TEMPLATE
                       .replace("__SCRIPTS_DIR__", repr(str(SCRIPTS_DIR)))
                       .replace("__STATS_PATH__", repr(str(OUTDIR / "pairfix_maskdec_stats.json"))))
+elif DECW_ENABLED:
+    _maskdec_block = (DECW_SHIM_TEMPLATE
+                      .replace("__SCRIPTS_DIR__", repr(str(SCRIPTS_DIR)))
+                      .replace("__STATS_PATH__", repr(str(OUTDIR / "pairfix_decw_stats.json")))
+                      .replace("__WEIGHT__", repr(DECW_WEIGHT)))
 else:
     _maskdec_block = ""
 SHIM.write_text(SHIM_TEMPLATE.replace("__MASKDEC_SHIM__", _maskdec_block), encoding="utf-8")
@@ -275,9 +362,34 @@ else:
     maskdec_status["expected_ok"] = None
     maskdec_status["note"] = "PAIRCAUSAL_MASKDEC != 1 (default): no token weights modified"
 meta["pairfix_maskdec"] = maskdec_status
+decw_status = dict(meta["pairfix_decw"])
+decw_status["applied"] = bool(DECW_ENABLED)
+if DECW_ENABLED:
+    stats_path = Path(decw_status["stats_path"])
+    stats = None
+    if stats_path.is_file():
+        try:
+            stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            stats = {"stats_error": str(exc)}
+    if isinstance(stats, dict):
+        decw_status.update(stats)
+        decw_status["expected_ok"] = bool(
+            stats.get("enabled") is True
+            and all(stats.get(k) == v for k, v in DECW_EXPECTED.items()))
+    else:
+        decw_status["expected_ok"] = False
+        decw_status["stats"] = None
+    if not decw_status["expected_ok"] and rc == 0:
+        rc = 5
+else:
+    decw_status["expected_ok"] = None
+    decw_status["note"] = "PAIRCAUSAL_DECW != 0.25 (default): no token weights modified"
+meta["pairfix_decw"] = decw_status
 META.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 with open(LOG, "a", encoding="utf-8") as lf:
     lf.write("[PAIRCAUSAL_MASKDEC] " + json.dumps(maskdec_status, ensure_ascii=False) + "\n")
+    lf.write("[PAIRCAUSAL_DECW] " + json.dumps(decw_status, ensure_ascii=False) + "\n")
 end = time.time()
 done = {"rc": rc, "end_iso": now(), "end_epoch": end, "elapsed_s": round(end - meta["start_epoch"], 1),
         "model_path": str(OUTDIR / "model.pt"), "model_exists": (OUTDIR / "model.pt").is_file(),
