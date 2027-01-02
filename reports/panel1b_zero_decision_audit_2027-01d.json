@@ -1,0 +1,582 @@
+{
+ "schema_version": 1,
+ "task": "T-1882",
+ "sources": {
+  "run_diag_c500.py": {
+   "path": "scripts/run_diag_c500.py",
+   "sha256": "b0b255a52ca86293ee3f98e0c624a9d3c2fd4e9021133f4ca13725fa319d1a70",
+   "bytes": 35915
+  },
+  "L1.json": {
+   "path": "data/eval/ladder/L1.json",
+   "sha256": "512b529abb678101c1d677aa66ea5494861df402351219c34632024637d6a9ca",
+   "bytes": 126230
+  },
+  "decisions_probe_balanced.jsonl": {
+   "path": "data/runtime/decisions_probe_balanced.jsonl",
+   "sha256": "ba323359cab5f29e318d927b55b7e7b29c553347d00a3b74eb0202c3e9e9ea13",
+   "bytes": 609653
+  },
+  "train_demo.py": {
+   "path": "src/lightprism/demo/train_demo.py",
+   "sha256": "44f9c70716cbd8561c969b6d1e57428ba84643d74294a9ff809a496ac194dd17",
+   "bytes": 120615
+  },
+  "tokenizer.py": {
+   "path": "src/lightprism/tokenizer.py",
+   "sha256": "2b9b9e84528b33ab297d252d8ad56f0594346ed10e910312461fdb213d1cc311",
+   "bytes": 14945
+  },
+  "build_repair_pairs.py": {
+   "path": "scripts/build_repair_pairs.py",
+   "sha256": "cb421f9294f9b9a645bb0b072670feb49e12e8ad64f187c825841fb92d035a90",
+   "bytes": 73221
+  },
+  "repair_pairs_smoke.jsonl": {
+   "path": "data/eval/repair_pairs_smoke.jsonl",
+   "sha256": "28d9b0386bb1ed570acd1ef019f530d04c38d8ba4bd8ec95e3738951182e9277",
+   "bytes": 206519
+  },
+  "infer_demo.py": {
+   "path": "src/lightprism/demo/infer_demo.py",
+   "sha256": "db9a9c57895fec912d83c5bcb22b8e53ec124f76903d4a4636597252cc402403",
+   "bytes": 18866
+  }
+ },
+ "static_findings": {
+  "panel1b_entry": {
+   "generator": "scripts/run_diag_c500.py::run_probe_eval",
+   "prompt_construction": "<TASK> + task['prompt'] + </TASK>（gen.generate(prompt) 内部包装，无额外决策指令）",
+   "decoding": {
+    "max_new_tokens": 480,
+    "decoding": "greedy",
+    "temperature": 0.0,
+    "constrain_structure": true,
+    "force_structure": true,
+    "max_blank_tokens": 2,
+    "max_same_token_run": 0,
+    "stop_after_validation": true
+   },
+   "probe_source": "data/eval/ladder/L1.json 前 30 题（不是 decisions_probe_balanced）",
+   "code_evidence": [
+    {
+     "line": 18,
+     "text": "``max_new_tokens=480 / 贪心 / constrain_structure=true / max_same_token_run=0``，"
+    },
+    {
+     "line": 65,
+     "text": "DECODE_PROTOCOL = {"
+    },
+    {
+     "line": 66,
+     "text": "\"max_new_tokens\": 480,"
+    },
+    {
+     "line": 71,
+     "text": "\"stop_after_validation\": True,"
+    },
+    {
+     "line": 263,
+     "text": "def _load_generator(ckpt_path: str, *, max_new_tokens: int, device: str):"
+    },
+    {
+     "line": 268,
+     "text": "constrain_structure=True, mask_empty_slots=True, force_structure=True,"
+    },
+    {
+     "line": 269,
+     "text": "max_blank_tokens=2, max_same_token_run=0)"
+    },
+    {
+     "line": 377,
+     "text": "if cfg.stop_after_validation and tokenizer.kind_of(next_id) == \"validation\":"
+    },
+    {
+     "line": 444,
+     "text": "def run_probe_eval(gen, tasks: Sequence[Mapping[str, Any]], *, checker, max_new_tokens: int,"
+    },
+    {
+     "line": 459,
+     "text": "prompt = str(task.get(\"prompt\") or \"\")"
+    },
+    {
+     "line": 460,
+     "text": "out = gen.generate(prompt, max_new_tokens=max_new_tokens)"
+    },
+    {
+     "line": 552,
+     "text": "\"\"\"全量 G2 评测：L0 60 + L1 60（贪心 / constrain_structure / max_same_token_run=0）。"
+    }
+   ]
+  },
+  "l1_prompt_audit": {
+   "n_tasks": 60,
+   "field_keys": [
+    "ast_hash",
+    "category",
+    "covers",
+    "expect",
+    "expected_stdout",
+    "family",
+    "id",
+    "level",
+    "ngrams5",
+    "params",
+    "prompt",
+    "reference",
+    "source",
+    "task"
+   ],
+   "prompts_with_decision_instruction": 0,
+   "prompts_with_literal_decision_token": 0,
+   "first_prompt_excerpt": "对列表 [6, 15, 24, 3, 17] 写求和、求最大两个函数，再输出总和、最大值、以及总和减最大值"
+  },
+  "decisions_probe_audit": {
+   "n_rows": 402,
+   "rows_with_decision_tokens": 402,
+   "role": "仅用于面板 1a teacher-forced 决策预测；面板 1b 不读取此文件",
+   "note": "1a 是给完整决策序列上下文逐点判选项；与 1b 从裸任务自由生成不是同一信息条件"
+  },
+  "training_template_audit": {
+   "decision_sequence_uses_task_then_newline_then_decision": true,
+   "pair_sequence_uses_task_then_decisions_then_code": true,
+   "smoke_rows_with_decision_in_sequence": 60,
+   "smoke_rows": 60,
+   "train_demo_code_evidence": [
+    {
+     "line": 1018,
+     "text": "prefix = \"\" if prompt_style == \"task\" else \"<FORMAT>light</FORMAT>\\n\""
+    },
+    {
+     "line": 1020,
+     "text": "f\"{prefix}<TASK>{task}</TASK>\\n\""
+    },
+    {
+     "line": 1045,
+     "text": "def render_decision_sequence(rec: Dict[str, Any], *,"
+    },
+    {
+     "line": 1075,
+     "text": "prefix = \"\" if prompt_style == \"task\" else \"<FORMAT>runtime</FORMAT>\\n\""
+    },
+    {
+     "line": 1077,
+     "text": "f\"{prefix}<TASK>{task}</TASK>\\n\""
+    },
+    {
+     "line": 1078,
+     "text": "f\"{body}\\n\""
+    },
+    {
+     "line": 1079,
+     "text": "f\"<CODE>\\n{source}\\n</CODE>\\n\""
+    }
+   ],
+   "pair_builder_code_evidence": [
+    {
+     "line": 85,
+     "text": "PRE_DECISIONS: Tuple[Tuple[str, str], ...] = ((\"EDIT\", \"PATCH\"), (\"RETRY\", \"YES\"))"
+    },
+    {
+     "line": 86,
+     "text": "ON_FAIL_DECISIONS: Tuple[Tuple[str, str], ...] = ((\"NEXT\", \"EDIT\"), (\"EDIT\", \"PATCH\"))"
+    },
+    {
+     "line": 601,
+     "text": "def render_pair_sequence(rec: Mapping[str, Any]) -> str:"
+    },
+    {
+     "line": 603,
+     "text": "lines: List[str] = [f\"<TASK>{rec['task']}</TASK>\"]"
+    },
+    {
+     "line": 604,
+     "text": "lines += [f\"<D:{point}={option}>\" for point, option in PRE_DECISIONS]"
+    },
+    {
+     "line": 607,
+     "text": "lines += [f\"<D:{point}={option}>\" for point, option in ON_FAIL_DECISIONS]"
+    },
+    {
+     "line": 615,
+     "text": "\"pre\": {p: o for p, o in PRE_DECISIONS},"
+    },
+    {
+     "line": 616,
+     "text": "\"on_fail\": {p: o for p, o in ON_FAIL_DECISIONS},"
+    },
+    {
+     "line": 739,
+     "text": "exp_dec = [f\"<D:{p}={o}>\" for p, o in PRE_DECISIONS] + \\"
+    },
+    {
+     "line": 740,
+     "text": "[f\"<D:{p}={o}>\" for p, o in ON_FAIL_DECISIONS]"
+    }
+   ]
+  },
+  "constrain_state_machine_audit": {
+   "after_task_allows_decisions_and_code": true,
+   "whitelist_rule": "</TASK> / <D:…> / <V:…> 之后允许『尚未出现的决策 token』与 <CODE>；force_structure 用白名单 _only_allow，既不强制先决策，也允许直接选 <CODE>",
+   "allows_free_text_after_task": false,
+   "max_blank_tokens": 2,
+   "tokenizer_code_evidence": [
+    {
+     "line": 264,
+     "text": "def allowed_next(self, history: Sequence[int]) -> Optional[List[int]]:"
+    },
+    {
+     "line": 310,
+     "text": "if in_task:"
+    },
+    {
+     "line": 312,
+     "text": "if in_code:"
+    },
+    {
+     "line": 322,
+     "text": "# </TASK> / <D:…> / <V:…> 之后"
+    },
+    {
+     "line": 323,
+     "text": "free_decisions = [i for i in all_decisions if self.point_of(i) not in step_points]"
+    },
+    {
+     "line": 324,
+     "text": "return sorted(free_decisions + [st[\"<CODE>\"]])"
+    }
+   ],
+   "infer_demo_code_evidence": [
+    {
+     "line": 223,
+     "text": "def _force_structural_progress(self, logits, history: Sequence[int]):"
+    },
+    {
+     "line": 247,
+     "text": "return _only_allow(logits, torch, [st[\"</CODE>\"]])"
+    },
+    {
+     "line": 262,
+     "text": "return _only_allow(logits, torch, allowed)"
+    },
+    {
+     "line": 265,
+     "text": "def _only_allow(logits, torch, allowed: Sequence[int]):"
+    },
+    {
+     "line": 321,
+     "text": "def generate(self, task: str = \"\","
+    },
+    {
+     "line": 329,
+     "text": "self.core.prompt_len = 1 + len(self.vocab.encode(task)) + 1"
+    },
+    {
+     "line": 331,
+     "text": "out = self.core.generate(task)"
+    }
+   ]
+  }
+ },
+ "baseline_existing_measurement": {
+  "source": "G:\\dswork\\duan-light-merge\\.worktrees\\scnet-win\\T-1882\\reports\\diag_l1_breakdown_2027-01.json",
+  "source_sha256": "89e365b6ccaf6adce9fde1c349869b3764659f8c2b352f69bf3caf0b24fc2ddf",
+  "n": 30,
+  "total_tokens": 4784,
+  "decision_token_count": 0,
+  "decision_density_pooled": 0.0,
+  "per_task": [
+   {
+    "id": "L1-01-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 124,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-01-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 125,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-01-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 125,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-01-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 124,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-01-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 125,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-02-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 40,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-02-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 40,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-02-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 40,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-02-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 40,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-02-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 40,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-03-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 151,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-03-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 151,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-03-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 151,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-03-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 151,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-03-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 151,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-04-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 211,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-04-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 211,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-04-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 214,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-04-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 211,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-04-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 213,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-05-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 244,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-05-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 210,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-05-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 246,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-05-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 246,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-05-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 245,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-06-01",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 191,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-06-02",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 191,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-06-03",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 191,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-06-04",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 191,
+    "density": 0.0,
+    "exact_match": null
+   },
+   {
+    "id": "L1-06-05",
+    "decision_tokens": 0,
+    "legal_decision_tokens": 0,
+    "total_tokens": 191,
+    "density": 0.0,
+    "exact_match": null
+   }
+  ]
+ },
+ "root_cause_categories": [
+  {
+   "category": "prompt_not_requesting_decisions",
+   "status": "static_confirmed",
+   "evidence": "L1 共 60 题，prompt 含决策指令/字面 <D: 的题数为 0/0；panel1b 直接把 task['prompt'] 喂给 gen.generate，无任何『先输出 <D:...>』要求。"
+  },
+  {
+   "category": "generation_constraint_does_not_force_decision_first",
+   "status": "static_confirmed",
+   "evidence": "tokenizer.allowed_next 在 </TASK> 后返回全部未出现决策 token + <CODE>；infer_demo._force_structural_progress 只做白名单 _only_allow，不会在 </TASK> 后强制先出决策；因此模型第一步若选 <CODE>，进入 <CODE> 状态后只能输出 </CODE>，决策 token 被状态机挡住，必然 0 决策。"
+  },
+  {
+   "category": "training_missing_or_distribution_mismatch",
+   "status": "hypothesis_requires_measurement",
+   "evidence": "训练模板确实含 <TASK>task</TASK>\\n<D:...>... 的决策/配对序列（decision_newline=True, pair_task_then_decisions=True, smoke_with_decision=60/60），但 MIX2 训练混合中普通 task→<CODE> 样本也很多；L1 题面自由生成时首个 allowed 控制 token 的分布是否偏向 <CODE> 需实机 logits 验证。"
+  },
+  {
+   "category": "probability_low_at_first_allowed_token",
+   "status": "hypothesis_requires_measurement",
+   "evidence": "teacher-forced 1a 准确率 0.8668 是在已给出前序上下文的决策序列上测的；自由生成首 token 没有决策上下文，概率是否低需 C500 受控对比（原始 vs 明确要求）记录。"
+  }
+ ],
+ "conclusion": {
+  "primary_root_cause": "prompt_not_requesting_decisions + generation_constraint_not_forcing_decision_first",
+  "summary": "静态可确认：panel1b 的 prompt 是纯任务文本、没有要求输出 <D:...>；约束状态机在 </TASK> 后允许直接选 <CODE>，一旦模型首 token 选 <CODE>，后续状态只允许 </CODE>，决策 token 在结构上不可能再出现。训练/概率因素（数据占比、首 token logit 偏低）尚需 C500 受控对比实测，不写成已证实。",
+  "not_claimed": [
+   "不把静态推测写成实测",
+   "不声称已修改 checker/题面/阈值",
+   "不声称 950M 已解锁"
+  ]
+ },
+ "fix_recommendations": [
+  {
+   "priority": "P0",
+   "action": "评测 prompt 显式要求先输出决策/验证再输出代码（不改题面/checker/G2 阈值，仅改变评估输入），作为受控对比的 experimental arm；观察决策 token 命中率是否从 0 变正。"
+  },
+  {
+   "priority": "P0",
+   "action": "在诊断解码器加『</TASK> 后至少先输出 1 条合法 <D:...>』的约束开关（仅诊断用，默认关闭），区分『模型不想出决策（概率问题）』与『状态机允许跳过决策（约束问题）』。"
+  },
+  {
+   "priority": "P1",
+   "action": "若受控对比证明 prompt 可唤醒决策，则在下一单变量预注册中把『自由生成训练/评测任务模板统一为 TASK → 决策 → CODE → V』列为候选变量；否则优先补数据/课程，不直接改 G2 阈值。"
+  },
+  {
+   "priority": "P1",
+   "action": "保留 1a teacher-forced 与 1b free-generation 双面板口径，不把 1a 0.8668 当成自由生成能力。"
+  }
+ ],
+ "measurement": null,
+ "measurement_status": "not_run_static_only"
+}
